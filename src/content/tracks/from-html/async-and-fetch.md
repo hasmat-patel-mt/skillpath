@@ -1,7 +1,7 @@
 ---
 title: "Waiting and fetching data"
 description: "Ask another computer for data and handle the wait."
-order: 5
+order: 6
 minutes: 12
 level: "Intermediate"
 quiz:

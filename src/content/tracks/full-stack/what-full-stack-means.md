@@ -43,7 +43,7 @@ Each stage is a checkpoint. Do not move on until it works.
 
 ## How this course fits the others
 
-It shows how the pieces join. Where another course already teaches a piece well, you will find a link to it. If JavaScript is new to you, start with [From HTML to code](/courses/from-html/).
+It shows how the pieces join. Where another course already teaches a piece well, you will find a link to it. If JavaScript is new to you, start with [the JavaScript course](/courses/from-html/).
 
 ## Key takeaways
 

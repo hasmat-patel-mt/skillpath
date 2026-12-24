@@ -1,7 +1,7 @@
 ---
 title: "Lists and objects"
 description: "Hold real data and work through it."
-order: 3
+order: 4
 minutes: 12
 quiz:
   - question: "Which would you use to describe one product with a name and a price?"

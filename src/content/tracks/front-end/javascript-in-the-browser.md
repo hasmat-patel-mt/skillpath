@@ -65,7 +65,7 @@ Use the controller to cancel a request that is no longer needed, such as an old 
 
 `<script type="module" src="app.js"></script>` runs after the HTML is read and keeps its names to itself.
 
-New to the language? Start with [From HTML to code](/courses/from-html/), which also introduces TypeScript.
+New to the language? Start with [the JavaScript course](/courses/from-html/), which also introduces TypeScript.
 
 ## Key takeaways
 

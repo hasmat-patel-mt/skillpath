@@ -1,7 +1,7 @@
 ---
 title: "JavaScript: values, decisions and functions"
 description: "The first building blocks of every program."
-order: 2
+order: 3
 minutes: 12
 quiz:
   - question: "When should you use let instead of const?"

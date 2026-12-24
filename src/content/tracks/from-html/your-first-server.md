@@ -1,7 +1,7 @@
 ---
 title: "Your first server"
 description: "Keep secrets and logic somewhere the visitor cannot see."
-order: 8
+order: 9
 minutes: 12
 level: "Intermediate"
 quiz:

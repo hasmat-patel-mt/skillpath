@@ -1,7 +1,7 @@
 ---
 title: "What you already know"
 description: "Your HTML skills count. Here is what carries over and what is new."
-order: 1
+order: 2
 minutes: 6
 quiz:
   - question: "What is the biggest new idea when moving from HTML to JavaScript?"

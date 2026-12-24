@@ -15,10 +15,11 @@ export const TRACKS: Track[] = [
   {
     id: 'from-html',
     bridge: true,
-    title: 'From HTML to code',
-    summary: 'For HTML developers: JavaScript, data, APIs, Node, TypeScript and a first server, before you pick a role.',
+    title: 'JavaScript',
+    summary: 'Why JavaScript still matters in the AI era, then data, APIs, Node, TypeScript and a first server. Made for HTML developers.',
     before: 'You can build a web page with HTML and some CSS. No programming needed.',
     outcomes: [
+      'Check and fix code that AI writes',
       'Write functions that work with real data',
       'Call an API and handle waiting and failure',
       'Run your own small server',
@@ -77,7 +78,7 @@ export const TRACKS: Track[] = [
     id: 'react',
     title: 'React',
     summary: 'Build interfaces from components: state, routing, data, forms, testing and a project to show.',
-    before: 'You know HTML and CSS and can write basic JavaScript. Coming from HTML? Take “From HTML to code” first.',
+    before: 'You know HTML and CSS and can write basic JavaScript. Coming from HTML? Take the “JavaScript” course first.',
     outcomes: [
       'Build a screen from components that stay in step with your data',
       'Load, change and check data, including when things fail',
@@ -125,7 +126,7 @@ export const TRACKS: Track[] = [
     id: 'full-stack',
     title: 'Full stack',
     summary: 'Take one app from a web page to a live service: React, Node, PostgreSQL, sign-in, AWS and automation.',
-    before: 'You know HTML and CSS and can write basic JavaScript. Coming from HTML? Take “From HTML to code” first.',
+    before: 'You know HTML and CSS and can write basic JavaScript. Coming from HTML? Take the “JavaScript” course first.',
     outcomes: [
       'Build a front end, an API and a database that work together',
       'Let people sign in and see only their own data',
@@ -137,7 +138,7 @@ export const TRACKS: Track[] = [
     id: 'ai-engineering',
     title: 'AI engineering',
     summary: 'Build products on top of language models: prompts, tools, retrieval, agents and the tests that keep them honest.',
-    before: 'You can read and write basic JavaScript or TypeScript, and run a script with Node. Coming from HTML? Take “From HTML to code” first.',
+    before: 'You can read and write basic JavaScript or TypeScript, and run a script with Node. Coming from HTML? Take the “JavaScript” course first.',
     outcomes: [
       'Call a model from your own code and handle what comes back',
       'Give it tools and your own documents',
@@ -161,7 +162,7 @@ export const TRACKS: Track[] = [
     id: 'software-engineering',
     title: 'Software engineering',
     summary: 'The foundation under both: code other people can change, tests, debugging, design and shipping.',
-    before: 'You have written some code in any language. No computer science degree needed. Coming from HTML? Take “From HTML to code” first.',
+    before: 'You have written some code in any language. No computer science degree needed. Coming from HTML? Take the “JavaScript” course first.',
     outcomes: [
       'Work with Git and code review as a team does',
       'Test and debug methodically',

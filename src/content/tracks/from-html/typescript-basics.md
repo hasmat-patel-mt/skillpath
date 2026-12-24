@@ -1,7 +1,7 @@
 ---
 title: "TypeScript: catching mistakes early"
 description: "Say what shape your data has and let the editor check it."
-order: 7
+order: 8
 minutes: 10
 level: "Intermediate"
 quiz:

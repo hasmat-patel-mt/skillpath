@@ -1,7 +1,7 @@
 ---
 title: "Make your HTML respond"
 description: "Use JavaScript to read a page, change it and react to people."
-order: 4
+order: 5
 minutes: 11
 quiz:
   - question: "What is the DOM?"

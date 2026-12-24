@@ -1,4 +1,4 @@
-# SkillPath
+# SkillPath HUB
 
 A hands-on learning site with several courses: Astro, English practice, and AI, software and forward deployed engineering. Built with Astro 7 and Tailwind CSS 4. Astro lessons are edited in Sanity.
 

@@ -1,7 +1,7 @@
 ---
 title: "Terminal, Node and npm"
 description: "Run JavaScript outside the browser and use other people's code."
-order: 6
+order: 7
 minutes: 11
 quiz:
   - question: "What is Node?"

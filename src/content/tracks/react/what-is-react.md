@@ -34,7 +34,7 @@ React is a library for building screens from small pieces called **components**.
 
 ## Before you start
 
-You should be comfortable with functions, arrays, objects and `import` in JavaScript. If not, take [From HTML to code](/courses/from-html/) first.
+You should be comfortable with functions, arrays, objects and `import` in JavaScript. If not, take [the JavaScript course](/courses/from-html/) first.
 
 ## Create a project
 
