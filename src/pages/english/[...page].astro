@@ -1,0 +1,50 @@
+---
+/**
+ * English practice (/english/ and its sections). The server prints the frame and the
+ * section menu; src/scripts/english/app.js fills in the page, because everything on it
+ * is kept in the visitor's own browser. Content lives in src/scripts/english/data.js.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/english.css';
+
+const sections = [
+  { id: 'today', label: 'Today' },
+  { id: 'speaking', label: 'Speaking' },
+  { id: 'writing', label: 'Writing' },
+  { id: 'listening', label: 'Listening' },
+  { id: 'grammar', label: 'Grammar' },
+  { id: 'reading', label: 'Reading' },
+  { id: 'words', label: 'Words' },
+  { id: 'questions', label: 'Questions' },
+  { id: 'ielts', label: 'IELTS' },
+  { id: 'interview', label: 'Interview' },
+  { id: 'communication', label: 'Communication' },
+  { id: 'mistakes', label: 'Mistakes' },
+  { id: 'progress', label: 'Progress' },
+];
+
+export function getStaticPaths() {
+  return ['today', 'speaking', 'writing', 'listening', 'grammar', 'reading', 'words', 'questions', 'ielts', 'interview', 'communication', 'mistakes', 'progress'].map((id) => ({
+    params: { page: id === 'today' ? undefined : id },
+    props: { id },
+  }));
+}
+
+const { id } = Astro.props;
+const label = sections.find((s) => s.id === id)!.label;
+const href = (s: string) => (s === 'today' ? '/english/' : `/english/${s}/`);
+---
+
+<BaseLayout title={id === 'today' ? 'English practice' : `${label} · English practice`} description="Daily English practice: speaking, writing, listening, grammar, reading and words." noindex>
+  <div class="container-page english">
+    <nav aria-label="English practice" class="english__nav">
+      {sections.map((s) => <a href={href(s.id)} aria-current={s.id === id ? 'page' : undefined}>{s.label}</a>)}
+    </nav>
+    <div id="english-app" data-page={id}></div>
+    <noscript><p>These practice pages need JavaScript.</p></noscript>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/english/app.js';
+</script>

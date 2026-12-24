@@ -1,0 +1,319 @@
+---
+import { Code } from 'astro:components';
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { clean, sections, type Item } from '../data/cheatsheet';
+
+
+// A snippet is a one-liner row when it is a single short line; everything else gets a code block.
+const isShort = (it: Item) => !clean(it.code).includes('\n') && clean(it.code).length <= 70;
+// Blocks with long lines take the full width so they don't scroll sideways in a half column.
+const isWide = (it: Item) => Math.max(...clean(it.code).split('\n').map((l) => l.length)) > 58;
+const blockGroups = (items: Item[]) => {
+  const blocks = items.filter((it) => !isShort(it));
+  const narrow = blocks.filter((it) => !isWide(it));
+  const wide = blocks.filter(isWide);
+  return [
+    { cls: narrow.length > 1 ? 'cs-blocks' : 'cs-blocks one', items: narrow },
+    { cls: 'cs-blocks one', items: wide },
+  ].filter((g) => g.items.length);
+};
+const total = sections.reduce((n, s) => n + s.items.length, 0);
+const ICONS: Record<string, string> = {
+  commands: 'ph:terminal-window',
+  project: 'ph:folder-open',
+  components: 'ph:puzzle-piece',
+  props: 'ph:sliders-horizontal',
+  slots: 'ph:squares-four',
+  'astro-global': 'ph:globe-hemisphere-west',
+  routing: 'ph:signpost',
+  collections: 'ph:stack',
+  styling: 'ph:paint-brush',
+  images: 'ph:image',
+  islands: 'ph:lightning',
+  config: 'ph:gear-six',
+  ssr: 'ph:hard-drives',
+};
+const LANG: Record<string, string> = { bash: 'shell', astro: 'astro', ts: 'ts', js: 'js', text: 'text', md: 'markdown', mdx: 'mdx', json: 'json', html: 'html', css: 'css', jsx: 'jsx', tsx: 'tsx' };
+---
+
+<BaseLayout title="Cheat sheet" description="An Astro quick reference: commands, components, props, slots, routing, collections, images, islands, config and server rendering.">
+  <div class="container-page py-12">
+    <header class="cs-hero">
+      <div>
+        <p class="cs-kicker"><Icon name="ph:notebook" aria-hidden="true" /> Quick reference</p>
+        <h1 class="text-4xl font-bold tracking-tight text-ink sm:text-5xl">Cheat sheet</h1>
+        <p class="mt-3 max-w-2xl text-lg text-ink-soft">The syntax you reach for most. Each section links to the lesson that explains it.</p>
+      </div>
+      <dl class="cs-stats">
+        <div><dt>Sections</dt><dd>{sections.length}</dd></div>
+        <div><dt>Snippets</dt><dd>{total}</dd></div>
+      </dl>
+    </header>
+
+    <div class="cs-bar">
+      <label class="cs-search">
+        <Icon name="ph:magnifying-glass" aria-hidden="true" />
+        <span class="sr-only">Filter snippets</span>
+        <input id="cs-filter" type="search" placeholder="Filter: slot, getStaticPaths, client:…" autocomplete="off" />
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <p class="cs-count" id="cs-count" aria-live="polite">{total} snippets</p>
+    </div>
+
+    <nav aria-label="Sections" class="cs-chips">
+      {sections.map((s) => (
+        <a href={`#${s.id}`} data-nav={s.id}><Icon name={ICONS[s.id] ?? 'ph:code'} aria-hidden="true" />{s.title}</a>
+      ))}
+    </nav>
+
+    <div class="cs-layout">
+      <aside class="cs-side">
+        <nav aria-label="Sections" class="sticky top-24">
+          <p class="cs-side-h">Sections</p>
+          <ul>
+            {sections.map((s, i) => (
+              <li data-nav={s.id}>
+                <a href={`#${s.id}`}>
+                  <Icon name={ICONS[s.id] ?? 'ph:code'} aria-hidden="true" />
+                  <span>{s.title}</span>
+                  <span class="n">{s.items.length}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+
+      <div class="min-w-0" id="cs-sections">
+        {sections.map((s, i) => (
+          <section id={s.id} aria-labelledby={`h-${s.id}`} class="cs-section" data-section={s.id}>
+            <div class="cs-section-head">
+              <span class="cs-ico"><Icon name={ICONS[s.id] ?? 'ph:code'} aria-hidden="true" /></span>
+              <div class="min-w-0">
+                <p class="cs-num">{String(i + 1).padStart(2, '0')} · {s.items.length} {s.items.length === 1 ? 'snippet' : 'snippets'}</p>
+                <h2 id={`h-${s.id}`}>{s.title}</h2>
+              </div>
+              {s.lesson && (
+                <a href={`/lessons/${s.lesson[0]}/`} class="cs-lesson">
+                  <Icon name="ph:book-open" aria-hidden="true" /><span>{s.lesson[1]}</span><Icon name="ph:arrow-right" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+
+            {s.items.some(isShort) && (
+              <ul class="cs-rows">
+                {s.items.filter(isShort).map((item) => (
+                  <li class="cs-item cs-row" data-search={`${item.label} ${clean(item.code)}`.toLowerCase()}>
+                    <span class="cs-label">{item.label}</span>
+                    <div class="cs-row-code"><Code code={clean(item.code)} lang={item.lang as any} theme="night-owl" /></div>
+                    <button type="button" class="cs-copy" aria-label={`Copy: ${item.label}`}>
+                      <Icon name="ph:copy" class="i-copy" aria-hidden="true" /><Icon name="ph:check" class="i-done" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {blockGroups(s.items).map((g) => (
+              <div class={g.cls}>
+                {g.items.map((item) => (
+                  <figure class="cs-item cs-block" data-search={`${item.label} ${clean(item.code)}`.toLowerCase()}>
+                    <figcaption>
+                      <span class="cs-label">{item.label}</span>
+                      <span class="cs-lang">{LANG[item.lang] ?? item.lang}</span>
+                      <button type="button" class="cs-copy" aria-label={`Copy: ${item.label}`}>
+                        <Icon name="ph:copy" class="i-copy" aria-hidden="true" /><Icon name="ph:check" class="i-done" aria-hidden="true" />
+                      </button>
+                    </figcaption>
+                    <div class="cs-code"><Code code={clean(item.code)} lang={item.lang as any} theme="night-owl" /></div>
+                  </figure>
+                ))}
+              </div>
+            ))}
+          </section>
+        ))}
+
+        <div id="cs-empty" class="cs-empty" hidden>
+          <Icon name="ph:magnifying-glass-minus" aria-hidden="true" />
+          <p>No snippets match <strong data-q></strong>.</p>
+          <button type="button" class="btn btn-ghost" data-clear>Clear filter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .cs-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: 2rem; }
+  .cs-kicker { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--brand); }
+  .cs-kicker svg { width: 1rem; height: 1rem; }
+  .cs-stats { display: flex; gap: 0.75rem; margin: 0; }
+  .cs-stats div { min-width: 6.5rem; padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-elev); }
+  .cs-stats dt { font-size: 0.75rem; color: var(--ink-faint); }
+  .cs-stats dd { margin: 0; font-family: var(--font-heading); font-size: 1.6rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
+
+  .cs-bar { position: sticky; top: 4rem; z-index: 20; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; margin-bottom: 0.25rem; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .cs-search { position: relative; flex: 1; max-width: 32rem; display: flex; align-items: center; }
+  .cs-search > svg { position: absolute; left: 0.85rem; width: 1.1rem; height: 1.1rem; color: var(--ink-faint); pointer-events: none; }
+  .cs-search input { width: 100%; padding: 0.65rem 2.6rem 0.65rem 2.5rem; border: 1px solid var(--line-input); border-radius: var(--radius); background: var(--bg-elev); color: var(--ink); font: inherit; }
+  .cs-search input::placeholder { color: var(--ink-faint); }
+  .cs-search input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+  .cs-search kbd { position: absolute; right: 0.7rem; padding: 0 0.4rem; border: 1px solid var(--line-strong); border-radius: 4px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-faint); }
+  .cs-search:focus-within kbd { display: none; }
+  .cs-count { margin: 0; font-size: 0.85rem; color: var(--ink-faint); white-space: nowrap; }
+
+  .cs-chips { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.9rem 0 0.25rem; scrollbar-width: none; }
+  .cs-chips a { display: inline-flex; flex: none; align-items: center; gap: 0.4rem; padding: 0.4rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius-full); font-size: 0.85rem; color: var(--ink-soft); text-decoration: none; }
+  .cs-chips a:hover, .cs-chips a.is-active { border-color: var(--brand); color: var(--ink); }
+  .cs-chips svg { width: 1rem; height: 1rem; color: var(--brand); }
+  .cs-chips [hidden] { display: none; }
+
+  .cs-layout { display: grid; gap: 2.5rem; margin-top: 1.5rem; }
+  .cs-side { display: none; }
+  @media (min-width: 1024px) {
+    .cs-chips { display: none; }
+    .cs-layout { grid-template-columns: 15rem minmax(0, 1fr); }
+    .cs-side { display: block; }
+  }
+  .cs-side nav { top: 9.5rem; }
+  .cs-side-h { margin: 0 0 0.6rem; font-size: 0.75rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); }
+  .cs-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .cs-side a { display: flex; align-items: center; gap: 0.6rem; padding: 0.42rem 0.6rem; border-radius: var(--radius-sm); font-size: 0.9rem; color: var(--ink-soft); text-decoration: none; }
+  .cs-side a svg { width: 1rem; height: 1rem; color: var(--ink-faint); flex: none; }
+  .cs-side a .n { margin-left: auto; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-faint); }
+  .cs-side a:hover { background: var(--bg-elev); color: var(--ink); }
+  .cs-side a.is-active { background: var(--brand-soft); color: var(--ink); }
+  .cs-side a.is-active svg { color: var(--brand); }
+
+  .cs-section { scroll-margin-top: 9.5rem; margin-bottom: 2rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-elev); }
+  .cs-section-head { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.25rem; }
+  .cs-ico { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: var(--radius); background: var(--brand-soft); color: var(--brand); }
+  .cs-ico svg { width: 1.3rem; height: 1.3rem; }
+  .cs-num { margin: 0; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-faint); }
+  .cs-section-head h2 { margin: 0; font-size: 1.45rem; color: var(--ink); }
+  .cs-lesson { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: auto; flex: none; padding: 0.4rem 0.75rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); font-size: 0.82rem; color: var(--ink-soft); text-decoration: none; }
+  .cs-lesson svg { width: 0.95rem; height: 0.95rem; }
+  .cs-lesson svg:first-child { color: var(--brand); }
+  .cs-lesson:hover { border-color: var(--brand); color: var(--ink); }
+
+  .cs-rows { list-style: none; margin: 0 0 1rem; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .cs-rows:last-child { margin-bottom: 0; }
+  .cs-row { display: grid; grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 0.35rem 0.5rem 0.35rem 1rem; background: var(--bg); }
+  .cs-row + .cs-row { border-top: 1px solid var(--line); }
+  .cs-row .cs-label { font-size: 0.88rem; color: var(--ink-soft); }
+  .cs-row-code pre { margin: 0; padding: 0.4rem 0.75rem; border-radius: var(--radius-sm); overflow-x: auto; font-family: var(--font-mono); font-size: 0.82rem; }
+
+  .cs-blocks { columns: 2 26rem; column-gap: 1rem; }
+  .cs-blocks.one { columns: 1; }
+  .cs-block { break-inside: avoid; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--code-bg); }
+  .cs-block figcaption { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.5rem 0.45rem 0.9rem; border-bottom: 1px solid var(--line); background: var(--bg-soft); }
+  .cs-block .cs-label { font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+  .cs-lang { margin-left: auto; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); }
+  .cs-code pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.65; }
+
+  .cs-copy { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink-faint); cursor: pointer; }
+  .cs-copy svg { width: 1rem; height: 1rem; }
+  .cs-copy:hover, .cs-copy:focus-visible { border-color: var(--line-strong); color: var(--ink); background: var(--bg-elev); }
+  .cs-copy .i-done, .cs-copy[data-copied] .i-copy { display: none; }
+  .cs-copy[data-copied] .i-done { display: block; }
+  .cs-copy[data-copied] { color: var(--good); }
+
+  .cs-item[hidden], .cs-section[hidden], .cs-rows[hidden], .cs-blocks[hidden] { display: none; }
+  .cs-empty { display: grid; justify-items: center; gap: 0.75rem; padding: 4rem 1rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); text-align: center; color: var(--ink-soft); }
+  .cs-empty[hidden] { display: none; }
+  .cs-empty > svg { width: 2.5rem; height: 2.5rem; color: var(--ink-faint); }
+  .cs-empty p { margin: 0; }
+
+  @media (max-width: 720px) {
+    .cs-section { padding: 1rem; border-radius: var(--radius); }
+    .cs-section-head { flex-wrap: wrap; }
+    .cs-lesson { margin-left: 3.4rem; }
+    .cs-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.5rem; padding: 0.6rem 0.5rem 0.6rem 0.9rem; }
+    .cs-row .cs-label { grid-column: 1; font-size: 0.8rem; }
+    .cs-row-code { grid-column: 1; grid-row: 2; }
+    .cs-row .cs-copy { grid-column: 2; grid-row: 1 / span 2; }
+    .cs-stats { display: none; }
+    .cs-count { display: none; }
+  }
+</style>
+
+<script>
+  // Copy buttons
+  document.querySelectorAll<HTMLButtonElement>('.cs-copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.closest('.cs-item')?.querySelector('pre')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.setAttribute('data-copied', '');
+        setTimeout(() => btn.removeAttribute('data-copied'), 1500);
+      } catch {
+        btn.title = 'Copy failed: select the code and press Ctrl+C';
+      }
+    });
+  });
+
+  // Filter
+  const input = document.getElementById('cs-filter') as HTMLInputElement;
+  const empty = document.getElementById('cs-empty')!;
+  const count = document.getElementById('cs-count')!;
+  const items = [...document.querySelectorAll<HTMLElement>('.cs-item')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
+  const navs = (id: string) => document.querySelectorAll<HTMLElement>(`[data-nav="${id}"]`);
+
+  function applyFilter() {
+    const q = input.value.trim().toLowerCase();
+    items.forEach((el) => (el.hidden = q !== '' && !el.dataset.search!.includes(q)));
+    let shown = 0;
+    sections.forEach((sec) => {
+      sec.querySelectorAll<HTMLElement>('.cs-rows, .cs-blocks').forEach((g) => {
+        g.hidden = ![...g.querySelectorAll<HTMLElement>('.cs-item')].some((i) => !i.hidden);
+      });
+      const n = [...sec.querySelectorAll<HTMLElement>('.cs-item')].filter((i) => !i.hidden).length;
+      sec.hidden = n === 0;
+      navs(sec.dataset.section!).forEach((el) => (el.hidden = n === 0));
+      shown += n;
+    });
+    count.textContent = q ? `${shown} of ${items.length} snippets` : `${items.length} snippets`;
+    empty.hidden = shown > 0;
+    empty.querySelector('[data-q]')!.textContent = `“${input.value.trim()}”`;
+  }
+  const list = document.getElementById('cs-sections')!;
+  input.addEventListener('input', () => {
+    applyFilter();
+    // Keep the results in view: if we're scrolled past the top of the list, go back to it.
+    const top = list.getBoundingClientRect().top + window.scrollY - 160;
+    if (window.scrollY > top) window.scrollTo({ top });
+  });
+  empty.querySelector('[data-clear]')!.addEventListener('click', () => {
+    input.value = '';
+    applyFilter();
+    input.focus();
+  });
+
+  // "/" focuses the filter, Escape clears it
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key === '/' && !/INPUT|TEXTAREA/.test(t.tagName)) {
+      e.preventDefault();
+      input.focus();
+    } else if (e.key === 'Escape' && t === input) {
+      input.value = '';
+      applyFilter();
+    }
+  });
+
+  // Highlight the section in view
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav] a, a[data-nav]')];
+  const spy = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const id = en.target.id;
+        links.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${id}`));
+      });
+    },
+    { rootMargin: '-30% 0px -60% 0px' },
+  );
+  sections.forEach((s) => spy.observe(s));
+</script>

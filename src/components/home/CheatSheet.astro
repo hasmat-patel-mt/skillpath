@@ -1,0 +1,35 @@
+---
+import { Code } from 'astro:components';
+import ArrowRight from '../../assets/icons/arrow-right.svg';
+import type { HomePage } from '../../lib/home';
+
+interface Props {
+  card: NonNullable<HomePage['cheatCard']>;
+}
+const { card } = Astro.props;
+
+const snippets = `npm create astro@latest
+<slot name="title" />
+getCollection('blog')
+<Counter client:visible />`;
+---
+
+<section class="container-page cheat" aria-labelledby="cheat">
+  <div>
+    <h2 id="cheat" class="section-title">{card.title}</h2>
+    {card.text && <p class="cheat__text">{card.text}</p>}
+    <a href="/cheatsheet/" class="text-link">{card.linkLabel} <ArrowRight aria-hidden="true" /></a>
+  </div>
+  <div class="cheat__code"><Code code={snippets} lang="astro" theme="night-owl" /></div>
+</section>
+
+<style>
+  .cheat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); align-items: center; padding-block: var(--space-6); border-top: 1px solid var(--line); }
+  .cheat__text { margin: var(--space-2) 0 var(--space-3); color: var(--ink-soft); }
+  .cheat__code { min-width: 0; }
+  .cheat__code :global(pre) { margin: 0; padding: var(--space-3); border-radius: var(--radius); overflow-x: auto; font: 0.85rem/1.8 var(--font-mono); }
+
+  @media (max-width: 760px) {
+    .cheat { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  }
+</style>

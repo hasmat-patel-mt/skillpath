@@ -1,0 +1,152 @@
+---
+import Lottie from './Lottie.astro';
+
+interface Props {
+  lessonId: string;
+  quiz: { question: string; options: string[]; answer: number; explain?: string }[];
+}
+
+const { lessonId, quiz } = Astro.props;
+---
+
+{
+  quiz.length > 0 && (
+    <section aria-labelledby="quiz-title" class="quiz card mt-14 p-6 shadow-md sm:p-8" data-quiz data-lesson={lessonId}>
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="quiz-title" class="text-xl font-bold tracking-tight text-ink">
+          Check your understanding
+        </h2>
+        <span class="chip">{quiz.length} questions</span>
+      </div>
+
+      <form class="mt-6 space-y-7" novalidate>
+        {quiz.map((q, i) => (
+          <fieldset class="border-0 p-0" data-question data-answer={q.answer}>
+            <legend class="mb-3 font-semibold text-ink">
+              <span class="text-brand">{i + 1}.</span> {q.question}
+            </legend>
+            <div class="grid gap-2">
+              {q.options.map((opt, j) => (
+                <label class="quiz-option">
+                  <input type="radio" name={`q${i}`} value={j} class="sr-only" />
+                  <span class="quiz-dot" aria-hidden="true" />
+                  <span>{opt}</span>
+                </label>
+              ))}
+            </div>
+            <p class="quiz-explain mt-3 hidden rounded-lg border-l-2 border-brand bg-soft px-3 py-2 text-sm text-ink-soft" data-explain role="status">
+              {q.explain}
+            </p>
+          </fieldset>
+        ))}
+
+        <div class="flex flex-wrap items-center gap-4">
+          <button type="submit" class="btn btn-primary">Check answers</button>
+          <button type="reset" class="btn btn-ghost" data-reset>Try again</button>
+          <Lottie name="success-check" class="size-10" />
+          <p class="text-sm font-semibold" data-result role="status" aria-live="polite" />
+        </div>
+      </form>
+    </section>
+  )
+}
+
+<style is:global>
+  .quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    cursor: pointer;
+    color: var(--ink-soft);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quiz-option:hover { border-color: var(--brand); background: var(--bg-soft); }
+  .quiz-option:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .quiz-option:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); }
+  .quiz-dot {
+    flex: none;
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 50%;
+    border: 2px solid var(--line-input);
+    transition: border 0.15s, background 0.15s;
+  }
+  .quiz-option:has(input:checked) .quiz-dot { border: 5px solid var(--brand); }
+  .quiz-option[data-state='correct'] { border-color: var(--good); background: var(--good-soft); color: var(--ink); }
+  .quiz-option[data-state='wrong'] { border-color: var(--bad); background: var(--bad-soft); color: var(--ink); }
+  [data-quiz][data-checked] .quiz-option { cursor: default; }
+</style>
+
+<script>
+  import { setCompleted } from '../scripts/progress';
+  import { playLottie } from '../scripts/lottie';
+
+  document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((root) => {
+    const form = root.querySelector('form')!;
+    const result = root.querySelector<HTMLElement>('[data-result]')!;
+    const lessonId = root.dataset.lesson!;
+    const tick = root.querySelector<HTMLElement>('[data-lottie]')!;
+    const questions = [...root.querySelectorAll<HTMLElement>('[data-question]')];
+
+    const clear = () => {
+      tick.hidden = true;
+      root.removeAttribute('data-checked');
+      result.textContent = '';
+      result.style.color = '';
+      questions.forEach((q) => {
+        q.querySelectorAll<HTMLElement>('.quiz-option').forEach((o) => o.removeAttribute('data-state'));
+        q.querySelector('[data-explain]')?.classList.add('hidden');
+      });
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let correct = 0;
+      let unanswered = 0;
+
+      questions.forEach((q) => {
+        const answer = Number(q.dataset.answer);
+        const picked = q.querySelector<HTMLInputElement>('input:checked');
+        const explain = q.querySelector<HTMLElement>('[data-explain]');
+        q.querySelectorAll<HTMLElement>('.quiz-option').forEach((o) => o.removeAttribute('data-state'));
+        explain?.classList.add('hidden');
+
+        // Don't reveal the answer to a question that was skipped.
+        if (!picked) {
+          unanswered++;
+          return;
+        }
+
+        q.querySelectorAll<HTMLInputElement>('input').forEach((input) => {
+          const label = input.closest<HTMLElement>('.quiz-option')!;
+          if (Number(input.value) === answer) label.dataset.state = 'correct';
+          else if (input.checked) label.dataset.state = 'wrong';
+        });
+        if (Number(picked.value) === answer) correct++;
+        if (explain && explain.textContent?.trim()) explain.classList.remove('hidden');
+      });
+
+      root.setAttribute('data-checked', '');
+      tick.hidden = true;
+      if (unanswered) {
+        result.textContent = `${correct}/${questions.length} correct. ${unanswered} unanswered.`;
+        result.style.color = 'var(--ink-soft)';
+      } else if (correct === questions.length) {
+        result.textContent = 'All correct. Lesson marked complete.';
+        result.style.color = 'var(--good)';
+        setCompleted(lessonId, true);
+        tick.hidden = false;
+        playLottie(tick);
+      } else {
+        result.textContent = `${correct}/${questions.length} correct. Review the answers above and try again.`;
+        result.style.color = 'var(--bad)';
+      }
+    });
+
+    form.addEventListener('reset', clear);
+  });
+</script>

@@ -1,0 +1,28 @@
+---
+/** A practice task, with its solution hidden until asked for. */
+interface Props {
+  task: string;
+  solution?: string;
+}
+const { task, solution } = Astro.props;
+---
+
+<section class="assignment" aria-labelledby="assignment">
+  <h2 class="assignment__title" id="assignment">Your turn</h2>
+  <p class="assignment__task">{task}</p>
+  {solution && (
+    <details>
+      <summary>Show a solution</summary>
+      <pre tabindex="0"><code>{solution}</code></pre>
+    </details>
+  )}
+</section>
+
+<style>
+  .assignment { margin-top: var(--space-5); padding: var(--space-4); border: 2px solid var(--brand); border-radius: var(--radius-lg); }
+  .assignment__title { margin: 0; font-size: 1.4rem; }
+  .assignment__task { margin: var(--space-2) 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+  details { margin-top: var(--space-3); }
+  summary { padding-block: var(--space-2); font-weight: 600; color: var(--brand); cursor: pointer; }
+  pre { margin: var(--space-2) 0 0; padding: var(--space-3); overflow-x: auto; border-radius: var(--radius); background: var(--code-bg); color: #d6deeb; font: 0.85rem/1.7 var(--font-mono); }
+</style>

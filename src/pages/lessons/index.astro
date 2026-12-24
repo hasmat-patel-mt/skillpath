@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProgressBar from '../../components/ProgressBar.astro';
+import Lottie from '../../components/Lottie.astro';
+import CurriculumList from '../../components/CurriculumList.astro';
+import { approxMinutes, getSortedLessons } from '../../lib/lessons';
+
+const lessons = await getSortedLessons();
+---
+
+<BaseLayout title="Lessons" description="The full Astro curriculum: every lesson, grouped by module.">
+  <div class="container-page py-12">
+    <div class="mb-10 flex items-center justify-between gap-8">
+    <header class="max-w-2xl flex-1">
+      <h1 class="text-4xl font-bold tracking-tight text-ink sm:text-5xl">Curriculum</h1>
+      <p class="mt-3 text-lg text-ink-soft">
+        {lessons.length} lessons · about {approxMinutes(lessons)} minutes of reading. Go in order, or jump to what you need.
+      </p>
+      <div class="mt-6 max-w-sm"><ProgressBar total={lessons.length} label="Your progress" unit=" complete" /></div>
+    </header>
+    <Lottie name="book" autoplay class="size-56 max-sm:hidden" />
+    </div>
+
+    <CurriculumList />
+  </div>
+</BaseLayout>

@@ -1,0 +1,47 @@
+---
+import Lottie from './Lottie.astro';
+
+interface Props {
+  lessonId: string;
+}
+const { lessonId } = Astro.props;
+---
+
+<span class="complete">
+<Lottie name="success-check" class="size-10" />
+
+<button type="button" class="btn btn-ghost complete-btn" data-complete={lessonId} aria-pressed="false">
+  <span class="check" data-lesson-check={lessonId} aria-hidden="true"></span>
+  <span data-label>Mark as complete</span>
+</button>
+</span>
+
+<style>
+  .complete { display: inline-flex; align-items: center; gap: 0.5rem; }
+</style>
+
+<script>
+  import { onProgress, setCompleted, isCompleted } from '../scripts/progress';
+  import { playLottie } from '../scripts/lottie';
+
+  document.querySelectorAll<HTMLButtonElement>('[data-complete]').forEach((btn) => {
+    const id = btn.dataset.complete!;
+    const label = btn.querySelector<HTMLElement>('[data-label]')!;
+
+    const tick = btn.parentElement!.querySelector<HTMLElement>('[data-lottie]')!;
+
+    btn.addEventListener('click', () => {
+      const done = !isCompleted(id);
+      setCompleted(id, done);
+      tick.hidden = !done;
+      if (done) playLottie(tick);
+    });
+
+    onProgress((done) => {
+      const on = done.includes(id);
+      btn.setAttribute('aria-pressed', String(on));
+      label.textContent = on ? 'Completed' : 'Mark as complete';
+      if (!on) tick.hidden = true;
+    });
+  });
+</script>

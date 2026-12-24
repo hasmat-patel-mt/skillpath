@@ -1,0 +1,90 @@
+/* English practice pages. Everything is scoped to .english and uses the site's tokens from global.css. */
+.english { padding-top: var(--space-4); }
+.english__nav { display: flex; gap: var(--space-1); overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: var(--space-4); }
+.english__nav a { white-space: nowrap; padding: 0.6rem 0.8rem; font-weight: 600; font-size: 0.9rem; color: var(--ink-soft); text-decoration: none; border-bottom: 3px solid transparent; }
+.english__nav a:hover { color: var(--brand); }
+.english__nav a[aria-current='page'] { color: var(--brand); border-bottom-color: var(--brand); }
+.english__nav a:focus-visible { outline-offset: -2px; }
+
+#english-app { max-width: 52rem; }
+.english h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.2; margin-bottom: var(--space-2); }
+.english h2 { font-size: 1.35rem; margin: var(--space-5) 0 var(--space-2); }
+.english h3 { font-size: 1.1rem; font-weight: 700; margin: var(--space-4) 0 var(--space-1); }
+.english p { margin-bottom: 0.75rem; }
+.english a:not(.english__nav a) { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.english .soft { color: var(--ink-faint); }
+.english .small { font-size: 0.875rem; }
+
+.english button {
+  font-weight: 600; font-size: 0.95rem; cursor: pointer; border-radius: var(--radius);
+  padding: 0.6rem 1.1rem; border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink);
+}
+.english button:hover { background: var(--bg-soft); border-color: var(--brand); }
+.english button.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.english button.primary:hover { filter: brightness(1.07); }
+.english button.link { background: none; border: 0; padding: 0.25rem 0; color: var(--brand); text-align: left; font-weight: 500; }
+.english button.link:hover { text-decoration: underline; }
+.english button:disabled { opacity: 0.45; cursor: default; }
+.english .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.9rem 0; }
+
+.english :is(textarea, select, input:not([type='checkbox'], [type='radio'], [type='file'])) {
+  background: var(--bg); color: var(--ink); border: 1px solid var(--line-input);
+  border-radius: var(--radius-sm); padding: 0.55rem 0.7rem; max-width: 100%;
+}
+.english :is(textarea, select) { width: 100%; }
+.english textarea { resize: vertical; line-height: 1.8; }
+.english input:is([type='checkbox'], [type='radio']) { width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--brand); }
+.english input[type='number'] { width: 5rem; }
+.english label.field { display: block; font-weight: 600; margin: 0.9rem 0 0.25rem; }
+
+.english .lines { list-style: none; }
+.english .lines > li { display: flex; gap: 0.75rem; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 0.6rem 0; }
+.english .en-check { display: flex; flex: 1; gap: 0.75rem; align-items: flex-start; cursor: pointer; }
+.english .en-check input { margin-top: 0.3rem; }
+.english .en-check input:checked + span { color: var(--ink-faint); text-decoration: line-through; }
+
+.english .sheet { background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.25rem; margin: var(--space-3) 0; }
+.english .prompt { font-size: clamp(1.3rem, 2.5vw, 1.6rem); line-height: 1.35; font-weight: 650; }
+.english .clock { font-size: 2rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* score ruler: filled = now, mark = goal */
+.english .ruler { display: grid; grid-template-columns: 5.5rem 1fr 5rem; gap: 0.9rem; align-items: center; padding: 0.5rem 0; }
+.english .track { position: relative; height: 0.6rem; background: var(--bg-soft); border-radius: var(--radius-full); }
+.english .track i { position: absolute; inset: 0 auto 0 0; background: var(--brand); border-radius: var(--radius-full); }
+.english .track b { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 3px; background: var(--ink); }
+.english .ruler span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+.english .meter { height: 0.4rem; background: var(--bg-soft); border-radius: var(--radius-full); margin: 0.5rem 0 1rem; overflow: hidden; }
+.english .meter i { display: block; height: 100%; background: var(--brand); }
+
+.english .options { display: grid; gap: 0.5rem; margin: 0.9rem 0; }
+.english .options button { text-align: left; font-weight: 400; background: var(--bg); }
+.english .options button:disabled { opacity: 1; }
+.english .options button.right { border-color: var(--good); background: var(--good-soft); color: var(--good); font-weight: 600; }
+.english .options button.wrong { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); text-decoration: line-through; }
+.english .good { color: var(--good); font-weight: 600; }
+.english .bad { color: var(--bad); font-weight: 600; }
+.english .missed { color: var(--bad); border-bottom: 2px solid var(--bad); }
+
+.english .passage { font-size: 1.1rem; line-height: 1.75; max-width: 66ch; }
+.english fieldset { margin: var(--space-3) 0; }
+.english legend { font-weight: 600; margin-bottom: 0.25rem; }
+.english fieldset label { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.25rem 0; }
+.english fieldset label input { margin-top: 0.3rem; }
+
+.english details { border-bottom: 1px solid var(--line); padding: 0.6rem 0; }
+.english summary { cursor: pointer; font-weight: 600; }
+.english ol { list-style: decimal; padding-left: 2rem; margin-top: 0.5rem; }
+.english .scroll { overflow-x: auto; }
+.english table { border-collapse: collapse; width: 100%; min-width: 36rem; }
+.english :is(th, td) { text-align: left; padding: 0.5rem 0.6rem 0.5rem 0; border-bottom: 1px solid var(--line); }
+.english th { font-size: 0.875rem; color: var(--ink-faint); }
+
+/* Select2, coloured to match the other form fields */
+.english .select2-container .select2-selection--single { height: auto; padding: 0.55rem 0.7rem; background: var(--bg); border: 1px solid var(--line-input); border-radius: var(--radius-sm); }
+.english .select2-container .select2-selection--single .select2-selection__rendered { color: var(--ink); padding: 0 1.5rem 0 0; line-height: 1.6; }
+.english .select2-container--default .select2-selection--single .select2-selection__arrow { height: 100%; top: 0; right: 0.5rem; }
+.english .select2-dropdown { background: var(--bg); color: var(--ink); border-color: var(--line-input); }
+.english .select2-results__option { padding: 0.55rem 0.7rem; }
+.english .select2-container--default .select2-results__option--selected { background: var(--bg-soft); color: var(--ink); }
+.english .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable { background: var(--brand); color: var(--brand-ink); }

@@ -1,0 +1,87 @@
+---
+/** One card per course. Used by the home page and /courses/. */
+import { Icon } from 'astro-icon/components';
+import ProgressBar from './ProgressBar.astro';
+import { getTracks } from '../lib/tracks';
+import { approxMinutes, getSortedLessons } from '../lib/lessons';
+
+interface Props {
+  /** Include the preparation course (/courses/ shows it in its own banner). */
+  bridge?: boolean;
+  /** Sort the courses under headings, each group in a suggested learning order. */
+  grouped?: boolean;
+}
+const { bridge = false, grouped = false } = Astro.props;
+
+// Courses are named by the last part of their address.
+const GROUPS = [
+  { id: 'web', title: 'Web development', text: 'Pages and apps people use in a browser or on a phone.', courses: ['from-html', 'wordpress', 'wordpress-acf', 'front-end', 'typescript', 'react', 'nextjs', 'astro', 'react-native'] },
+  { id: 'back-end', title: 'Programming and back end', text: 'Servers, data and the systems behind the screen.', courses: ['python', 'full-stack', 'system-design'] },
+  { id: 'roles', title: 'Engineering roles', text: 'Courses that lead to a job title.', courses: ['software-engineering', 'ai-engineering', 'fde-engineering'] },
+  { id: 'design', title: 'Design', text: 'Deciding what to build and how it should work.', courses: ['product-design'] },
+  { id: 'english', title: 'Language', text: 'Practise the English you need for work and interviews.', courses: ['english'] },
+];
+
+const lessons = await getSortedLessons();
+const tracks = (await getTracks()).filter((t) => bridge || !t.bridge);
+const meta = (list: typeof lessons | Awaited<ReturnType<typeof getTracks>>[number]['lessons']) =>
+  `${list.length} lessons · about ${approxMinutes(list)} minutes`;
+
+const courses = [
+  { title: 'Astro', summary: 'Build fast websites: components, routing, content collections, islands and deployment.', meta: meta(lessons), href: '/astro/', ids: lessons.map((l) => l.id) },
+  { title: 'English practice', summary: 'Daily practice in speaking, writing, listening, grammar, reading, words, interviews and IELTS.', meta: '13 practice sections · a 1-year plan', href: '/english/', ids: undefined },
+  ...tracks.map((t) => ({ title: t.title, summary: t.summary, meta: meta(t.lessons), href: `/courses/${t.id}/`, ids: t.lessons.map((l) => l.id) })),
+];
+
+const slug = (href: string) => href.split('/').filter(Boolean).pop()!;
+const groups = grouped
+  ? GROUPS.map((g) => ({ ...g, list: g.courses.map((id) => courses.find((c) => slug(c.href) === id)).filter((c) => c !== undefined) }))
+  : [{ id: 'all', title: '', text: '', list: courses }];
+// A course added later and not yet put in a group still shows.
+const rest = grouped ? courses.filter((c) => !GROUPS.some((g) => g.courses.includes(slug(c.href)))) : [];
+if (rest.length) groups.push({ id: 'more', title: 'More courses', text: '', courses: [], list: rest });
+const Title = grouped ? 'h3' : 'h2';
+---
+
+{grouped && (
+  <nav aria-label="Course groups" class="courses__jump">
+    {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+  </nav>
+)}
+
+{groups.map((g) => (
+  <section aria-labelledby={grouped ? g.id : undefined}>
+    {grouped && (
+      <header class="courses__group">
+        <h2 id={g.id}>{g.title}</h2>
+        {g.text && <p>{g.text}</p>}
+      </header>
+    )}
+    <ul class="courses">
+      {g.list.map((c) => (
+        <li class="card courses__card">
+          <Title>{c.title}</Title>
+          <p>{c.summary}</p>
+          <p class="courses__meta">{c.meta}</p>
+          {c.ids && <ProgressBar total={c.ids.length} ids={c.ids} label="Your progress" unit=" complete" />}
+          <a href={c.href} class="text-link">Open the course<span class="sr-only">: {c.title}</span> <Icon name="ph:arrow-right" aria-hidden="true" /></a>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
+
+<style>
+  .courses { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+  .courses__card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+  .courses__card :is(h2, h3) { margin: 0; font-size: 1.4rem; font-weight: 700; line-height: 1.25; }
+  .courses__jump { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+  .courses__jump a { padding: 0.35rem 0.9rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); font-size: 0.875rem; font-weight: 600; color: var(--ink); text-decoration: none; }
+  .courses__jump a:hover { border-color: var(--brand); color: var(--brand); }
+  .courses__group { margin-top: var(--space-5); }
+  .courses__group h2 { margin: 0; font-size: 1.6rem; }
+  .courses__group p { margin: var(--space-1) 0 0; color: var(--ink-soft); }
+  .courses__group + .courses { margin-top: var(--space-3); }
+  .courses__card p { margin: 0; color: var(--ink-soft); }
+  .courses__card .courses__meta { margin-top: auto; font-size: 0.85rem; font-weight: 600; color: var(--ink-faint); }
+</style>

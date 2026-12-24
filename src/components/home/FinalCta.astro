@@ -1,0 +1,28 @@
+---
+import StartButton from '../StartButton.astro';
+
+interface Props {
+  title: string;
+  text?: string;
+  firstLessonId: string;
+  labels: { start: string; resume: string; complete: string };
+}
+const { title, text, firstLessonId, labels } = Astro.props;
+---
+
+<section class="final">
+  <div class="container-page final__inner">
+    <div>
+      <h2 class="final__title">{title}</h2>
+      {text && <p class="final__text">{text}</p>}
+    </div>
+    <StartButton firstLessonId={firstLessonId} labels={labels} class="btn-inverse" />
+  </div>
+</section>
+
+<style>
+  .final { padding-block: var(--space-5); background: var(--brand); color: var(--brand-ink); }
+  .final__inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4); }
+  .final__title { margin: 0; font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.2; }
+  .final__text { margin: var(--space-1) 0 0; }
+</style>

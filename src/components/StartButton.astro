@@ -1,0 +1,52 @@
+---
+/** "Start lesson 1", which becomes "resume" or "done" once the visitor has progress. */
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  firstLessonId: string;
+  labels: { start: string; resume: string; complete: string };
+  class?: string;
+}
+const { firstLessonId, labels, class: className = 'btn-primary' } = Astro.props;
+const href = `/lessons/${firstLessonId}/`;
+---
+
+<a
+  href={href}
+  class:list={['btn', className]}
+  data-resume
+  data-first={href}
+  data-label-start={labels.start}
+  data-label-resume={labels.resume}
+  data-label-complete={labels.complete}
+>
+  <span data-resume-label>{labels.start}</span>
+  <Icon name="ph:arrow-right" aria-hidden="true" />
+</a>
+
+<script>
+  import { onProgress } from '../scripts/progress';
+
+  // Point the start buttons at the first lesson the visitor hasn't finished.
+  const ids = (document.querySelector<HTMLElement>('[data-lesson-ids]')?.dataset.lessonIds ?? '').split(',').filter(Boolean);
+
+  onProgress((completed) => {
+    const done = new Set(completed);
+    const nextId = ids.find((id) => !done.has(id));
+    const started = ids.some((id) => done.has(id));
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-resume]').forEach((a) => {
+      const label = a.querySelector<HTMLElement>('[data-resume-label]')!;
+      if (!nextId) {
+        a.href = '/cheatsheet/';
+        label.textContent = a.dataset.labelComplete!;
+      } else if (started) {
+        a.href = `/lessons/${nextId}/`;
+        label.textContent = a.dataset.labelResume!;
+      } else {
+        a.href = a.dataset.first!;
+        label.textContent = a.dataset.labelStart!;
+      }
+    });
+  });
+</script>

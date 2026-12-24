@@ -1,0 +1,40 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getModules } from '../lib/lessons';
+import { SITE_NAME, SITE_TAGLINE } from '../data/site';
+import { TRACKS } from '../data/tracks';
+
+const year = new Date().getFullYear();
+const modules = await getModules();
+
+const columns = [
+  { title: 'Courses', links: [['All courses', '/courses/'], ['Astro', '/astro/'], ['English practice', '/english/'], ...TRACKS.map((t) => [t.title, `/courses/${t.id}/`])] },
+  { title: 'Astro course', links: [['All lessons', '/lessons/'], ['Cheat sheet', '/cheatsheet/'], ['Questions & answers', '/qa/'], ...modules.filter((m) => m.lessons.length).map((m) => [m.title, `/lessons/${m.lessons[0].id}/`])] },
+  { title: 'Documentation', links: [['Astro', 'https://docs.astro.build'], ['Sanity', 'https://www.sanity.io/docs'], ['Tailwind CSS', 'https://tailwindcss.com/docs']] },
+];
+---
+
+<footer class="site-footer border-t border-line">
+  <div class="container-page grid gap-8 py-12 text-sm sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <p class="text-lg font-bold text-ink">{SITE_NAME}</p>
+      <p class="mt-2 max-w-xs text-ink-faint">{SITE_TAGLINE}</p>
+    </div>
+    {columns.map((c) => (
+      <nav aria-label={c.title}>
+        <p class="font-bold text-ink">{c.title}</p>
+        <ul class="mt-2">
+          {c.links.map(([label, href]) => (
+            <li>
+              <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener' : undefined} class="inline-flex items-center gap-1 py-1.5 text-ink-soft no-underline hover:text-brand">
+                {label}
+                {href.startsWith('http') && <Fragment><Icon name="ph:arrow-up-right" size={14} aria-hidden="true" /><span class="sr-only">(opens in a new tab)</span></Fragment>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <p class="container-page border-t border-line py-4 text-sm text-ink-faint">© {year} {SITE_NAME}</p>
+</footer>

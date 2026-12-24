@@ -1,0 +1,24 @@
+---
+/** A drawn tile: a tinted panel with an icon card and two small shapes. */
+import { Icon } from 'astro-icon/components';
+interface Props {
+  icon: string;
+  tint: string;
+}
+const { icon, tint } = Astro.props;
+---
+
+<span class="art" style={`--tint: ${tint}`} aria-hidden="true">
+  <span class="art__dot"></span>
+  <span class="art__ring"></span>
+  <span class="art__card"><Icon name={icon} /></span>
+</span>
+
+<style>
+  .art { position: relative; display: grid; place-items: center; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius); background: linear-gradient(140deg, color-mix(in srgb, var(--tint) 10%, #fff), color-mix(in srgb, var(--tint) 24%, #fff)); }
+  .art__card { position: relative; display: grid; place-items: center; width: 46%; aspect-ratio: 1; border-radius: 22%; background: #fff; color: var(--tint); box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--tint) 60%, transparent); rotate: -6deg; transition: rotate 0.2s, scale 0.2s; }
+  .art__card :global(svg) { width: 55%; height: 55%; }
+  .art__dot { position: absolute; top: 12%; right: 14%; width: 16%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--tint) 55%, #fff); }
+  .art__ring { position: absolute; bottom: -10%; left: 8%; width: 30%; aspect-ratio: 1; border-radius: 50%; border: 6px solid color-mix(in srgb, var(--tint) 30%, #fff); }
+  :global(a:hover) > .art .art__card { rotate: 0deg; scale: 1.06; }
+</style>

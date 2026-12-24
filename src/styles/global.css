@@ -1,0 +1,254 @@
+@import "tailwindcss";
+
+/* ---------- Design tokens ---------- */
+:root {
+  --bg: #ffffff;
+  --bg-elev: #f8f9fc;
+  --bg-soft: #eef1fb;
+  --ink: #17191f;
+  --ink-soft: #3f4d63;
+  --ink-faint: #5b6b7f;
+  --line: #e4e6f1;
+  --brand: #2358da;
+  --brand-ink: #ffffff;
+  --brand-soft: #e8f0fe;
+  --good: #157a47;
+  --good-soft: #e3f5ea;
+  --bad: #bd3636;
+  --bad-soft: #fdecec;
+  --code-bg: #011627;
+  --line-strong: #cdd2e8;
+  --line-input: #868aa6; /* form controls need 3:1 against the page */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --space-6: 4.5rem;
+  --radius-full: 999px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgb(35 35 63 / 0.08);
+  --shadow-md: 0 14px 34px -14px rgb(35 35 63 / 0.22);
+  --ring: color-mix(in srgb, var(--brand) 35%, transparent);
+  color-scheme: light;
+}
+
+@theme {
+  --font-sans: var(--font-figtree);
+  --font-heading: var(--font-figtree);
+  --font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --color-bg: var(--bg);
+  --color-elev: var(--bg-elev);
+  --color-soft: var(--bg-soft);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+}
+
+/* ---------- Base ---------- */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Quiet, themed scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+::selection { background: var(--brand); color: var(--brand-ink); }
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--brand);
+  color: var(--brand-ink);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: top 0.15s;
+}
+.skip-link:focus { top: 1rem; }
+
+/* ---------- Shared UI ---------- */
+/* One width for header, page sections and footer, so their edges line up. */
+.container-page { width: min(80rem, 100% - 2.5rem); margin-inline: auto; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.35rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--brand); color: var(--brand-ink); box-shadow: var(--shadow-sm), 0 6px 18px -8px var(--brand); }
+.btn-primary:hover { filter: brightness(1.07); box-shadow: var(--shadow-sm), 0 8px 22px -6px var(--brand); }
+.btn-ghost { background: var(--bg-elev); color: var(--ink); border-color: var(--line-strong); }
+.btn-ghost:hover { background: var(--bg-soft); border-color: var(--brand); }
+
+/* Pages end with space above the footer, unless they end in a full-width block. */
+main:not(:has(> .final)) + .site-footer { margin-top: 6rem; }
+
+.btn-inverse { background: var(--bg); color: var(--brand); }
+.btn-inverse:hover { background: var(--bg-soft); }
+.btn-inverse:focus-visible { outline-color: var(--bg); }
+
+.card {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+a.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+}
+
+/* ---------- Lesson prose ---------- */
+.prose-lesson { font-size: 1.05rem; color: var(--ink-soft); max-width: 46rem; }
+.prose-lesson > * + * { margin-top: 1.1rem; }
+.prose-lesson h2, .prose-lesson h1 {
+  font-family: var(--font-heading);
+}
+.prose-lesson h2 {
+  margin-top: 2.5rem;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.prose-lesson h3 { margin-top: 1.8rem; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+.prose-lesson strong { color: var(--ink); font-weight: 650; }
+.prose-lesson a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.prose-lesson ul, .prose-lesson ol { padding-left: 1.4rem; }
+.prose-lesson ul { list-style: disc; }
+.prose-lesson ol { list-style: decimal; }
+.prose-lesson li + li { margin-top: 0.4rem; }
+.prose-lesson li > pre { margin-top: 0.6rem; margin-bottom: 0.4rem; }
+.prose-lesson ol > li + li { margin-top: 0.9rem; }
+.prose-lesson li::marker { color: var(--brand); }
+.prose-lesson :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-soft);
+  color: var(--ink);
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}
+.prose-lesson pre {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  padding: 0.85rem 1.2rem;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--code-bg) !important;
+  box-shadow: var(--shadow-sm);
+}
+.prose-lesson pre code { background: none; border: 0; padding: 0; }
+.prose-lesson .lesson-figure { margin: 1.75rem 0; }
+.prose-lesson .lesson-figure img {
+  display: block; width: 100%; height: auto;
+  border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg-elev);
+}
+.prose-lesson .lesson-figure figcaption { margin-top: 0.6rem; font-size: 0.85rem; color: var(--ink-faint); text-align: center; }
+.prose-lesson blockquote {
+  border-left: 3px solid var(--brand);
+  background: var(--bg-elev);
+  padding: 0.9rem 1.2rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--ink-soft);
+}
+.prose-lesson blockquote p + p { margin-top: 0.6rem; }
+.prose-lesson a:hover { text-decoration-thickness: 2px; }
+.prose-lesson table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.prose-lesson th, .prose-lesson td { text-align: left; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose-lesson tr:last-child td { border-bottom: 0; }
+.prose-lesson th { color: var(--ink); font-weight: 650; background: var(--bg-elev); }
+/* Wide tables scroll inside their own box instead of widening the page. */
+@media (max-width: 40rem) {
+  .prose-lesson table { display: block; overflow-x: auto; }
+  .prose-lesson td code { overflow-wrap: anywhere; }
+}
+.prose-lesson hr { border: 0; border-top: 1px solid var(--line); margin-block: 2rem; }
+
+
+h1, h2 { font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.01em; }
+
+.section-title { margin: 0; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.2; text-wrap: balance; }
+.text-link { display: inline-flex; align-items: center; gap: 0.4rem; padding-block: var(--space-1); font-weight: 600; color: var(--brand); text-decoration: none; }
+.text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* The tick beside a lesson once it is completed. */
+.check {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  border: 2px solid var(--ink-faint);
+  transition: background 0.2s, border-color 0.2s;
+}
+.check[data-done] { background: var(--good); border-color: var(--good); }
+.check[data-done]::after {
+  content: '';
+  width: 0.3rem;
+  height: 0.55rem;
+  border: solid var(--bg);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}

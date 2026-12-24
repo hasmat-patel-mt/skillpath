@@ -1,0 +1,64 @@
+---
+/** One step of the roadmap: what to read, what to build and how to tell you are done. */
+import type { Stage } from '../data/roadmap';
+import type { TrackLesson } from '../lib/tracks';
+
+interface Props {
+  stage: Stage;
+  lessons: Map<string, TrackLesson>;
+}
+const { stage, lessons } = Astro.props;
+
+const items = stage.learn.map((id) => {
+  const lesson = lessons.get(id);
+  if (!lesson) throw new Error(`Roadmap points at a lesson that does not exist: ${id}`);
+  return lesson;
+});
+---
+
+<li class="stage card">
+  <p class="stage__level">{stage.level}</p>
+  <h3>{stage.title}</h3>
+  <div class="stage__grid">
+    <div>
+      <h4>Learn</h4>
+      <ul>
+        {items.map((l) => (
+          <li>
+            <span class="check" data-lesson-check={l.id} aria-hidden="true" />
+            <a href={`/courses/${l.id}/`}>{l.data.title}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h4>Build</h4>
+      <p>{stage.build}</p>
+      <h4>Move on when</h4>
+      <ul class="stage__ready">
+        {stage.ready.map((r) => <li>{r}</li>)}
+      </ul>
+    </div>
+  </div>
+  {stage.milestone && <p class="stage__milestone">{stage.milestone}</p>}
+</li>
+
+<style>
+  .stage { padding: var(--space-4); }
+  .stage__level { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
+  h3 { margin: var(--space-1) 0 var(--space-3); font-size: 1.3rem; font-weight: 700; line-height: 1.3; color: var(--ink); }
+  h4 { margin: 0 0 var(--space-2); font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+  p { margin: 0 0 var(--space-3); color: var(--ink-soft); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li li { display: flex; align-items: center; gap: 0.6rem; }
+  li li a { display: inline-block; padding-block: var(--space-1); color: var(--brand); text-decoration: none; }
+  li li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .stage__milestone { margin: var(--space-3) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line); font-weight: 700; color: var(--brand); }
+  .stage__ready { padding-left: 1.1rem; list-style: disc; color: var(--ink-soft); }
+  .stage__ready li { display: list-item; }
+  .stage__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-4); }
+  @media (max-width: 760px) {
+    .stage { padding: var(--space-3); }
+    .stage__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  }
+</style>

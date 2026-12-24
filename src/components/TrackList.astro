@@ -1,0 +1,43 @@
+---
+/** A course's lessons in order, with ticks. `compact` is the sidebar version. */
+import type { TrackLesson } from '../lib/tracks';
+
+interface Props {
+  lessons: TrackLesson[];
+  currentId?: string;
+  compact?: boolean;
+}
+const { lessons, currentId, compact = false } = Astro.props;
+---
+
+<ol class:list={[compact ? 'space-y-0.5' : 'divide-y divide-line border-y border-line']}>
+  {lessons.map((l, i) => compact ? (
+    <li>
+      <a
+        href={`/courses/${l.id}/`}
+        aria-current={l.id === currentId ? 'page' : undefined}
+        class:list={[
+          'flex items-center gap-2.5 rounded-lg border-l-2 px-2.5 py-1.5 text-sm no-underline transition-colors',
+          l.id === currentId ? 'border-brand bg-brand-soft font-semibold text-ink' : 'border-transparent text-ink-soft hover:bg-soft hover:text-ink',
+        ]}
+      >
+        <span class="check" data-lesson-check={l.id} aria-hidden="true" />
+        <span>{l.data.title}</span>
+      </a>
+    </li>
+  ) : (
+    <li>
+      <a href={`/courses/${l.id}/`} class="group flex items-start gap-4 py-4 no-underline">
+        <span class="check mt-1" data-lesson-check={l.id} aria-hidden="true" />
+        <span class="min-w-0 flex-1">
+          <span class="block font-semibold text-ink group-hover:text-brand group-hover:underline">{i + 1}. {l.data.title}</span>
+          <span class="mt-0.5 block text-sm text-ink-soft">{l.data.description}</span>
+        </span>
+        <span class="shrink-0 pt-0.5 text-right text-xs text-ink-faint">
+          {l.data.minutes} min
+          <span class="hidden sm:block">{l.data.level}</span>
+        </span>
+      </a>
+    </li>
+  ))}
+</ol>

@@ -1,0 +1,36 @@
+---
+/** A decorative animation from public/animations/. */
+interface Props {
+  name: 'book' | 'success-check' | `module-${string}`;
+  /** Play as soon as it scrolls into view. Otherwise a script shows and plays it. */
+  autoplay?: boolean;
+  class?: string;
+}
+const { name, autoplay = false, class: className } = Astro.props;
+---
+
+<span class:list={['lottie', className]} data-lottie={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/animations/${name}.json`} data-autoplay={autoplay} hidden={!autoplay} aria-hidden="true"></span>
+
+<style is:global>
+  /* In a layer, so utility classes such as max-sm:hidden can override it. */
+  @layer components {
+    .lottie { display: block; flex: none; }
+    .lottie[hidden] { display: none; }
+  }
+</style>
+
+<script>
+  import { playLottie } from '../scripts/lottie';
+
+  const seen = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).forEach((e) => {
+      seen.unobserve(e.target);
+      playLottie(e.target as HTMLElement);
+    });
+  });
+  document.querySelectorAll<HTMLElement>('[data-lottie][data-autoplay]').forEach((el) => {
+    seen.observe(el);
+    // Inside a link, play again when the pointer comes over it.
+    el.closest('a')?.addEventListener('pointerenter', () => playLottie(el));
+  });
+</script>

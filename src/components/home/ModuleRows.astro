@@ -1,0 +1,82 @@
+---
+/** One sideways row of lessons for each module. */
+import { Icon } from 'astro-icon/components';
+import Art from './Art.astro';
+import { LESSON_ICONS, MODULE_ART } from '../../data/topics';
+import type { getModules } from '../../lib/lessons';
+
+interface Props {
+  title: string;
+  modules: Awaited<ReturnType<typeof getModules>>;
+}
+const { title, modules } = Astro.props;
+---
+
+<section class="rows" aria-labelledby="rows">
+  <div class="container-page rows__inner">
+    <h2 id="rows" class="section-title rows__heading">{title}</h2>
+    {modules.map((m) => (
+      <div class="row" data-row data-module={m.id}>
+        <div class="row__head">
+          <h3>{m.title} <span>{m.lessons.length} lessons · <span data-module-count={m.id}>0/{m.lessons.length}</span> done</span></h3>
+          <a href={`/lessons/${m.lessons[0]?.id}/`} class="text-link">Start module</a>
+        </div>
+        <div class="row__wrap">
+          <button type="button" class="row__arrow row__arrow--back" data-step="-1" aria-label={`Scroll ${m.title} back`} hidden><Icon name="ph:caret-left" aria-hidden="true" /></button>
+          <ul data-track>
+            {m.lessons.map((l) => (
+              <li>
+                <a href={`/lessons/${l.id}/`}>
+                  <Art icon={LESSON_ICONS[l.id] ?? MODULE_ART[m.id].icon} tint={MODULE_ART[m.id].tint} />
+                  <span class="row__name"><span class="row__dot" data-lesson-check={l.id} aria-hidden="true"></span>{l.data.title}</span>
+                  <span class="row__meta">{l.data.minutes} min · {l.data.level}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <button type="button" class="row__arrow row__arrow--next" data-step="1" aria-label={`Scroll ${m.title} forward`} hidden><Icon name="ph:caret-right" aria-hidden="true" /></button>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
+    const track = row.querySelector<HTMLElement>('[data-track]')!;
+    const arrows = [...row.querySelectorAll<HTMLButtonElement>('[data-step]')];
+    const update = () => {
+      const end = track.scrollWidth - track.clientWidth;
+      arrows[0].hidden = track.scrollLeft < 8;
+      arrows[1].hidden = track.scrollLeft > end - 8;
+    };
+    arrows.forEach((a) => a.addEventListener('click', () => track.scrollBy({ left: Number(a.dataset.step) * track.clientWidth * 0.8, behavior: 'smooth' })));
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(track);
+  });
+</script>
+
+<style>
+  .rows { padding-block: var(--space-6); background: var(--bg-elev); }
+  
+  .rows__heading { margin-bottom: var(--space-4); text-align: center; }
+  .row + .row { margin-top: var(--space-4); }
+  .row__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+  .row__head h3 { margin: 0; font: 700 1.15rem/1.4 var(--font-heading); }
+  .row__head h3 > span { font: 400 0.8rem var(--font-sans); color: var(--ink-faint); }
+  .row__head a { flex: none; font-size: 0.875rem; }
+  .row__wrap { position: relative; }
+  ul { display: flex; gap: var(--space-3); margin: var(--space-2) -0.25rem 0; padding: 0.25rem 0.25rem var(--space-2); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 0.25rem; list-style: none; scrollbar-width: none; }
+  /* Six cards fill the row exactly; narrower screens scroll. */
+  li { flex: 0 0 max(12rem, calc((100% - 5 * var(--space-3)) / 6)); scroll-snap-align: start; }
+  li a { display: block; height: 100%; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; color: var(--ink); text-decoration: none; }
+  li a:hover { border-color: var(--brand); }
+  .row__name { display: block; margin-top: var(--space-2); font-weight: 600; font-size: 0.9rem; line-height: 1.35; }
+  .row__dot { display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.4rem; border-radius: 50%; border: 1.5px solid var(--line-input); }
+  .row__dot[data-done] { background: var(--good); border-color: var(--good); }
+  .row__meta { display: block; font-size: 0.75rem; color: var(--ink-faint); }
+  .row__arrow { position: absolute; z-index: 1; top: 40%; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--line-strong); border-radius: 50%; background: #fff; box-shadow: var(--shadow-md); cursor: pointer; }
+  .row__arrow[hidden] { display: none; }
+  .row__arrow--back { left: -0.75rem; }
+  .row__arrow--next { right: -0.75rem; }
+</style>

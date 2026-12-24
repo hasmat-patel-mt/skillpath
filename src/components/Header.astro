@@ -1,0 +1,78 @@
+---
+import BrandStar from '../assets/brand-star.svg';
+import { getSortedLessons } from '../lib/lessons';
+import { SITE_NAME } from '../data/site';
+
+const lessons = await getSortedLessons();
+const path = Astro.url.pathname;
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/courses/', label: 'Courses' },
+  { href: '/astro/', label: 'Astro' },
+  { href: '/english/', label: 'English' },
+];
+// The Astro course's own menu, shown under the header on its pages.
+const astroLinks = [
+  { href: '/astro/', label: 'Overview' },
+  { href: '/lessons/', label: 'Lessons' },
+  { href: '/cheatsheet/', label: 'Cheat sheet' },
+  { href: '/qa/', label: 'Q&A' },
+];
+const inAstro = astroLinks.some((l) => path.startsWith(l.href));
+const isActive = (href: string) => (href === '/' ? path === '/' : href === '/astro/' ? inAstro : path.startsWith(href));
+---
+
+<header class="sticky top-0 z-50 border-b border-line bg-bg" data-lesson-ids={lessons.map((l) => l.id).join(',')}>
+  <div class="container-page flex h-16 items-center gap-2 sm:gap-6">
+    <a href="/" class="flex items-center gap-2 text-ink no-underline" aria-label={`${SITE_NAME} home`}>
+      <span class="grid h-7 w-7 place-items-center rounded-lg bg-brand text-[var(--brand-ink)]" aria-hidden="true"><BrandStar width={18} height={18} /></span>
+      <span class="text-[1.35rem] font-extrabold tracking-tight max-[420px]:sr-only">{SITE_NAME}</span>
+    </a>
+
+    <nav aria-label="Main" class="flex items-center max-sm:ml-auto sm:gap-1">
+      {
+        links.map((l) => (
+          <a
+            href={l.href}
+            aria-current={isActive(l.href) ? 'page' : undefined}
+            class:list={[
+              'whitespace-nowrap rounded-md px-1.5 py-1.5 text-[0.8125rem] font-semibold no-underline transition-colors hover:text-brand sm:px-2.5 sm:text-[0.9rem]',
+              // The logo already links home, so drop this on phones to keep the bar from overflowing.
+              l.href === '/' && 'hidden sm:block',
+              isActive(l.href) ? 'text-brand' : 'text-ink',
+            ]}
+          >
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    {inAstro && (
+    <div class="ml-auto hidden items-center gap-3 sm:flex">
+      <a href="/lessons/" class="whitespace-nowrap rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink no-underline transition-colors hover:border-brand" title="Lessons completed">
+        <span data-progress-count>0</span>/{lessons.length} done
+      </a>
+      <a href={`/lessons/${lessons[0]?.id}/`} class="whitespace-nowrap rounded-md bg-brand px-4 py-2 text-sm font-semibold text-[var(--brand-ink)] no-underline hover:brightness-110 max-md:hidden">Start learning</a>
+    </div>
+    )}
+  </div>
+</header>
+
+{inAstro && (
+  <nav aria-label="Astro course pages" class="border-b border-line bg-elev">
+    <div class="container-page flex gap-1 overflow-x-auto">
+      {astroLinks.map((l) => (
+        <a
+          href={l.href}
+          aria-current={path.startsWith(l.href) ? 'page' : undefined}
+          class:list={['whitespace-nowrap border-b-2 px-2.5 py-2 text-sm font-semibold no-underline hover:text-brand', path.startsWith(l.href) ? 'border-brand text-brand' : 'border-transparent text-ink-soft']}
+        >
+          {l.label}
+        </a>
+      ))}
+    </div>
+  </nav>
+)}
+

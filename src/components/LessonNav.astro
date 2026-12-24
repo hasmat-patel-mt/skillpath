@@ -1,0 +1,42 @@
+---
+import { Icon } from 'astro-icon/components';
+interface Link {
+  id: string;
+  data: { title: string };
+}
+interface Props {
+  prev?: Link;
+  next?: Link;
+  /** Where the lesson addresses start. */
+  base?: string;
+  /** The card shown after the last lesson. */
+  end?: { href: string; label: string };
+}
+const { prev, next, base = '/lessons/', end = { href: '/cheatsheet/', label: 'Open the cheat sheet' } } = Astro.props;
+---
+
+<nav aria-label="Lesson navigation" class="mt-12 grid gap-4 sm:grid-cols-2">
+  {
+    prev ? (
+      <a href={`${base}${prev.id}/`} class="card group block p-5 no-underline hover:border-brand">
+        <span class="inline-flex items-center gap-1 text-xs text-ink-faint"><Icon name="ph:arrow-left" size={14} aria-hidden="true" /> Previous</span>
+        <span class="mt-1 block font-semibold text-ink group-hover:text-brand">{prev.data.title}</span>
+      </a>
+    ) : (
+      <span />
+    )
+  }
+  {
+    next ? (
+      <a href={`${base}${next.id}/`} class="card group block p-5 text-right no-underline hover:border-brand">
+        <span class="inline-flex items-center gap-1 text-xs text-ink-faint">Next <Icon name="ph:arrow-right" size={14} aria-hidden="true" /></span>
+        <span class="mt-1 block font-semibold text-ink group-hover:text-brand">{next.data.title}</span>
+      </a>
+    ) : (
+      <a href={end.href} class="card group block p-5 text-right no-underline hover:border-brand">
+        <span class="inline-flex items-center gap-1 text-xs text-ink-faint"><Icon name="ph:flag-checkered" size={14} aria-hidden="true" /> End of the course</span>
+        <span class="mt-1 block font-semibold text-ink group-hover:text-brand">{end.label}</span>
+      </a>
+    )
+  }
+</nav>

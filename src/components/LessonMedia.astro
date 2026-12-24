@@ -1,0 +1,44 @@
+---
+/** The video, audio, PDF or live example above a lesson's text. */
+import { Icon } from 'astro-icon/components';
+import { playerUrl } from '../lib/lesson-types';
+
+interface Props {
+  type: string;
+  url?: string;
+  title: string;
+}
+const { type, url, title } = Astro.props;
+const player = url && type === 'video' ? playerUrl(url) : undefined;
+---
+
+{url && (
+  <div class="media">
+    {type === 'video' && (player
+      ? <iframe class="media__video" src={player} title={`Video: ${title}`} loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen />
+      : <video class="media__video" src={url} controls preload="metadata" aria-label={`Video: ${title}`} />)}
+    {type === 'audio' && <audio class="media__audio" src={url} controls preload="metadata" aria-label={`Audio: ${title}`} />}
+    {type === 'pdf' && <iframe class="media__pdf" src={url} title={`PDF: ${title}`} loading="lazy" />}
+    {type === 'embed' && (
+      <iframe class="media__embed" src={url} title={`Live example: ${title}`} loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" />
+    )}
+    {(type === 'pdf' || type === 'embed') && (
+      <a href={url} target="_blank" rel="noopener" class="text-link">
+        {type === 'pdf' ? 'Open the PDF' : 'Open the example'} <Icon name="ph:arrow-up-right" aria-hidden="true" />
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+    )}
+  </div>
+)}
+
+<style>
+  .media { margin-bottom: var(--space-4); }
+  .media__video, .media__pdf, .media__embed { display: block; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-elev); }
+  .media__video { aspect-ratio: 16 / 9; height: auto; }
+  .media__pdf, .media__embed { height: min(70vh, 40rem); }
+  .media__audio { display: block; width: 100%; }
+  /* Phones show inline PDFs poorly, so only the link stays. */
+  @media (max-width: 640px) {
+    .media__pdf { display: none; }
+  }
+</style>

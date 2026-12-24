@@ -1,0 +1,128 @@
+---
+import { render } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Assignment from '../../../components/Assignment.astro';
+import CompleteButton from '../../../components/CompleteButton.astro';
+import LessonNav from '../../../components/LessonNav.astro';
+import LessonShell from '../../../components/LessonShell.astro';
+import ProgressBar from '../../../components/ProgressBar.astro';
+import Quiz from '../../../components/Quiz.astro';
+import TrackList from '../../../components/TrackList.astro';
+import { getTracks } from '../../../lib/tracks';
+
+export async function getStaticPaths() {
+  return (await getTracks()).flatMap((track) =>
+    track.lessons.map((lesson, index) => ({
+      params: { track: track.id, lesson: lesson.id.split('/')[1] },
+      props: { track, lesson, index, prev: track.lessons[index - 1], next: track.lessons[index + 1] },
+    })),
+  );
+}
+
+const { track, lesson, index, prev, next } = Astro.props;
+const { Content, headings } = await render(lesson);
+const toc = headings.filter((h) => h.depth === 2);
+const ids = track.lessons.map((l) => l.id);
+const total = ids.length;
+
+const url = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+const jsonLd = [
+  {
+    '@type': 'LearningResource',
+    name: lesson.data.title,
+    description: lesson.data.description,
+    educationalLevel: lesson.data.level,
+    timeRequired: `PT${lesson.data.minutes}M`,
+    inLanguage: 'en',
+    isPartOf: { '@type': 'Course', name: `${track.title} course` },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: track.title, item: url(`/courses/${track.id}/`) },
+      { '@type': 'ListItem', position: 2, name: lesson.data.title, item: url(Astro.url.pathname) },
+    ],
+  },
+];
+---
+
+<BaseLayout title={lesson.data.title} description={lesson.data.description} jsonLd={jsonLd}>
+  <div class="read-progress" aria-hidden="true"><div data-read></div></div>
+
+  <div class="container-page lesson">
+    <aside class="lesson__side">
+      <details class="lesson__menu" data-lesson-menu open>
+        <summary><Icon name="ph:list" aria-hidden="true" /> All lessons</summary>
+        <div class="mb-5"><ProgressBar total={total} ids={ids} /></div>
+        <TrackList lessons={track.lessons} currentId={lesson.id} compact />
+      </details>
+      <script is:inline>
+        // Open beside the lesson on wide screens, closed above it on small ones.
+        (() => {
+          const menu = document.querySelector('[data-lesson-menu]');
+          const wide = matchMedia('(min-width: 1024px)');
+          const sync = () => (menu.open = wide.matches);
+          wide.addEventListener('change', sync);
+          sync();
+        })();
+      </script>
+    </aside>
+
+    <article class="lesson__main">
+      <header class="lesson-head">
+        <nav aria-label="Breadcrumb" class="lesson-head__crumbs">
+          <a href="/courses/">Courses</a>
+          <Icon name="ph:caret-right" aria-hidden="true" />
+          <a href={`/courses/${track.id}/`}>{track.title}</a>
+        </nav>
+        <h1>{lesson.data.title}</h1>
+        <p class="lesson-head__lede">{lesson.data.description}</p>
+        <ul class="lesson-head__meta">
+          <li><Icon name="ph:book-open" aria-hidden="true" />Lesson {index + 1} of {total}</li>
+          <li><Icon name="ph:clock" aria-hidden="true" />{lesson.data.minutes} min</li>
+          <li><Icon name="ph:chart-bar" aria-hidden="true" />{lesson.data.level}</li>
+          {lesson.data.quiz.length > 0 && <li><Icon name="ph:exam" aria-hidden="true" />{lesson.data.quiz.length} quiz questions</li>}
+        </ul>
+      </header>
+
+      <div class="prose-lesson">
+        <Content />
+      </div>
+
+      {lesson.data.task && <Assignment task={lesson.data.task} solution={lesson.data.solution} />}
+
+      <div class="done-row">
+        <div>
+          <p class="done-row__title">Finished reading?</p>
+          <p>Mark the lesson done, or pass the quiz below.</p>
+        </div>
+        <CompleteButton lessonId={lesson.id} />
+      </div>
+
+      <Quiz lessonId={lesson.id} quiz={lesson.data.quiz} />
+
+      <LessonNav
+        prev={prev}
+        next={next}
+        base="/courses/"
+        end={track.bridge ? { href: '/courses/switching-from-html/', label: 'Back to your roadmap' } : { href: '/courses/', label: 'Choose another course' }}
+      />
+    </article>
+
+    {toc.length > 1 && (
+      <aside class="lesson__toc">
+        <nav aria-label="On this page">
+          <p>On this page</p>
+          <ul>
+            {toc.map((h) => (
+              <li><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+    )}
+  </div>
+
+  <LessonShell />
+</BaseLayout>

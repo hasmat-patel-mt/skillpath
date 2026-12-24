@@ -1,0 +1,27 @@
+---
+/** Course progress. scripts/progress.ts fills in the count and the bar. */
+interface Props {
+  total: number;
+  label?: string;
+  unit?: string;
+  /** Count only these lessons, instead of the Astro course. */
+  ids?: string[];
+}
+const { total, label = 'Course progress', unit = '', ids } = Astro.props;
+---
+
+<div class="progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax={total} aria-valuenow="0" data-scope-ids={ids?.join(',')}>
+  <div class="progress__text">
+    <span>{label}</span>
+    <span><span data-progress-count>0</span>/{total}{unit}</span>
+  </div>
+  <div class="progress__track">
+    <div class="progress__bar" data-progress-bar></div>
+  </div>
+</div>
+
+<style>
+  .progress__text { display: flex; justify-content: space-between; margin-bottom: var(--space-2); font-size: 0.75rem; font-weight: 600; color: var(--ink-faint); }
+  .progress__track { height: 0.375rem; overflow: hidden; border-radius: var(--radius-full); background: var(--bg-soft); }
+  .progress__bar { width: 0; height: 100%; border-radius: var(--radius-full); background: var(--brand); transition: width 0.5s; }
+</style>
