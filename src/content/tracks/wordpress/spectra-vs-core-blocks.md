@@ -2,6 +2,7 @@
 title: "Spectra vs core blocks"
 description: "Install Spectra, build the same hero twice, measure both, and write down a decision framework."
 order: 16
+section: "Module 4: Spectra and custom blocks"
 minutes: 12
 level: "Intermediate"
 ---

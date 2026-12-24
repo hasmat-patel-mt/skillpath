@@ -2,6 +2,7 @@
 title: "Mini-project: a complete block theme"
 description: "Build a stand-alone block theme with a homepage, blog index, single post and 404 template, shared header and footer parts, two patterns, and design tokens in theme.json."
 order: 15
+section: "Module 3: Gutenberg editor and block themes"
 minutes: 9
 level: "Intermediate"
 ---

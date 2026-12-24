@@ -2,6 +2,7 @@
 title: "Clone and gallery"
 description: "Define a button once and reuse it in two sections, and show a set of images with the Gallery field."
 order: 14
+section: "Phase 2: Repeater, options and flexible content"
 minutes: 11
 level: "Intermediate"
 ---

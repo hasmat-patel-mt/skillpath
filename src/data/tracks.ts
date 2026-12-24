@@ -9,11 +9,14 @@ export interface Track {
   summary: string;
   before: string;
   outcomes: string[];
+  /** Hours to learn it with practice, from and to. */
+  hours: [number, number];
 }
 
 export const TRACKS: Track[] = [
   {
     id: 'from-html',
+    hours: [40, 60],
     bridge: true,
     title: 'JavaScript',
     summary: 'Why JavaScript still matters in the AI era, then data, APIs, Node, TypeScript and a first server. Made for HTML developers.',
@@ -27,6 +30,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'wordpress',
+    hours: [120, 150],
     title: 'WordPress',
     summary: 'From HTML to WordPress developer: themes, PHP, ACF and SCF, blocks, security and going live.',
     before: 'You can build a page with HTML and CSS. A little JavaScript helps.',
@@ -39,6 +43,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'wordpress-acf',
+    hours: [60, 80],
     title: 'WordPress with ACF and SCF',
     summary: 'Learn ACF, ACF PRO and SCF properly, add forms, SMTP email and other plugins, and ship a production-ready site.',
     before: 'You know HTML, CSS and some JavaScript. Elementor experience helps.',
@@ -52,6 +57,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'typescript',
+    hours: [20, 30],
     title: 'TypeScript',
     summary: 'Add types to JavaScript: from the basics to generics, utility types and checking real data.',
     before: 'You can write basic JavaScript: variables, functions, arrays and objects.',
@@ -64,6 +70,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'front-end',
+    hours: [40, 60],
     title: 'Frontend',
     summary: 'Go beyond page building: semantic HTML, accessibility, CSS, the browser, security and speed.',
     before: 'You can build a web page with HTML and some CSS. JavaScript helps from lesson 7.',
@@ -76,6 +83,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'react',
+    hours: [40, 60],
     title: 'React',
     summary: 'Build interfaces from components: state, routing, data, forms, testing and a project to show.',
     before: 'You know HTML and CSS and can write basic JavaScript. Coming from HTML? Take the “JavaScript” course first.',
@@ -88,6 +96,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'nextjs',
+    hours: [30, 40],
     title: 'Next.js',
     summary: 'Build full web apps with React: routing, server components, data, caching, forms and deployment.',
     before: 'You know React basics: components, props and state. Take the React course first if not.',
@@ -100,6 +109,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'react-native',
+    hours: [40, 60],
     title: 'React Native with Expo',
     summary: 'Build Android and iOS apps with React: components, Tailwind styling, navigation, storage and publishing.',
     before: 'You know JavaScript and React basics. Take the first React lessons if components and state are new.',
@@ -112,6 +122,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'python',
+    hours: [40, 60],
     title: 'Python',
     summary: 'Learn Python from the first line to tests and a web API.',
     before: 'No programming needed, though JavaScript basics will make it quicker.',
@@ -124,6 +135,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'full-stack',
+    hours: [80, 100],
     title: 'Full stack',
     summary: 'Take one app from a web page to a live service: React, Node, PostgreSQL, sign-in, AWS and automation.',
     before: 'You know HTML and CSS and can write basic JavaScript. Coming from HTML? Take the “JavaScript” course first.',
@@ -136,6 +148,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'ai-engineering',
+    hours: [60, 80],
     title: 'AI engineering',
     summary: 'Build products on top of language models: prompts, tools, retrieval, agents and the tests that keep them honest.',
     before: 'You can read and write basic JavaScript or TypeScript, and run a script with Node. Coming from HTML? Take the “JavaScript” course first.',
@@ -148,6 +161,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'fde-engineering',
+    hours: [60, 80],
     title: 'Forward deployed engineering',
     summary: 'Work inside a customer’s world: find the real problem, ship something that solves it and leave it running.',
     before: 'You can already build a small working application. The AI engineering course helps, since much FDE work today involves models.',
@@ -160,6 +174,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'software-engineering',
+    hours: [60, 80],
     title: 'Software engineering',
     summary: 'The foundation under both: code other people can change, tests, debugging, design and shipping.',
     before: 'You have written some code in any language. No computer science degree needed. Coming from HTML? Take the “JavaScript” course first.',
@@ -172,6 +187,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'system-design',
+    hours: [40, 60],
     title: 'System design',
     summary: 'Design systems that stay fast and keep working: scale, data, caching, queues and failure.',
     before: 'You have built at least one app with a server and a database. The Full stack course is good preparation.',
@@ -184,6 +200,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'product-design',
+    hours: [40, 50],
     title: 'Product design',
     summary: 'Decide what to build and design it well: research, problems, flows, interface, testing and launch.',
     before: 'No coding needed. HTML knowledge helps when you prototype and hand over.',

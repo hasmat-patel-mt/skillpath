@@ -2,6 +2,7 @@
 title: "Patterns: reusable layouts for editors"
 description: "Learn what a pattern is, how to create synced and unsynced patterns in the editor, and how to ship patterns inside a theme."
 order: 12
+section: "Module 3: Gutenberg editor and block themes"
 minutes: 7
 level: "Intermediate"
 ---

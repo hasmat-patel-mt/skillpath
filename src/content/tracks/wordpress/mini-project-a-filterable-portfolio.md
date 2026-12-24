@@ -2,6 +2,7 @@
 title: "Mini-project: a filterable portfolio"
 description: "Combine a CPT, a taxonomy, ACF, template parts, and REST into one finished feature."
 order: 32
+section: "Module 8: Options, architecture, and queries"
 minutes: 9
 level: "Advanced"
 ---

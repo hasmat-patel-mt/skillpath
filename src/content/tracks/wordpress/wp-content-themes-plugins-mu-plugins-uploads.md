@@ -2,6 +2,7 @@
 title: "wp-content: themes, plugins, mu-plugins, uploads"
 description: "Learn the one folder you will work in every day, and where each kind of code belongs."
 order: 2
+section: "Module 1: Core, folder structure, and the database"
 minutes: 5
 level: "Beginner"
 ---

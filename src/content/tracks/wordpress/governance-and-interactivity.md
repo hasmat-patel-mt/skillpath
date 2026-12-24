@@ -2,6 +2,7 @@
 title: "Governance and interactivity"
 description: "Restrict the editor, ship patterns and styles, load assets only where needed, and build a slider and an FAQ block."
 order: 34
+section: "Module 9: ACF Blocks and the hybrid approach"
 minutes: 14
 level: "Advanced"
 ---

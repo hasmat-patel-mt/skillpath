@@ -2,6 +2,7 @@
 title: "REST API and a live schedule filter"
 description: "Serve the class timetable as JSON from your own route and show it by day without reloading the page."
 order: 23
+section: "Phase 4: Production skills"
 minutes: 18
 level: "Advanced"
 ---

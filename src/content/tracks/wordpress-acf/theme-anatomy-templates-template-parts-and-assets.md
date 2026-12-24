@@ -2,6 +2,7 @@
 title: "Theme anatomy: templates, template parts and assets"
 description: "Understand every file in the Harbor theme and build a front page template and a reusable card."
 order: 3
+section: "Phase 0: WordPress under the hood"
 minutes: 12
 level: "Beginner"
 ---

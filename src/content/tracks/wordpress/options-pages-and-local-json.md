@@ -2,6 +2,7 @@
 title: "Options pages and Local JSON"
 description: "Store site-wide content once, and keep your field definitions in version control."
 order: 29
+section: "Module 8: Options, architecture, and queries"
 minutes: 12
 level: "Advanced"
 ---

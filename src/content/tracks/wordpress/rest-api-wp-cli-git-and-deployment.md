@@ -2,6 +2,7 @@
 title: "REST API, WP-CLI, Git, and deployment"
 description: "Talk to WordPress over HTTP, automate it from the terminal, version your code, and move changes to production safely."
 order: 40
+section: "Module 11: Security, performance, REST, and deployment"
 minutes: 14
 level: "Advanced"
 ---

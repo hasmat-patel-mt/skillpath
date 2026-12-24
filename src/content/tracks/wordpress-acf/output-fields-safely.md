@@ -2,6 +2,7 @@
 title: "Output fields safely"
 description: "Print every trainer field in single-trainer.php with the right return format, an empty check and the right escaping function."
 order: 7
+section: "Phase 1: ACF fundamentals"
 minutes: 12
 level: "Beginner"
 ---

@@ -2,6 +2,7 @@
 title: "Guide: SCF Site Challenge"
 description: "A product and documentation site for SCF with the structure of advancedcustomfields.com: home, features, download, documentation by category, every field type with its settings and code, a changelog, a blog, search, compare, support and contact. Built in the agency house style, on SCF only, in your own words and design. It uses every lesson and both guides on content that is real and checkable."
 order: 30
+section: "Guides"
 minutes: 16
 level: "Intermediate"
 ---

@@ -2,6 +2,7 @@
 title: "Question bank: Plugins"
 description: "Interview questions about Plugins, with answers."
 order: 61
+section: "Question bank"
 minutes: 5
 level: "Intermediate"
 ---

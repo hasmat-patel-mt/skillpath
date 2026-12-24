@@ -2,6 +2,7 @@
 title: "Guide: Section library: preview and code"
 description: "Every Harbor Fitness section, shown twice: on the left the design as a visitor sees it, on the right the code that makes it. Edit the HTML, CSS or JavaScript and the preview changes as you type. The PHP tab shows the WordPress template that prints that HTML from the fields."
 order: 32
+section: "Guides"
 minutes: 22
 level: "Intermediate"
 ---

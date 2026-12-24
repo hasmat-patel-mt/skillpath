@@ -2,6 +2,7 @@
 title: "Repeater: the class schedule"
 description: "Store a weekly schedule as rows of sub fields and print it as a sorted table on each class page."
 order: 11
+section: "Phase 2: Repeater, options and flexible content"
 minutes: 14
 level: "Intermediate"
 ---

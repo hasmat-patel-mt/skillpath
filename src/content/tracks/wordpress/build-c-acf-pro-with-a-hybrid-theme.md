@@ -2,6 +2,7 @@
 title: "Build C: ACF Pro with a hybrid theme"
 description: "Use PHP templates for structure and ACF Pro for structured, typed content: field groups in version control, an options page, and Flexible Content."
 order: 44
+section: "Module 12: Same brief, three builds"
 minutes: 10
 level: "Advanced"
 ---

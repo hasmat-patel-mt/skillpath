@@ -2,6 +2,7 @@
 title: "The block editor for Elementor users, and your first ACF block"
 description: "Understand how blocks store content, then register harbor/hero from block.json and render it with a PHP template."
 order: 16
+section: "Phase 3: ACF blocks"
 minutes: 14
 level: "Intermediate"
 ---

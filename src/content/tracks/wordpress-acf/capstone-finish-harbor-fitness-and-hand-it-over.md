@@ -2,6 +2,7 @@
 title: "Capstone: finish Harbor Fitness and hand it over"
 description: "Complete every part of the brief, score your own work honestly, and write the document an editor needs."
 order: 26
+section: "Phase 5: Ship it"
 minutes: 16
 level: "Advanced"
 ---

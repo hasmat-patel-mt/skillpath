@@ -2,6 +2,7 @@
 title: "Fundamentals and Contact Form 7"
 description: "Learn how a form really works, the security vocabulary, and the most widely used form plugin."
 order: 36
+section: "Module 10: Forms from plugin to custom code"
 minutes: 14
 level: "Advanced"
 ---

@@ -2,6 +2,7 @@
 title: "Milestone: the Harbor block library"
 description: "Build pricing, trainer grid and testimonial blocks, finish the hero, and decide when blocks beat flexible content."
 order: 19
+section: "Phase 3: ACF blocks"
 minutes: 14
 level: "Intermediate"
 ---

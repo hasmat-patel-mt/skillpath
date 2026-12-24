@@ -1,7 +1,9 @@
 /* English practice pages. Everything is scoped to .english and uses the site's tokens from global.css. */
 .english { padding-top: var(--space-4); }
-.english__nav { display: flex; gap: var(--space-1); overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: var(--space-4); }
-.english__nav a { white-space: nowrap; padding: 0.6rem 0.8rem; font-weight: 600; font-size: 0.9rem; color: var(--ink-soft); text-decoration: none; border-bottom: 3px solid transparent; }
+.english__nav { border-bottom: 1px solid var(--line); margin-bottom: var(--space-4); padding-bottom: 0.25rem; }
+.english__group { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-1); }
+.english__group-name { width: 5rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); }
+.english__nav a { white-space: nowrap; padding: 0.4rem 0.6rem; font-weight: 600; font-size: 0.9rem; color: var(--ink-soft); text-decoration: none; border-bottom: 3px solid transparent; }
 .english__nav a:hover { color: var(--brand); }
 .english__nav a[aria-current='page'] { color: var(--brand); border-bottom-color: var(--brand); }
 .english__nav a:focus-visible { outline-offset: -2px; }
@@ -88,3 +90,10 @@
 .english .select2-results__option { padding: 0.55rem 0.7rem; }
 .english .select2-container--default .select2-results__option--selected { background: var(--bg-soft); color: var(--ink); }
 .english .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable { background: var(--brand); color: var(--brand-ink); }
+
+/* The file picker is wider than a small phone unless limited. */
+.english input[type='file'] { max-width: 100%; }
+
+/* Match the site's button corners, and give the small "Show answer" rows a finger-sized hit area. */
+.english :is(button, textarea, select, input:not([type='checkbox'], [type='radio'], [type='file'])) { border-radius: var(--radius); }
+.english summary { min-height: 1.75rem; }

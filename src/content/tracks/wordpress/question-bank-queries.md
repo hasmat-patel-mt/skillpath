@@ -2,6 +2,7 @@
 title: "Question bank: Queries"
 description: "Interview questions about Queries, with answers."
 order: 64
+section: "Question bank"
 minutes: 5
 level: "Intermediate"
 ---

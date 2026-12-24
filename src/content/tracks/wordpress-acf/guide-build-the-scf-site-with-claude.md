@@ -2,6 +2,7 @@
 title: "Guide: Build the SCF Site with Claude"
 description: "The SCF site challenge says what to build. This page says how to build it with prompts: what you install on your side first, which Claude model to use for which job, the project memory file, and the eight prompts of the build in order, with the hand work between them. The loop is always the same: one file per prompt, read it, run it, test it, commit it."
 order: 31
+section: "Guides"
 minutes: 15
 level: "Intermediate"
 ---

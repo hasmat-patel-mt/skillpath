@@ -2,6 +2,7 @@
 title: "theme.json deep dive"
 description: "Define your design system once (colours, fonts, spacing, widths) and let WordPress generate the CSS and the editor controls from it."
 order: 14
+section: "Module 3: Gutenberg editor and block themes"
 minutes: 11
 level: "Intermediate"
 ---

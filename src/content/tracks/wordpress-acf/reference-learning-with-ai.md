@@ -2,6 +2,7 @@
 title: "Reference: Learning with AI"
 description: "AI got your earlier projects finished. The gap it leaves is that you cannot tell good code from code that only works today. This page gives you the rules for this course, a checklist for every AI answer, and prompts that make the AI teach you."
 order: 35
+section: "Reference"
 minutes: 7
 level: "Intermediate"
 ---

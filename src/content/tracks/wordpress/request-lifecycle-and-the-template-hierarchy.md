@@ -2,6 +2,7 @@
 title: "Request lifecycle and the template hierarchy"
 description: "Follow a URL from the browser to the finished HTML, and learn how WordPress picks a template."
 order: 4
+section: "Module 1: Core, folder structure, and the database"
 minutes: 5
 level: "Beginner"
 ---

@@ -2,6 +2,7 @@
 title: "Question bank: Performance"
 description: "Interview questions about Performance, with answers."
 order: 63
+section: "Question bank"
 minutes: 5
 level: "Intermediate"
 ---

@@ -252,3 +252,19 @@ h1, h2 { font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.
   border-width: 0 2px 2px 0;
   transform: translateY(-1px) rotate(45deg);
 }
+
+/* Code colours from the night-owl theme that are below 4.5:1 on its dark background, made lighter. */
+.astro-code span[style*="color:#637777" i] { color: #8aa0a0 !important; }
+.astro-code span[style*="color:#D3423E" i] { color: #f4716c !important; }
+.astro-code span[style*="color:#5F7E97" i] { color: #7f9fba !important; }
+
+/* One page-title size everywhere (lessons, courses, English and 404 had four different ones). */
+#main h1 { font-size: clamp(1.875rem, 1.45rem + 1.8vw, 2.75rem); line-height: 1.15; }
+
+/* Small text links on their own line get a finger-sized hit area (WCAG 2.2, target size). */
+main nav a, main header > p > a, .courses__card .text-link { display: inline-flex; align-items: center; min-height: 1.5rem; }
+
+/* Back to top, shown on long pages once the reader has scrolled. */
+.to-top { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line-input); border-radius: var(--radius-full); background: var(--bg); color: var(--brand); box-shadow: var(--shadow-sm); }
+.to-top:hover { background: var(--bg-soft); border-color: var(--brand); }
+.to-top[hidden] { display: none; }

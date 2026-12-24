@@ -2,6 +2,7 @@
 title: "Deploy and maintain"
 description: "Move Harbor to staging and production with Git and Local JSON, change fields without losing data, and update or switch engines safely."
 order: 25
+section: "Phase 5: Ship it"
 minutes: 18
 level: "Advanced"
 ---

@@ -2,6 +2,7 @@
 title: "wp-config.php and the database"
 description: "Turn on debugging, then learn where WordPress actually stores your content."
 order: 3
+section: "Module 1: Core, folder structure, and the database"
 minutes: 5
 level: "Beginner"
 ---

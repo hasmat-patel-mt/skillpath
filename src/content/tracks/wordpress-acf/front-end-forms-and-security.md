@@ -2,6 +2,7 @@
 title: "Front-end forms and security"
 description: "Let visitors send class enquiries that land in the admin, and close the doors a public form opens."
 order: 22
+section: "Phase 4: Production skills"
 minutes: 15
 level: "Advanced"
 ---

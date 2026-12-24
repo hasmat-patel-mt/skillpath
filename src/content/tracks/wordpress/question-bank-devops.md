@@ -2,6 +2,7 @@
 title: "Question bank: DevOps"
 description: "Interview questions about DevOps, with answers."
 order: 67
+section: "Question bank"
 minutes: 5
 level: "Intermediate"
 ---

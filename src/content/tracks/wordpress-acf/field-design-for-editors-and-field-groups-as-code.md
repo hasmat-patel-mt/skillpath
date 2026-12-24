@@ -2,6 +2,7 @@
 title: "Field design for editors, and field groups as code"
 description: "Make the edit screens easy for staff, then move every field group into Local JSON files with the course keys and commit them."
 order: 9
+section: "Phase 1: ACF fundamentals"
 minutes: 13
 level: "Beginner"
 ---

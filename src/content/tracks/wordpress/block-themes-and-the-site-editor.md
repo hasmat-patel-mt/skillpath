@@ -2,6 +2,7 @@
 title: "Block themes and the Site Editor"
 description: "Understand how a block theme is built from HTML templates and parts, and how the Site Editor edits them."
 order: 13
+section: "Module 3: Gutenberg editor and block themes"
 minutes: 8
 level: "Intermediate"
 ---

@@ -2,6 +2,7 @@
 title: "Guide: Site Templates Guide"
 description: "One page that builds every template a client site needs, on Harbor Fitness: a custom header and footer fed by Theme Settings, sections built with ACF PRO Flexible Content the way your agency does, global sections such as cta-block-section.php, the landing page from flexible content, inner pages with a shared hero and breadcrumbs, the blog listing with archives, and the blog details page. Each part has the code, a line-by-line explanation, build steps and checks."
 order: 33
+section: "Guides"
 minutes: 73
 level: "Intermediate"
 ---

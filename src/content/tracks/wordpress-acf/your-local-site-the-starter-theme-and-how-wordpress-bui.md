@@ -2,6 +2,7 @@
 title: "Your local site, the starter theme, and how WordPress builds a page"
 description: "Set up a safe local site with the Harbor theme and learn the path from a URL to the HTML in the browser."
 order: 1
+section: "Phase 0: WordPress under the hood"
 minutes: 11
 level: "Beginner"
 ---

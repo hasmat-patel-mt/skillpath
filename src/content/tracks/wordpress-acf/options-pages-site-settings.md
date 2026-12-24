@@ -2,6 +2,7 @@
 title: "Options pages: site settings"
 description: "Create one Theme Settings page for contact details, social links, footer text and an announcement bar, and use them in the header and footer."
 order: 12
+section: "Phase 2: Repeater, options and flexible content"
 minutes: 11
 level: "Intermediate"
 ---

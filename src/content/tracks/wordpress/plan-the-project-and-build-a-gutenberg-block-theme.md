@@ -2,6 +2,7 @@
 title: "Plan the project and build A: Gutenberg block theme"
 description: "Write the brief, tokens, and content model once, then build the first version with a block theme."
 order: 42
+section: "Module 12: Same brief, three builds"
 minutes: 17
 level: "Advanced"
 ---

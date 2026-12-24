@@ -2,6 +2,7 @@
 title: "Theme Builder: site-wide templates (Pro)"
 description: "Replace the theme's header, footer, single, archive, search and 404 views with templates you design, and control where each one applies."
 order: 20
+section: "Module 5: Elementor builder mastery"
 minutes: 9
 level: "Intermediate"
 ---

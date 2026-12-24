@@ -2,6 +2,7 @@
 title: "ACF hooks: make fields smart"
 description: "Fill select choices from code, reject bad input, and react after a save, without breaking anything."
 order: 21
+section: "Phase 4: Production skills"
 minutes: 12
 level: "Advanced"
 ---

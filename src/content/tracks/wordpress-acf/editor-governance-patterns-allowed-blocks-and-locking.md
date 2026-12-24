@@ -2,6 +2,7 @@
 title: "Editor governance: patterns, allowed blocks and locking"
 description: "Give the Harbor team ready-made layouts and take away the blocks they should not use."
 order: 18
+section: "Phase 3: ACF blocks"
 minutes: 10
 level: "Intermediate"
 ---

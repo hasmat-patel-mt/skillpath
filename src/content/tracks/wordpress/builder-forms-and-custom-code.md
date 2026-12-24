@@ -2,6 +2,7 @@
 title: "Builder forms and custom code"
 description: "Know what the paid form plugins offer, then build a plugin-free form with validation, storage, and email."
 order: 37
+section: "Module 10: Forms from plugin to custom code"
 minutes: 16
 level: "Advanced"
 ---

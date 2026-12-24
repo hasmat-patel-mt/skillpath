@@ -2,6 +2,7 @@
 title: "Mini-project: static HTML/CSS page to WordPress theme"
 description: "Convert a real page into a theme with a header, hero, posts section, footer, menus, and featured images, with zero PHP notices."
 order: 10
+section: "Module 2: PHP, the loop, hooks, and a first theme"
 minutes: 7
 level: "Beginner"
 ---

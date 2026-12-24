@@ -352,18 +352,16 @@ pages.questions = () => {
   return [
     el('h1', { text: 'Questions' }),
     el('p', { class: 'soft', text: 'Choose your answer first, then open it.' }),
-    ...QUESTION_GROUPS.flatMap(group => [
-      el('h2', { text: group.title }),
+    ...QUESTION_GROUPS.map((group, g) => el('details', { open: g === 0 }, el('summary', { text: group.title + ' (' + group.items.length + ')' }),
       group.note ? el('p', { class: 'soft', text: group.note }) : '',
-      el('ol', {}, group.items.map(it => item(group, it)))
-    ]),
-    el('h2', { text: 'Writing tasks' }),
-    el('ol', {}, SHORT_WRITING.map(t => {
+      el('ol', {}, group.items.map(it => item(group, it))))),
+    el('details', {}, el('summary', { text: 'Writing tasks (' + SHORT_WRITING.length + ')' }),
+      el('ol', {}, SHORT_WRITING.map(t => {
       const text = el('p', { text: t.sample });
       text.style.whiteSpace = 'pre-line';
       return el('li', {}, el('p', { text: t.task + ' (about ' + t.words + ' words)' }),
         el('details', {}, el('summary', { class: 'small', text: 'Sample answer' }), text));
-    }))
+    })))
   ];
 };
 

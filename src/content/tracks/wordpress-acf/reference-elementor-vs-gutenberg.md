@@ -2,6 +2,7 @@
 title: "Reference: Elementor vs Gutenberg"
 description: "The two editors compared on what decides a project, where each fits next to the classic-theme house style, and the two conversion workflows you asked for: HTML to an editable page and a design image to development, for Elementor and for blocks, with Claude in the desktop app or in Claude Code with an MCP server."
 order: 37
+section: "Reference"
 minutes: 14
 level: "Intermediate"
 ---

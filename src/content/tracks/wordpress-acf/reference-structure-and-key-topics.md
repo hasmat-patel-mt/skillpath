@@ -2,6 +2,7 @@
 title: "Reference: Structure and key topics"
 description: "Seven pictures of how a WordPress project is put together, the 12 topics a theme developer must really understand, and how a real client project is managed from the first commit to the hand-over. Each part starts in plain words and then adds the detail."
 order: 40
+section: "Reference"
 minutes: 18
 level: "Intermediate"
 ---

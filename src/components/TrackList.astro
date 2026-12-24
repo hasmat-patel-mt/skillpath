@@ -8,10 +8,21 @@ interface Props {
   compact?: boolean;
 }
 const { lessons, currentId, compact = false } = Astro.props;
+
+// Long courses are shown module by module. The sidebar stays one list.
+const groups: { name?: string; items: { l: TrackLesson; n: number }[] }[] = [];
+lessons.forEach((l, i) => {
+  const name = compact ? undefined : l.data.section;
+  let group = groups.find((g) => g.name === name);
+  if (!group) groups.push((group = { name, items: [] }));
+  group.items.push({ l, n: i + 1 });
+});
 ---
 
+{groups.map((g, gi) => {
+  const list = (
 <ol class:list={[compact ? 'space-y-0.5' : 'divide-y divide-line border-y border-line']}>
-  {lessons.map((l, i) => compact ? (
+  {g.items.map(({ l, n }) => compact ? (
     <li>
       <a
         href={`/courses/${l.id}/`}
@@ -30,7 +41,7 @@ const { lessons, currentId, compact = false } = Astro.props;
       <a href={`/courses/${l.id}/`} class="group flex items-start gap-4 py-4 no-underline">
         <span class="check mt-1" data-lesson-check={l.id} aria-hidden="true" />
         <span class="min-w-0 flex-1">
-          <span class="block font-semibold text-ink group-hover:text-brand group-hover:underline">{i + 1}. {l.data.title}</span>
+          <span class="block font-semibold text-ink group-hover:text-brand group-hover:underline">{n}. {l.data.title}</span>
           <span class="mt-0.5 block text-sm text-ink-soft">{l.data.description}</span>
         </span>
         <span class="shrink-0 pt-0.5 text-right text-xs text-ink-faint">
@@ -41,3 +52,11 @@ const { lessons, currentId, compact = false } = Astro.props;
     </li>
   ))}
 </ol>
+  );
+  return g.name ? (
+    <details class="module border-b border-line" open={gi === 0}>
+      <summary class="cursor-pointer py-3 font-bold text-ink">{g.name} <span class="text-sm font-semibold text-ink-faint">· {g.items.length} lessons</span></summary>
+      {list}
+    </details>
+  ) : list;
+})}

@@ -55,7 +55,7 @@ const jsonLd = [
   <div class="container-page lesson">
     <aside class="lesson__side">
       <details class="lesson__menu" data-lesson-menu open>
-        <summary><Icon name="ph:list" aria-hidden="true" /> All lessons</summary>
+        <summary><Icon name="iconoir:list" aria-hidden="true" /> All lessons</summary>
         <div class="mb-5"><ProgressBar total={total} /></div>
         <CurriculumList currentId={lesson.id} compact />
       </details>
@@ -75,17 +75,17 @@ const jsonLd = [
       <header class="lesson-head" data-module={mod.id}>
         <nav aria-label="Breadcrumb" class="lesson-head__crumbs">
           <a href="/lessons/">Lessons</a>
-          <Icon name="ph:caret-right" aria-hidden="true" />
+          <Icon name="iconoir:nav-arrow-right" aria-hidden="true" />
           <span>{mod.title}</span>
         </nav>
         <h1>{lesson.data.title}</h1>
         <p class="lesson-head__lede">{lesson.data.description}</p>
         <ul class="lesson-head__meta">
-          <li><Icon name="ph:book-open" aria-hidden="true" />Lesson {index + 1} of {total}</li>
-          <li><Icon name="ph:clock" aria-hidden="true" />{lesson.data.minutes} {lesson.data.type === 'text' ? 'min read' : 'min'}</li>
+          <li><Icon name="iconoir:open-book" aria-hidden="true" />Lesson {index + 1} of {total}</li>
+          <li><Icon name="iconoir:clock" aria-hidden="true" />{lesson.data.minutes} {lesson.data.type === 'text' ? 'min read' : 'min'}</li>
           {lesson.data.type !== 'text' && <li><Icon name={kind.icon} aria-hidden="true" />{kind.label}</li>}
-          <li><Icon name="ph:chart-bar" aria-hidden="true" />{lesson.data.level}</li>
-          {lesson.data.quiz.length > 0 && <li><Icon name="ph:exam" aria-hidden="true" />{lesson.data.quiz.length} quiz questions</li>}
+          <li><Icon name="iconoir:stats-up-square" aria-hidden="true" />{lesson.data.level}</li>
+          {lesson.data.quiz.length > 0 && <li><Icon name="iconoir:task-list" aria-hidden="true" />{lesson.data.quiz.length} quiz questions</li>}
         </ul>
         <ol class="lesson-head__steps" aria-label={`Lesson ${position + 1} of ${mod.lessons.length} in ${mod.title}`}>
           {mod.lessons.map((l) => (

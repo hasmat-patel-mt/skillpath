@@ -2,6 +2,7 @@
 title: "Mini-project: audit and harden your best project"
 description: "Check SEO, accessibility, performance, and security on a finished site, fix the most important problems, and write a one-page report."
 order: 41
+section: "Module 11: Security, performance, REST, and deployment"
 minutes: 12
 level: "Advanced"
 ---

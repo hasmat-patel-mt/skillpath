@@ -2,6 +2,7 @@
 title: "Interface, containers, and data"
 description: "Install Elementor, learn the editor, build with containers, and look at what Elementor really saves."
 order: 19
+section: "Module 5: Elementor builder mastery"
 minutes: 13
 level: "Intermediate"
 ---

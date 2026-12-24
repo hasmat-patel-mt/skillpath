@@ -2,6 +2,7 @@
 title: "Guide: Production Project Guide"
 description: "Most client sites are the same six pages: Home, About, a list of work (case studies, projects or services) with a details page for each, a blog with its details page, and a contact form. The site templates guide builds the header, footer, sections, blog and global call to action. This page adds what is missing for a complete production project: the case studies post type with listing and details, the contact page with Contact Form 7 or Gravity Forms, and a page-by-page map you can reuse on every project."
 order: 29
+section: "Guides"
 minutes: 23
 level: "Intermediate"
 ---

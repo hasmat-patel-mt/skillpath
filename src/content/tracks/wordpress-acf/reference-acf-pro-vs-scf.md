@@ -2,6 +2,7 @@
 title: "Reference: ACF PRO vs SCF"
 description: "Secure Custom Fields is a fork of ACF PRO, so the feature list is almost the same. The differences are support, documentation, ecosystem and a few 2026 extras. This page lists every line with how it was verified, so you can re-check it when either plugin changes."
 order: 34
+section: "Reference"
 minutes: 9
 level: "Intermediate"
 ---

@@ -2,6 +2,7 @@
 title: "Mini-project: a multi-page site with Theme Builder"
 description: "Build Home, Services and Contact pages with a header, footer, single and archive templates and a single design system."
 order: 22
+section: "Module 5: Elementor builder mastery"
 minutes: 8
 level: "Intermediate"
 ---

@@ -2,6 +2,7 @@
 title: "Dynamic content and the design system"
 description: "Pull live data into designs, build query loops, and drive the whole site's look from one place."
 order: 21
+section: "Module 5: Elementor builder mastery"
 minutes: 13
 level: "Intermediate"
 ---

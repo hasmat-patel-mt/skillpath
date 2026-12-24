@@ -2,6 +2,7 @@
 title: "Field groups and safe output"
 description: "Install ACF Pro, build field groups, and learn how to print every field type without opening a security hole."
 order: 25
+section: "Module 7: ACF fundamentals in PHP templates"
 minutes: 12
 level: "Intermediate"
 ---

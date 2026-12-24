@@ -2,6 +2,7 @@
 title: "Mini-project: your first plugin and mu-plugin"
 description: "Put everything together by building two tiny pieces of site-specific code and a folder map from memory."
 order: 5
+section: "Module 1: Core, folder structure, and the database"
 minutes: 5
 level: "Beginner"
 ---

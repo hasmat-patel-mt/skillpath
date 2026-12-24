@@ -3,6 +3,7 @@
 import { Icon } from 'astro-icon/components';
 import ProgressBar from './ProgressBar.astro';
 import { getTracks } from '../lib/tracks';
+import { learningTime } from '../lib/effort';
 import { approxMinutes, getSortedLessons } from '../lib/lessons';
 
 interface Props {
@@ -28,9 +29,9 @@ const meta = (list: typeof lessons | Awaited<ReturnType<typeof getTracks>>[numbe
   `${list.length} lessons · about ${approxMinutes(list)} minutes`;
 
 const courses = [
-  { title: 'Astro', summary: 'Build fast websites: components, routing, content collections, islands and deployment.', meta: meta(lessons), href: '/astro/', ids: lessons.map((l) => l.id) },
-  { title: 'English practice', summary: 'Daily practice in speaking, writing, listening, grammar, reading, words, interviews and IELTS.', meta: '13 practice sections · a 1-year plan', href: '/english/', ids: undefined },
-  ...tracks.map((t) => ({ title: t.title, summary: t.summary, meta: meta(t.lessons), href: `/courses/${t.id}/`, ids: t.lessons.map((l) => l.id) })),
+  { title: 'Astro', summary: 'Build fast websites: components, routing, content collections, islands and deployment.', meta: meta(lessons), time: learningTime([25, 35]), href: '/astro/', ids: lessons.map((l) => l.id) },
+  { title: 'English practice', summary: 'Daily practice in speaking, writing, listening, grammar, reading, words, interviews and IELTS.', meta: '13 practice sections · a 1-year plan', time: 'To learn it: a 1-year plan at 2 hours a day', href: '/english/', ids: undefined },
+  ...tracks.map((t) => ({ title: t.title, summary: t.summary, meta: meta(t.lessons), time: learningTime(t.hours), href: `/courses/${t.id}/`, ids: t.lessons.map((l) => l.id) })),
 ];
 
 const slug = (href: string) => href.split('/').filter(Boolean).pop()!;
@@ -42,6 +43,14 @@ const rest = grouped ? courses.filter((c) => !GROUPS.some((g) => g.courses.inclu
 if (rest.length) groups.push({ id: 'more', title: 'More courses', text: '', courses: [], list: rest });
 const Title = grouped ? 'h3' : 'h2';
 ---
+
+{grouped && (
+  <div class="courses__search">
+    <label for="course-search">Find a course</label>
+    <input id="course-search" type="search" placeholder="Try WordPress, React or English" autocomplete="off" />
+    <p id="course-found" role="status"></p>
+  </div>
+)}
 
 {grouped && (
   <nav aria-label="Course groups" class="courses__jump">
@@ -62,16 +71,43 @@ const Title = grouped ? 'h3' : 'h2';
         <li class="card courses__card">
           <Title>{c.title}</Title>
           <p>{c.summary}</p>
-          <p class="courses__meta">{c.meta}</p>
+          <p class="courses__meta">{c.meta}</p><p class="courses__meta">{c.time}</p>
           {c.ids && <ProgressBar total={c.ids.length} ids={c.ids} label="Your progress" unit=" complete" />}
-          <a href={c.href} class="text-link">Open the course<span class="sr-only">: {c.title}</span> <Icon name="ph:arrow-right" aria-hidden="true" /></a>
+          <a href={c.href} class="text-link">Open the course<span class="sr-only">: {c.title}</span> <Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
         </li>
       ))}
     </ul>
   </section>
 ))}
 
+<script>
+  const search = document.querySelector<HTMLInputElement>('#course-search');
+  search?.addEventListener('input', () => {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let found = 0;
+    document.querySelectorAll<HTMLElement>('.courses__card').forEach((card) => {
+      const text = (card.textContent ?? '').toLowerCase();
+      card.hidden = !words.every((w) => text.includes(w));
+      if (!card.hidden) found++;
+    });
+    document.querySelectorAll('.courses').forEach((list) => {
+      const section = list.closest('section');
+      if (section) section.hidden = !list.querySelector('.courses__card:not([hidden])');
+    });
+    document.querySelector('#course-found')!.textContent = words.length ? (found ? `${found} found` : 'No course matches. Try a shorter word.') : '';
+  });
+</script>
+
 <style>
+  .courses__search { margin-top: var(--space-4); max-width: 26rem; }
+  .courses__search label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-1); }
+  .courses__search input { width: 100%; padding: 0.6rem 0.9rem; border: 1px solid var(--line-input); border-radius: var(--radius-full); background: var(--bg); color: var(--ink); }
+  .courses__search p { margin: var(--space-1) 0 0; font-size: 0.875rem; color: var(--ink-faint); }
+  .courses__card[hidden], section[hidden] { display: none; }
+  @media (max-width: 640px) {
+    .courses__card { gap: var(--space-2); padding: var(--space-3); }
+    .courses__card p:not(.courses__meta) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  }
   .courses { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
   .courses__card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
   .courses__card :is(h2, h3) { margin: 0; font-size: 1.4rem; font-weight: 700; line-height: 1.25; }

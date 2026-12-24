@@ -2,6 +2,7 @@
 title: "Mini-project: a custom Elementor widget plugin"
 description: "Write a Team Card widget, then learn the limits, handoff, and performance habits of an Elementor site."
 order: 24
+section: "Module 6: Elementor with ACF and custom widgets"
 minutes: 17
 level: "Intermediate"
 ---

@@ -2,6 +2,7 @@
 title: "ACF, a Team CPT, dynamic tags, and Loop Grid"
 description: "Model structured data once, then let Elementor display it everywhere."
 order: 23
+section: "Module 6: Elementor with ACF and custom widgets"
 minutes: 16
 level: "Intermediate"
 ---

@@ -2,6 +2,7 @@
 title: "ACF, ACF PRO or SCF: install and build your first field group"
 description: "Pick one engine, install it, and create the trainer field group so you can see exactly what it stores."
 order: 6
+section: "Phase 1: ACF fundamentals"
 minutes: 15
 level: "Beginner"
 ---

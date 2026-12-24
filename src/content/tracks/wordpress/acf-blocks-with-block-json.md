@@ -2,6 +2,7 @@
 title: "ACF Blocks with block.json"
 description: "Register PHP-rendered Gutenberg blocks, attach field groups, and build Hero, CTA and Card blocks."
 order: 33
+section: "Module 9: ACF Blocks and the hybrid approach"
 minutes: 11
 level: "Advanced"
 ---

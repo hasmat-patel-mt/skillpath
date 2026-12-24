@@ -2,6 +2,7 @@
 title: "Better blocks: supports, previews, inner blocks and styles"
 description: "Give editors safe design options, a real inserter preview and a free content area, then build harbor/cta."
 order: 17
+section: "Phase 3: ACF blocks"
 minutes: 12
 level: "Intermediate"
 ---

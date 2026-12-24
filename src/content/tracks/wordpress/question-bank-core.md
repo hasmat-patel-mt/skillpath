@@ -2,6 +2,7 @@
 title: "Question bank: Core"
 description: "Interview questions about Core, with answers."
 order: 58
+section: "Question bank"
 minutes: 5
 level: "Intermediate"
 ---

@@ -1,6 +1,6 @@
 # Asset standard
 
-**Every image, illustration, Lottie animation and icon in this project comes from [IconScout](https://iconscout.com/).**
+**Icons, including the logo and tab icon, come from [Iconoir](https://iconoir.com/) (MIT licence). Images, illustrations and Lottie animations come from [IconScout](https://iconscout.com/).**
 
 Not covered: styling drawn in CSS (gradients, shapes, chevrons), and content that editors upload to Sanity.
 
@@ -17,7 +17,7 @@ The free account has a daily download limit. If it is reached, wait until the ne
 
 | Need | IconScout type | Format | Keep it in |
 |---|---|---|---|
-| UI icons | Icon, Phosphor family only | SVG | `src/assets/icons/` |
+| UI icons and logo | Iconoir, through `astro-icon` (`iconoir:name`) | SVG | `@iconify-json/iconoir` package |
 | Illustrations | Illustration, one creator per set | SVG | `src/assets/illustrations/` |
 | Animations | Lottie | JSON | `public/animations/` |
 
@@ -33,17 +33,17 @@ All entries below are free with no attribution required, as IconScout's search r
 
 | File | IconScout slug | Creator | Changed |
 |---|---|---|---|
-| `src/assets/brand-star.svg`, `public/favicon.svg`, `public/favicon.ico`, the mark in `public/og.png` | `star-3610245` | Phosphor Icons | Colour; rounded square added |
+| Logo in `Header.astro`, `public/favicon.svg`, `public/favicon.ico`, the mark in `public/og.png` | Iconoir `graduation-cap` | Iconoir (MIT) | White on a gradient tile |
 | `public/animations/book.json`, `module-foundations.json` | `book-13843407` | Meetanshi Technologies | No |
 | `public/animations/success-check.json` | `success-check-16452920` | Afrita Rusmawati | Recoloured |
 | `public/animations/module-building.json` | `layer-13843422` | Meetanshi Technologies | No |
 | `public/animations/module-content.json` | `data-storage-19627409` | Ariadi Ahmad | No |
 | `public/animations/module-interactivity.json` | `thunder-19124173` | Agung Setya | No |
 | `public/animations/module-cms.json` | `cloud-check-9322654` | Silvia Porcu | Recoloured |
-| `src/assets/icons/arrow-right.svg` | `arrow-right-3601684` | Phosphor Icons | Colour (`currentColor`) |
+| `src/assets/icons/arrow-right.svg` | Iconoir `arrow-right` | Iconoir (MIT) | No |
 
 To confirm before publishing: the download link for `cloud-check-9322654` had `premium` in its path, although it is listed as free.
 
 ## Not yet on this standard
 
-- **UI icons:** the `ph:` icons come from the `@iconify-json/ph` npm package through `astro-icon`, not from IconScout. They are the same Phosphor family. Do not add new ones; replace them as IconScout files are downloaded.
+- Nothing for icons: all of them are Iconoir.

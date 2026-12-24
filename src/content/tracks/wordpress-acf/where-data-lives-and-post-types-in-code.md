@@ -2,6 +2,7 @@
 title: "Where data lives, and post types in code"
 description: "Learn which database tables hold your content and register the Harbor post types and taxonomy in code."
 order: 5
+section: "Phase 0: WordPress under the hood"
 minutes: 14
 level: "Beginner"
 ---

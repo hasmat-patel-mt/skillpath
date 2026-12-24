@@ -2,6 +2,7 @@
 title: "A classic theme from scratch"
 description: "Create every file of a minimal theme, by hand, and activate it."
 order: 9
+section: "Module 2: PHP, the loop, hooks, and a first theme"
 minutes: 6
 level: "Beginner"
 ---

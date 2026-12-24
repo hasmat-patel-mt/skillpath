@@ -2,6 +2,7 @@
 title: "Flexible content: build your own page builder"
 description: "Give editors a list of approved sections they can add and reorder, while every section's markup stays in your theme."
 order: 13
+section: "Phase 2: Repeater, options and flexible content"
 minutes: 12
 level: "Intermediate"
 ---

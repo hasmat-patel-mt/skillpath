@@ -2,6 +2,7 @@
 title: "CPTs, taxonomies, and templates"
 description: "Register custom post types two ways, then build archive, single, and card templates around them."
 order: 26
+section: "Module 7: ACF fundamentals in PHP templates"
 minutes: 9
 level: "Intermediate"
 ---

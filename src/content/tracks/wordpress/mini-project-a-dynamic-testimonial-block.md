@@ -2,6 +2,7 @@
 title: "Mini-project: a dynamic Testimonial block"
 description: "Build a block with an inspector panel, a media avatar, a PHP render file, block styles, and a pattern."
 order: 18
+section: "Module 4: Spectra and custom blocks"
 minutes: 13
 level: "Intermediate"
 ---

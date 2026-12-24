@@ -2,6 +2,7 @@
 title: "Query by field values, and performance"
 description: "Show only upcoming events and featured trainers, using queries that stay fast as the site grows."
 order: 20
+section: "Phase 4: Production skills"
 minutes: 15
 level: "Advanced"
 ---

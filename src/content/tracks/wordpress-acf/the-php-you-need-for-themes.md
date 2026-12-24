@@ -2,6 +2,7 @@
 title: "The PHP you need for themes"
 description: "Learn the small part of PHP that theme templates use every day, with Harbor data as examples."
 order: 2
+section: "Phase 0: WordPress under the hood"
 minutes: 12
 level: "Beginner"
 ---

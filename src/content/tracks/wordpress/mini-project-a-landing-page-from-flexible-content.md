@@ -2,6 +2,7 @@
 title: "Mini-project: a landing page from Flexible Content"
 description: "Build Hero, Services grid, Testimonials, and CTA sections in your classic theme, with safe output, empty states, and responsive CSS."
 order: 28
+section: "Module 7: ACF fundamentals in PHP templates"
 minutes: 7
 level: "Intermediate"
 ---

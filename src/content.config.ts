@@ -53,6 +53,8 @@ const trackLessons = defineCollection({
     title: z.string(),
     description: z.string(),
     order: z.number(),
+    /** Module name, for long courses. */
+    section: z.string().optional(),
     minutes: z.number(),
     level: z.enum(['Beginner', 'Intermediate', 'Advanced']).default('Beginner'),
     task: z.string().optional(),

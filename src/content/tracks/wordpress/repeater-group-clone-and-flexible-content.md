@@ -2,6 +2,7 @@
 title: "Repeater, Group, Clone, and Flexible Content"
 description: "Model repeating and layout-based content, and learn the loader pattern that turns each layout into a template part."
 order: 27
+section: "Module 7: ACF fundamentals in PHP templates"
 minutes: 8
 level: "Intermediate"
 ---

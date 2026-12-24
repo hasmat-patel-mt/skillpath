@@ -20,19 +20,19 @@ const blockGroups = (items: Item[]) => {
 };
 const total = sections.reduce((n, s) => n + s.items.length, 0);
 const ICONS: Record<string, string> = {
-  commands: 'ph:terminal-window',
-  project: 'ph:folder-open',
-  components: 'ph:puzzle-piece',
-  props: 'ph:sliders-horizontal',
-  slots: 'ph:squares-four',
-  'astro-global': 'ph:globe-hemisphere-west',
-  routing: 'ph:signpost',
-  collections: 'ph:stack',
-  styling: 'ph:paint-brush',
-  images: 'ph:image',
-  islands: 'ph:lightning',
-  config: 'ph:gear-six',
-  ssr: 'ph:hard-drives',
+  commands: 'iconoir:terminal',
+  project: 'iconoir:folder',
+  components: 'iconoir:puzzle',
+  props: 'iconoir:filter-list',
+  slots: 'iconoir:view-grid',
+  'astro-global': 'iconoir:globe',
+  routing: 'iconoir:path-arrow',
+  collections: 'iconoir:multiple-pages',
+  styling: 'iconoir:design-pencil',
+  images: 'iconoir:media-image',
+  islands: 'iconoir:flash',
+  config: 'iconoir:settings',
+  ssr: 'iconoir:server',
 };
 const LANG: Record<string, string> = { bash: 'shell', astro: 'astro', ts: 'ts', js: 'js', text: 'text', md: 'markdown', mdx: 'mdx', json: 'json', html: 'html', css: 'css', jsx: 'jsx', tsx: 'tsx' };
 ---
@@ -41,7 +41,7 @@ const LANG: Record<string, string> = { bash: 'shell', astro: 'astro', ts: 'ts', 
   <div class="container-page py-12">
     <header class="cs-hero">
       <div>
-        <p class="cs-kicker"><Icon name="ph:notebook" aria-hidden="true" /> Quick reference</p>
+        <p class="cs-kicker"><Icon name="iconoir:journal" aria-hidden="true" /> Quick reference</p>
         <h1 class="text-4xl font-bold tracking-tight text-ink sm:text-5xl">Cheat sheet</h1>
         <p class="mt-3 max-w-2xl text-lg text-ink-soft">The syntax you reach for most. Each section links to the lesson that explains it.</p>
       </div>
@@ -53,7 +53,7 @@ const LANG: Record<string, string> = { bash: 'shell', astro: 'astro', ts: 'ts', 
 
     <div class="cs-bar">
       <label class="cs-search">
-        <Icon name="ph:magnifying-glass" aria-hidden="true" />
+        <Icon name="iconoir:search" aria-hidden="true" />
         <span class="sr-only">Filter snippets</span>
         <input id="cs-filter" type="search" placeholder="Filter: slot, getStaticPaths, client:…" autocomplete="off" />
         <kbd aria-hidden="true">/</kbd>
@@ -63,7 +63,7 @@ const LANG: Record<string, string> = { bash: 'shell', astro: 'astro', ts: 'ts', 
 
     <nav aria-label="Sections" class="cs-chips">
       {sections.map((s) => (
-        <a href={`#${s.id}`} data-nav={s.id}><Icon name={ICONS[s.id] ?? 'ph:code'} aria-hidden="true" />{s.title}</a>
+        <a href={`#${s.id}`} data-nav={s.id}><Icon name={ICONS[s.id] ?? 'iconoir:code'} aria-hidden="true" />{s.title}</a>
       ))}
     </nav>
 
@@ -75,7 +75,7 @@ const LANG: Record<string, string> = { bash: 'shell', astro: 'astro', ts: 'ts', 
             {sections.map((s, i) => (
               <li data-nav={s.id}>
                 <a href={`#${s.id}`}>
-                  <Icon name={ICONS[s.id] ?? 'ph:code'} aria-hidden="true" />
+                  <Icon name={ICONS[s.id] ?? 'iconoir:code'} aria-hidden="true" />
                   <span>{s.title}</span>
                   <span class="n">{s.items.length}</span>
                 </a>
@@ -89,14 +89,14 @@ const LANG: Record<string, string> = { bash: 'shell', astro: 'astro', ts: 'ts', 
         {sections.map((s, i) => (
           <section id={s.id} aria-labelledby={`h-${s.id}`} class="cs-section" data-section={s.id}>
             <div class="cs-section-head">
-              <span class="cs-ico"><Icon name={ICONS[s.id] ?? 'ph:code'} aria-hidden="true" /></span>
+              <span class="cs-ico"><Icon name={ICONS[s.id] ?? 'iconoir:code'} aria-hidden="true" /></span>
               <div class="min-w-0">
                 <p class="cs-num">{String(i + 1).padStart(2, '0')} · {s.items.length} {s.items.length === 1 ? 'snippet' : 'snippets'}</p>
                 <h2 id={`h-${s.id}`}>{s.title}</h2>
               </div>
               {s.lesson && (
                 <a href={`/lessons/${s.lesson[0]}/`} class="cs-lesson">
-                  <Icon name="ph:book-open" aria-hidden="true" /><span>{s.lesson[1]}</span><Icon name="ph:arrow-right" aria-hidden="true" />
+                  <Icon name="iconoir:open-book" aria-hidden="true" /><span>{s.lesson[1]}</span><Icon name="iconoir:arrow-right" aria-hidden="true" />
                 </a>
               )}
             </div>
@@ -108,7 +108,7 @@ const LANG: Record<string, string> = { bash: 'shell', astro: 'astro', ts: 'ts', 
                     <span class="cs-label">{item.label}</span>
                     <div class="cs-row-code"><Code code={clean(item.code)} lang={item.lang as any} theme="night-owl" /></div>
                     <button type="button" class="cs-copy" aria-label={`Copy: ${item.label}`}>
-                      <Icon name="ph:copy" class="i-copy" aria-hidden="true" /><Icon name="ph:check" class="i-done" aria-hidden="true" />
+                      <Icon name="iconoir:copy" class="i-copy" aria-hidden="true" /><Icon name="iconoir:check" class="i-done" aria-hidden="true" />
                     </button>
                   </li>
                 ))}
@@ -123,7 +123,7 @@ const LANG: Record<string, string> = { bash: 'shell', astro: 'astro', ts: 'ts', 
                       <span class="cs-label">{item.label}</span>
                       <span class="cs-lang">{LANG[item.lang] ?? item.lang}</span>
                       <button type="button" class="cs-copy" aria-label={`Copy: ${item.label}`}>
-                        <Icon name="ph:copy" class="i-copy" aria-hidden="true" /><Icon name="ph:check" class="i-done" aria-hidden="true" />
+                        <Icon name="iconoir:copy" class="i-copy" aria-hidden="true" /><Icon name="iconoir:check" class="i-done" aria-hidden="true" />
                       </button>
                     </figcaption>
                     <div class="cs-code"><Code code={clean(item.code)} lang={item.lang as any} theme="night-owl" /></div>
@@ -135,7 +135,7 @@ const LANG: Record<string, string> = { bash: 'shell', astro: 'astro', ts: 'ts', 
         ))}
 
         <div id="cs-empty" class="cs-empty" hidden>
-          <Icon name="ph:magnifying-glass-minus" aria-hidden="true" />
+          <Icon name="iconoir:zoom-out" aria-hidden="true" />
           <p>No snippets match <strong data-q></strong>.</p>
           <button type="button" class="btn btn-ghost" data-clear>Clear filter</button>
         </div>

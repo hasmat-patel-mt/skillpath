@@ -22,7 +22,7 @@ const { title, modules } = Astro.props;
           <a href={`/lessons/${m.lessons[0]?.id}/`} class="text-link">Start module</a>
         </div>
         <div class="row__wrap">
-          <button type="button" class="row__arrow row__arrow--back" data-step="-1" aria-label={`Scroll ${m.title} back`} hidden><Icon name="ph:caret-left" aria-hidden="true" /></button>
+          <button type="button" class="row__arrow row__arrow--back" data-step="-1" aria-label={`Scroll ${m.title} back`} hidden><Icon name="iconoir:nav-arrow-left" aria-hidden="true" /></button>
           <ul data-track>
             {m.lessons.map((l) => (
               <li>
@@ -34,7 +34,7 @@ const { title, modules } = Astro.props;
               </li>
             ))}
           </ul>
-          <button type="button" class="row__arrow row__arrow--next" data-step="1" aria-label={`Scroll ${m.title} forward`} hidden><Icon name="ph:caret-right" aria-hidden="true" /></button>
+          <button type="button" class="row__arrow row__arrow--next" data-step="1" aria-label={`Scroll ${m.title} forward`} hidden><Icon name="iconoir:nav-arrow-right" aria-hidden="true" /></button>
         </div>
       </div>
     ))}

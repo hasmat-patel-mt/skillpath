@@ -2,6 +2,7 @@
 title: "Question bank: Blocks"
 description: "Interview questions about Blocks, with answers."
 order: 65
+section: "Question bank"
 minutes: 5
 level: "Intermediate"
 ---

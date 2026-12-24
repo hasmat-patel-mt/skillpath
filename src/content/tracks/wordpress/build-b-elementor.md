@@ -2,6 +2,7 @@
 title: "Build B: Elementor"
 description: "Rebuild the same brief with Hello Elementor and Elementor Pro's Theme Builder, Loop Grid, and Form widget."
 order: 43
+section: "Module 12: Same brief, three builds"
 minutes: 12
 level: "Advanced"
 ---

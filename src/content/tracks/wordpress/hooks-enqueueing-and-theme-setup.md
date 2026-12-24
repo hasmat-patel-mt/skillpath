@@ -2,6 +2,7 @@
 title: "Hooks, enqueueing, and theme setup"
 description: "Learn the one idea that makes WordPress extensible, then use it to load assets, register menus, and enable theme features."
 order: 8
+section: "Module 2: PHP, the loop, hooks, and a first theme"
 minutes: 8
 level: "Beginner"
 ---

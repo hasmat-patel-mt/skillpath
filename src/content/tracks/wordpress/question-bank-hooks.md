@@ -2,6 +2,7 @@
 title: "Question bank: Hooks"
 description: "Interview questions about Hooks, with answers."
 order: 59
+section: "Question bank"
 minutes: 5
 level: "Intermediate"
 ---

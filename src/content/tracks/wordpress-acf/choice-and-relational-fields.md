@@ -2,6 +2,7 @@
 title: "Choice and relational fields"
 description: "Build the class field group, show a class's level and trainers, and list on a trainer page which classes they teach."
 order: 8
+section: "Phase 1: ACF fundamentals"
 minutes: 12
 level: "Beginner"
 ---

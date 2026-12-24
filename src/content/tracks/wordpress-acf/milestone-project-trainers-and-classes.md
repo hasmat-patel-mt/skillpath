@@ -2,6 +2,7 @@
 title: "Milestone project: trainers and classes"
 description: "Build the trainer and class archives with reusable cards, a class type filter, empty states and a basic accessibility pass."
 order: 10
+section: "Phase 1: ACF fundamentals"
 minutes: 12
 level: "Beginner"
 ---

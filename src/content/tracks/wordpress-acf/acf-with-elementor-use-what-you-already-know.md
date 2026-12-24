@@ -2,6 +2,7 @@
 title: "ACF with Elementor: use what you already know"
 description: "Show Harbor fields in Elementor in three ways, and decide when Elementor is the right tool at all."
 order: 24
+section: "Phase 5: Ship it"
 minutes: 15
 level: "Advanced"
 ---

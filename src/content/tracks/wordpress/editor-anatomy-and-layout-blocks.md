@@ -2,6 +2,7 @@
 title: "Editor anatomy and layout blocks"
 description: "Learn every part of the block editor, how layout blocks work, and what a block really looks like when it is saved."
 order: 11
+section: "Module 3: Gutenberg editor and block themes"
 minutes: 11
 level: "Intermediate"
 ---

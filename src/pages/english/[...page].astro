@@ -30,6 +30,13 @@ export function getStaticPaths() {
   }));
 }
 
+// The menu in three short rows, so no page is hidden off to the side.
+const groups = [
+  { name: 'Plan', ids: ['today', 'progress', 'mistakes'] },
+  { name: 'Practise', ids: ['speaking', 'writing', 'listening', 'grammar', 'reading', 'words'] },
+  { name: 'Learn', ids: ['questions', 'ielts', 'interview', 'communication'] },
+];
+
 const { id } = Astro.props;
 const label = sections.find((s) => s.id === id)!.label;
 const href = (s: string) => (s === 'today' ? '/english/' : `/english/${s}/`);
@@ -38,7 +45,12 @@ const href = (s: string) => (s === 'today' ? '/english/' : `/english/${s}/`);
 <BaseLayout title={id === 'today' ? 'English practice' : `${label} · English practice`} description="Daily English practice: speaking, writing, listening, grammar, reading and words." noindex>
   <div class="container-page english">
     <nav aria-label="English practice" class="english__nav">
-      {sections.map((s) => <a href={href(s.id)} aria-current={s.id === id ? 'page' : undefined}>{s.label}</a>)}
+      {groups.map((g) => (
+        <div class="english__group">
+          <span class="english__group-name">{g.name}</span>
+          {g.ids.map((i) => <a href={href(i)} aria-current={i === id ? 'page' : undefined}>{sections.find((s) => s.id === i)!.label}</a>)}
+        </div>
+      ))}
     </nav>
     <div id="english-app" data-page={id}></div>
     <noscript><p>These practice pages need JavaScript.</p></noscript>

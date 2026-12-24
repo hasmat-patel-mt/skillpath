@@ -2,6 +2,7 @@
 title: "Mini-project: a six-block library with documentation"
 description: "Ship Hero, CTA, Card Grid, Testimonial Slider, FAQ and Image + Text, a locked landing template, and a README for the team."
 order: 35
+section: "Module 9: ACF Blocks and the hybrid approach"
 minutes: 10
 level: "Advanced"
 ---

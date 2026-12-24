@@ -2,6 +2,7 @@
 title: "Plugins for a production-ready site"
 description: "Forms, email, SEO, security, backups and speed around your ACF or SCF theme, with a go-live checklist."
 order: 47
+section: "Going live"
 minutes: 15
 level: "Advanced"
 quiz:

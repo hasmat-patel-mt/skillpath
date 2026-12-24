@@ -2,6 +2,7 @@
 title: "Theme architecture"
 description: "A folder layout, naming rules, and an asset pipeline you can explain to a teammate."
 order: 30
+section: "Module 8: Options, architecture, and queries"
 minutes: 9
 level: "Advanced"
 ---

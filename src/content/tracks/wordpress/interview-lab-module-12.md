@@ -2,6 +2,7 @@
 title: "Interview lab: module 12"
 description: "Questions companies ask about module 12, with model answers."
 order: 57
+section: "Interview labs"
 minutes: 14
 level: "Intermediate"
 ---

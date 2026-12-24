@@ -2,6 +2,7 @@
 title: "Compare, decide, and ship"
 description: "Measure all three builds the same way, score them, write the report and decision guide, then deploy the strongest to staging with a handoff."
 order: 45
+section: "Module 12: Same brief, three builds"
 minutes: 15
 level: "Advanced"
 ---

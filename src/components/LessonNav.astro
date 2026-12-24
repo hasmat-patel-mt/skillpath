@@ -19,7 +19,7 @@ const { prev, next, base = '/lessons/', end = { href: '/cheatsheet/', label: 'Op
   {
     prev ? (
       <a href={`${base}${prev.id}/`} class="card group block p-5 no-underline hover:border-brand">
-        <span class="inline-flex items-center gap-1 text-xs text-ink-faint"><Icon name="ph:arrow-left" size={14} aria-hidden="true" /> Previous</span>
+        <span class="inline-flex items-center gap-1 text-xs text-ink-faint"><Icon name="iconoir:arrow-left" size={14} aria-hidden="true" /> Previous</span>
         <span class="mt-1 block font-semibold text-ink group-hover:text-brand">{prev.data.title}</span>
       </a>
     ) : (
@@ -29,12 +29,12 @@ const { prev, next, base = '/lessons/', end = { href: '/cheatsheet/', label: 'Op
   {
     next ? (
       <a href={`${base}${next.id}/`} class="card group block p-5 text-right no-underline hover:border-brand">
-        <span class="inline-flex items-center gap-1 text-xs text-ink-faint">Next <Icon name="ph:arrow-right" size={14} aria-hidden="true" /></span>
+        <span class="inline-flex items-center gap-1 text-xs text-ink-faint">Next <Icon name="iconoir:arrow-right" size={14} aria-hidden="true" /></span>
         <span class="mt-1 block font-semibold text-ink group-hover:text-brand">{next.data.title}</span>
       </a>
     ) : (
       <a href={end.href} class="card group block p-5 text-right no-underline hover:border-brand">
-        <span class="inline-flex items-center gap-1 text-xs text-ink-faint"><Icon name="ph:flag-checkered" size={14} aria-hidden="true" /> End of the course</span>
+        <span class="inline-flex items-center gap-1 text-xs text-ink-faint"><Icon name="iconoir:triangle-flag" size={14} aria-hidden="true" /> End of the course</span>
         <span class="mt-1 block font-semibold text-ink group-hover:text-brand">{end.label}</span>
       </a>
     )

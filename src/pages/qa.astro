@@ -36,7 +36,7 @@ const total = modules.reduce((n, m) => n + m.lessons.reduce((k, l) => k + l.data
               <h3><a href={`/lessons/${l.id}/`}>{l.data.title}</a></h3>
               {l.data.quiz.map((q) => (
                 <details class="qa__item">
-                  <summary><span>{q.question}</span><Icon name="ph:plus" aria-hidden="true" /></summary>
+                  <summary><span>{q.question}</span><Icon name="iconoir:plus" aria-hidden="true" /></summary>
                   <p class="qa__answer">{q.options[q.answer]}</p>
                   {q.explain && <p class="qa__explain">{q.explain}</p>}
                 </details>
@@ -53,7 +53,7 @@ const total = modules.reduce((n, m) => n + m.lessons.reduce((k, l) => k + l.data
         <div>
           {faq.map((f) => (
             <details class="qa__item">
-              <summary><span>{f.question}</span><Icon name="ph:plus" aria-hidden="true" /></summary>
+              <summary><span>{f.question}</span><Icon name="iconoir:plus" aria-hidden="true" /></summary>
               <p class="qa__explain">{f.answer}</p>
             </details>
           ))}

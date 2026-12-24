@@ -2,6 +2,7 @@
 title: "Reference: House Style"
 description: "Your developer's theme (SM92_main) shows a clear way of working: a classic PHP theme, Bootstrap 5 markup, every section driven by ACF fields with a Theme Settings page, and one variable block per section. This course now follows that way. This page lists what the theme does well, what in it is not standard (and would break or bite later), and the standard version of each part, so the style you learn is the one the team uses, without the mistakes."
 order: 38
+section: "Reference"
 minutes: 22
 level: "Intermediate"
 ---

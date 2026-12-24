@@ -2,6 +2,7 @@
 title: "The Loop, WP_Query and hooks"
 description: "Display posts with the main Loop and a custom query, and change WordPress behaviour with actions and filters."
 order: 4
+section: "Phase 0: WordPress under the hood"
 minutes: 11
 level: "Beginner"
 ---

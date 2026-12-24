@@ -2,6 +2,7 @@
 title: "Reference: Interview questions"
 description: "Eighty-seven questions a WordPress theme developer is asked, from first job to senior. Use them after each phase to test yourself, and before an interview to practise saying the answers out loud. Every answer is short enough to say in under a minute."
 order: 39
+section: "Reference"
 minutes: 34
 level: "Intermediate"
 ---

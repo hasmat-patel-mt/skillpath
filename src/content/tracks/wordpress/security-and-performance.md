@@ -2,6 +2,7 @@
 title: "Security and performance"
 description: "Understand the threats, apply the WordPress safety rules, harden the server side, then measure and speed up real pages."
 order: 39
+section: "Module 11: Security, performance, REST, and deployment"
 minutes: 15
 level: "Advanced"
 ---

@@ -2,6 +2,7 @@
 title: "PHP essentials for WordPress"
 description: "Learn just enough PHP to read any template and to write safe output."
 order: 6
+section: "Module 2: PHP, the loop, hooks, and a first theme"
 minutes: 9
 level: "Beginner"
 ---

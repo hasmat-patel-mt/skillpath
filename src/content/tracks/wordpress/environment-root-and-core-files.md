@@ -2,6 +2,7 @@
 title: "Environment, root, and core files"
 description: "Set up your tools and learn what every file in the site root does."
 order: 1
+section: "Module 1: Core, folder structure, and the database"
 minutes: 5
 level: "Beginner"
 ---

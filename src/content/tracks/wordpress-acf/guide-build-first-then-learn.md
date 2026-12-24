@@ -2,6 +2,7 @@
 title: "Guide: Build First, Then Learn"
 description: "Route 1 is the lessons in order, with Harbor Fitness growing lesson by lesson. Route 2 starts from the SCF site: you build it with Claude in five rounds, and after each round you read the files you got against the lessons that explain them, answer those lessons' self-checks, and rewrite one file by hand. You end with the same knowledge and a finished site, in a different order."
 order: 27
+section: "Guides"
 minutes: 10
 level: "Intermediate"
 ---

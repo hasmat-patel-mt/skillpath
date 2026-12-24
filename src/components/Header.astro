@@ -1,10 +1,13 @@
 ---
-import BrandStar from '../assets/brand-star.svg';
+import { Icon } from 'astro-icon/components';
 import { getSortedLessons } from '../lib/lessons';
 import { SITE_NAME } from '../data/site';
 
 const lessons = await getSortedLessons();
 const path = Astro.url.pathname;
+// "SkillPath HUB" is drawn as Skill + Path (in the brand colour) + a small HUB label.
+const [word, label] = SITE_NAME.split(' ');
+const [first, ...others] = word.split(/(?=[A-Z])/);
 
 const links = [
   { href: '/', label: 'Home' },
@@ -25,9 +28,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' : href === '/ast
 
 <header class="sticky top-0 z-50 border-b border-line bg-bg" data-lesson-ids={lessons.map((l) => l.id).join(',')}>
   <div class="container-page flex h-16 items-center gap-2 sm:gap-6">
-    <a href="/" class="flex items-center gap-2 text-ink no-underline" aria-label={`${SITE_NAME} home`}>
-      <span class="grid h-7 w-7 place-items-center rounded-lg bg-brand text-[var(--brand-ink)]" aria-hidden="true"><BrandStar width={18} height={18} /></span>
-      <span class="text-[1.35rem] font-extrabold tracking-tight max-[420px]:sr-only">{SITE_NAME}</span>
+    <a href="/" class="brand flex shrink-0 items-center gap-2.5 text-ink no-underline" aria-label={`${SITE_NAME} home`}>
+      <span class="brand__mark grid h-9 w-9 place-items-center rounded-xl text-[var(--brand-ink)]" aria-hidden="true"><Icon name="iconoir:graduation-cap" width={24} height={24} /></span>
+      <span class="flex items-center gap-1.5 whitespace-nowrap max-[359px]:sr-only">
+        <span class="text-[1.4rem] font-extrabold tracking-tight">{first}<span class="text-brand">{others.join('')}</span></span>
+        {label && <span class="max-[520px]:hidden rounded-md bg-brand px-1.5 py-0.5 text-[0.6875rem] font-bold uppercase leading-none tracking-widest text-[var(--brand-ink)]">{label}</span>}
+      </span>
     </a>
 
     <nav aria-label="Main" class="flex items-center max-sm:ml-auto sm:gap-1">
@@ -76,3 +82,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : href === '/ast
   </nav>
 )}
 
+<style>
+  .brand__mark { background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #7c3aed)); box-shadow: 0 4px 10px color-mix(in srgb, var(--brand) 30%, transparent); transition: transform 0.2s ease; }
+  .brand:hover .brand__mark { transform: translateY(-1px) rotate(-6deg); }
+  @media (prefers-reduced-motion: reduce) { .brand__mark { transition: none; } .brand:hover .brand__mark { transform: none; } }
+</style>

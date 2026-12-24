@@ -2,6 +2,7 @@
 title: "The Loop and WP_Query"
 description: "Print posts from the database, split templates into parts, and fetch your own selection of content."
 order: 7
+section: "Module 2: PHP, the loop, hooks, and a first theme"
 minutes: 7
 level: "Beginner"
 ---

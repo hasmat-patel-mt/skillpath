@@ -23,4 +23,4 @@ Consult these guides before working on related tasks:
 
 ## Assets
 
-Take every image, illustration, Lottie animation and icon from [IconScout](https://iconscout.com/). Read [ASSETS.md](ASSETS.md) before adding or replacing one.
+Take icons from [Iconoir](https://iconoir.com/), and images, illustrations and Lottie animations from [IconScout](https://iconscout.com/). Read [ASSETS.md](ASSETS.md) before adding or replacing one.

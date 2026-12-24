@@ -2,6 +2,7 @@
 title: "Milestone: a landing page and site settings"
 description: "Finish all six sections, build a real landing page with them, and test it as an Editor would use it."
 order: 15
+section: "Phase 2: Repeater, options and flexible content"
 minutes: 12
 level: "Intermediate"
 ---

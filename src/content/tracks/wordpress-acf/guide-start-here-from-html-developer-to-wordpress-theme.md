@@ -2,6 +2,7 @@
 title: "Guide: Start here: from HTML developer to WordPress theme developer"
 description: "You can already build a full page from a design: semantic HTML, responsive CSS, Bootstrap, JavaScript. A WordPress theme is that same HTML with the hard-coded text replaced by small PHP calls. This page shows the change on one real page, step by step, and tells you how to read the course at your level."
 order: 28
+section: "Guides"
 minutes: 18
 level: "Intermediate"
 ---

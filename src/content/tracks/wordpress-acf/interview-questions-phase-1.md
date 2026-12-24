@@ -2,6 +2,7 @@
 title: "Interview questions: phase 1"
 description: "Questions to practise after phase 1."
 order: 42
+section: "Interview questions"
 minutes: 5
 level: "Intermediate"
 ---

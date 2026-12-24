@@ -1,11 +1,11 @@
 // The lesson types offered in the Studio, with how the site labels them.
 export const LESSON_TYPES = {
-  text: { label: 'Reading', icon: 'ph:article' },
-  video: { label: 'Video', icon: 'ph:play-circle' },
-  audio: { label: 'Audio', icon: 'ph:headphones' },
-  pdf: { label: 'PDF', icon: 'ph:file-pdf' },
-  embed: { label: 'Live example', icon: 'ph:code' },
-  assignment: { label: 'Assignment', icon: 'ph:pencil-simple' },
+  text: { label: 'Reading', icon: 'iconoir:journal-page' },
+  video: { label: 'Video', icon: 'iconoir:play' },
+  audio: { label: 'Audio', icon: 'iconoir:headset' },
+  pdf: { label: 'PDF', icon: 'iconoir:page' },
+  embed: { label: 'Live example', icon: 'iconoir:code' },
+  assignment: { label: 'Assignment', icon: 'iconoir:edit-pencil' },
 } as const;
 
 /** A YouTube or Vimeo page address turned into its player address, or nothing for other links. */

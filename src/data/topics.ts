@@ -1,25 +1,25 @@
 // Icons and colours for the drawn tiles on the home page.
 export const MODULE_ART: Record<string, { icon: string; tint: string }> = {
-  foundations: { icon: 'ph:rocket-launch', tint: '#3a5bea' },
-  building: { icon: 'ph:layout', tint: '#7c4dde' },
-  content: { icon: 'ph:database', tint: '#0f8f80' },
-  interactivity: { icon: 'ph:lightning', tint: '#d9661f' },
-  cms: { icon: 'ph:cloud', tint: '#d03f74' },
+  foundations: { icon: 'iconoir:rocket', tint: '#3a5bea' },
+  building: { icon: 'iconoir:view-grid', tint: '#7c4dde' },
+  content: { icon: 'iconoir:database', tint: '#0f8f80' },
+  interactivity: { icon: 'iconoir:flash', tint: '#d9661f' },
+  cms: { icon: 'iconoir:cloud', tint: '#d03f74' },
 };
 
 export const LESSON_ICONS: Record<string, string> = {
-  'astro-components': 'ph:puzzle-piece',
-  'component-props': 'ph:brackets-curly',
-  'layouts-and-slots': 'ph:layout',
-  'dynamic-routes': 'ph:signpost',
-  'content-collections': 'ph:stack',
-  islands: 'ph:lightning',
-  styling: 'ph:palette',
-  'view-transitions': 'ph:browser',
-  actions: 'ph:file-code',
-  'images-and-assets': 'ph:images',
-  'project-structure': 'ph:folders',
-  'install-and-setup': 'ph:terminal-window',
+  'astro-components': 'iconoir:puzzle',
+  'component-props': 'iconoir:code-brackets',
+  'layouts-and-slots': 'iconoir:view-grid',
+  'dynamic-routes': 'iconoir:path-arrow',
+  'content-collections': 'iconoir:multiple-pages',
+  islands: 'iconoir:flash',
+  styling: 'iconoir:palette',
+  'view-transitions': 'iconoir:app-window',
+  actions: 'iconoir:page',
+  'images-and-assets': 'iconoir:media-image',
+  'project-structure': 'iconoir:folder',
+  'install-and-setup': 'iconoir:terminal',
 };
 
 /** The eight lessons shown under "Popular topics". */

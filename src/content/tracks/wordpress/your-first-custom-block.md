@@ -2,6 +2,7 @@
 title: "Your first custom block"
 description: "Set up Node.js, scaffold a block with create-block, and understand every file it generates."
 order: 17
+section: "Module 4: Spectra and custom blocks"
 minutes: 11
 level: "Intermediate"
 ---

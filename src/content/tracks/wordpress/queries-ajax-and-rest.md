@@ -2,6 +2,7 @@
 title: "Queries, AJAX, and REST"
 description: "Ask the database precise questions, then update the page without reloading it."
 order: 31
+section: "Module 8: Options, architecture, and queries"
 minutes: 13
 level: "Advanced"
 ---
