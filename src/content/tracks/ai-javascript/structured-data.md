@@ -1,0 +1,48 @@
+---
+title: "Getting structured data"
+description: "Turn free text into objects your code can trust."
+order: 6
+minutes: 10
+level: "Intermediate"
+quiz:
+  - question: "Why use a schema?"
+    options: ["So the reply has the fields your code expects","To make replies longer","To store the key"]
+    answer: 0
+    explain: "Free text is hard to use in code."
+  - question: "Does a valid shape mean correct facts?"
+    options: ["No","Yes","Only for numbers"]
+    answer: 0
+    explain: "Check important values yourself."
+  - question: "What if the reply was cut off?"
+    options: ["Do not use it","Guess the rest","Save it anyway"]
+    answer: 0
+    explain: "Check stop_reason."
+task: "Extract name, email and requested service from a contact message."
+solution: |
+  const Lead = z.object({ name: z.string(), email: z.string(), service: z.string() });
+---
+
+```ts
+import Anthropic from '@anthropic-ai/sdk';
+import { z } from 'zod';
+import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
+
+const client = new Anthropic();
+const Task = z.object({ title: z.string(), urgent: z.boolean() });
+
+const response = await client.messages.parse({
+  model: 'claude-opus-5-6',
+  max_tokens: 16000,
+  messages: [{ role: 'user', content: 'The checkout button is broken, please fix today!' }],
+  output_config: { format: zodOutputFormat(Task) },
+});
+
+if (response.stop_reason !== 'end_turn') throw new Error('No usable output');
+console.log(response.parsed_output);
+```
+
+## Key takeaways
+
+- One schema, checked for you.
+- Shape is not truth.
+- Ask a person before acting on anything risky.

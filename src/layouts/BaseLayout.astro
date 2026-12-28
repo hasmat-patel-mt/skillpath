@@ -58,6 +58,8 @@ const ogImage = absolute('/og.png');
     ))}
     <title>{fullTitle}</title>
     <Font cssVariable="--font-figtree" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-onest" />
+    <slot name="head" />
   </head>
   <body class="min-h-screen flex flex-col">
     <a href="#main" class="skip-link">Skip to content</a>

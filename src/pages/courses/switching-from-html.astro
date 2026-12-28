@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RoadmapStage from '../../components/RoadmapStage.astro';
 import { PATHS, SKIP_CHECK, START, STRENGTHS } from '../../data/roadmap';
@@ -11,34 +12,48 @@ const checks = SKIP_CHECK.map(({ can, lesson }) => {
   if (!found) throw new Error(`Skip check points at a lesson that does not exist: ${lesson}`);
   return { can, lesson: found };
 });
+
+const sections = [
+  { id: 'senior', label: 'Senior HTML developers' },
+  { id: 'start', label: 'Learn to program' },
+  { id: 'choose', label: 'Choose a role' },
+  ...PATHS.map((path) => ({ id: path.id, label: path.title })),
+  { id: 'job', label: 'Getting the job' },
+];
+const stageCount = 1 + PATHS.reduce((sum, path) => sum + path.stages.length, 0);
 ---
 
 <BaseLayout title="From HTML developer to engineer" description="A beginner to expert roadmap for HTML developers moving into software, AI or forward deployed engineering.">
-  <div class="container-page py-12 roadmap">
-    <header class="max-w-2xl">
-      <p class="text-sm font-semibold"><a href="/courses/" class="text-link">All engineering courses</a></p>
-      <h1 class="text-4xl font-bold tracking-tight text-ink sm:text-5xl">From HTML developer to engineer</h1>
-      <p class="mt-3 text-lg text-ink-soft">
-        One shared start, then the role you choose, from beginner to expert. It works whether you have never programmed or you are a senior HTML developer.
-      </p>
-      <p class="mt-3 text-ink-soft">
-        How long it takes depends on your hours and background, so move on when you pass the checks, not after a set date.
-        The lessons teach the ideas; the projects are where you learn the job, and the expert level takes years of real work.
-      </p>
-      <nav aria-label="Roadmap sections">
-        <ul class="roadmap__jump">
-          <li><a href="#senior">Senior HTML developers</a></li>
-          <li><a href="#start">Start here</a></li>
-          {PATHS.map((p) => <li><a href={`#${p.id}`}>{p.title}</a></li>)}
-        </ul>
-      </nav>
-    </header>
+  <header class="course-hero">
+    <div class="container-page">
+      <nav class="course-hero__crumbs" aria-label="Breadcrumb"><a href="/courses/">All courses</a></nav>
+      <h1>From HTML developer to engineer</h1>
+      <p class="course-hero__text">Learn to program first, then pick one role and grow from beginner to expert. For new and senior HTML developers alike.</p>
+      <a href="#start" class="course-hero__start"><span>Start step 1</span> <Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
+      <dl class="course-hero__stats">
+        <div><dt>roles to choose from</dt><dd>{PATHS.length}</dd></div>
+        <div><dt>stages</dt><dd>{stageCount}</dd></div>
+        <div><dt>skip checks</dt><dd>{checks.length}</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <div class="container-page roadmap__body">
+    <nav class="roadmap__nav" aria-label="Roadmap sections">
+      <p>On this page</p>
+      <ul>
+        {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="roadmap__main">
+    <p class="roadmap__lead mb-8">Move on when you pass a stage’s checks, not on a set date. Lessons teach the ideas, projects teach the job, and the expert level takes years of real work.</p>
 
     <section aria-labelledby="senior" class="roadmap__section">
-      <h2 id="senior" class="section-title">If you are a senior HTML developer</h2>
+      <h2 id="senior" class="section-title">Already a senior HTML developer?</h2>
       <p class="roadmap__lead">
-        You have real advantages, and a few gaps to close in logic, data and servers. Your seniority does not carry over to
-        the new job title by itself, so aim first for roles where front-end depth counts.
+        You start ahead, with gaps to close in logic, data and servers. A new job title will not inherit your seniority,
+        so aim first for roles where front-end depth counts.
       </p>
       <div class="roadmap__senior">
         <div class="card">
@@ -68,12 +83,12 @@ const checks = SKIP_CHECK.map(({ can, lesson }) => {
     </section>
 
     <section aria-labelledby="start" class="roadmap__section">
-      <h2 id="start" class="section-title">Start here, whatever the role</h2>
-      <ol><RoadmapStage stage={START} lessons={lessons} /></ol>
+      <h2 id="start" class="section-title">Step 1: learn to program</h2>
+      <ol><RoadmapStage stage={START} lessons={lessons} key="start" number={1} open /></ol>
     </section>
 
     <section aria-labelledby="choose" class="roadmap__section">
-      <h2 id="choose" class="section-title">Then choose one role</h2>
+      <h2 id="choose" class="section-title">Step 2: choose one role</h2>
       <ul class="roadmap__roles">
         {PATHS.map((p) => (
           <li class="card">
@@ -88,12 +103,12 @@ const checks = SKIP_CHECK.map(({ can, lesson }) => {
       <section aria-labelledby={p.id} class="roadmap__section">
         <h2 id={p.id} class="section-title">{p.title}: beginner to expert</h2>
         <ol>
-          {p.stages.map((s) => <RoadmapStage stage={s} lessons={lessons} />)}
+          {p.stages.map((s, i) => <RoadmapStage stage={s} lessons={lessons} key={`${p.id}-${i}`} number={i + 1} open={i === 0} />)}
         </ol>
       </section>
     ))}
 
-    <section aria-labelledby="job" class="roadmap__section max-w-2xl">
+    <section aria-labelledby="job" class="roadmap__section">
       <h2 id="job" class="section-title">Getting the job</h2>
       <ul class="roadmap__tips">
         <li><strong>Use your current work.</strong> Automate one dull task where you are now. It is real experience with a real user.</li>
@@ -103,14 +118,26 @@ const checks = SKIP_CHECK.map(({ can, lesson }) => {
         <li><strong>Practise the interview.</strong> Each role course has a capstone project and a lesson on its interview rounds.</li>
       </ul>
     </section>
+    </div>
   </div>
 </BaseLayout>
 
 <style>
-  .roadmap__jump { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
-  .roadmap__jump a { display: inline-block; padding-block: var(--space-2); font-weight: 600; color: var(--brand); text-underline-offset: 3px; }
-  .roadmap__section { margin-top: var(--space-6); }
-  ol { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+  .roadmap__body { display: grid; gap: 2rem; padding-block: 2.5rem 4rem; }
+  .roadmap__nav { padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-elev); }
+  .roadmap__nav p { margin: 0 0 0.5rem; font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+  .roadmap__nav ul { margin: 0; padding: 0; list-style: none; }
+  .roadmap__nav a { display: block; padding-block: 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); text-decoration: none; }
+  .roadmap__nav a:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+  .roadmap__section { scroll-margin-top: 5rem; }
+  .roadmap__section + .roadmap__section { margin-top: var(--space-6); }
+  .roadmap__section :is(h2) { margin-top: 0; scroll-margin-top: 5rem; }
+  ol { margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+  @media (min-width: 960px) {
+    .roadmap__body { grid-template-columns: minmax(0, 1fr) 16rem; align-items: start; }
+    .roadmap__main { grid-area: 1 / 1; min-width: 0; }
+    .roadmap__nav { grid-area: 1 / 2; position: sticky; top: 5rem; }
+  }
   .roadmap__roles { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
   .roadmap__roles li { padding: var(--space-3); }
   .roadmap__roles h3 { margin: 0; font-size: 1.2rem; font-weight: 700; }

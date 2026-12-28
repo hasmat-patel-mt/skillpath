@@ -12,8 +12,6 @@ const [first, ...others] = word.split(/(?=[A-Z])/);
 const links = [
   { href: '/', label: 'Home' },
   { href: '/courses/', label: 'Courses' },
-  { href: '/astro/', label: 'Astro' },
-  { href: '/english/', label: 'English' },
 ];
 // The Astro course's own menu, shown under the header on its pages.
 const astroLinks = [
@@ -23,11 +21,12 @@ const astroLinks = [
   { href: '/qa/', label: 'Q&A' },
 ];
 const inAstro = astroLinks.some((l) => path.startsWith(l.href));
-const isActive = (href: string) => (href === '/' ? path === '/' : href === '/astro/' ? inAstro : path.startsWith(href));
+// Astro and English are courses, so their pages count as part of Courses.
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href) || (href === '/courses/' && (inAstro || path.startsWith('/english/'))));
 ---
 
 <header class="sticky top-0 z-50 border-b border-line bg-bg" data-lesson-ids={lessons.map((l) => l.id).join(',')}>
-  <div class="container-page flex h-16 items-center gap-2 sm:gap-6">
+  <div class="container-page relative flex h-16 items-center gap-2 sm:gap-6">
     <a href="/" class="brand flex shrink-0 items-center gap-2.5 text-ink no-underline" aria-label={`${SITE_NAME} home`}>
       <span class="brand__mark grid h-9 w-9 place-items-center rounded-xl text-[var(--brand-ink)]" aria-hidden="true"><Icon name="iconoir:graduation-cap" width={24} height={24} /></span>
       <span class="flex items-center gap-1.5 whitespace-nowrap max-[359px]:sr-only">
@@ -36,7 +35,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : href === '/ast
       </span>
     </a>
 
-    <nav aria-label="Main" class="flex items-center max-sm:ml-auto sm:gap-1">
+    <nav aria-label="Main" class="flex items-center max-sm:ml-auto sm:absolute sm:left-1/2 sm:-translate-x-1/2 sm:gap-1">
       {
         links.map((l) => (
           <a
@@ -54,6 +53,10 @@ const isActive = (href: string) => (href === '/' ? path === '/' : href === '/ast
         ))
       }
     </nav>
+
+    {!inAstro && (
+      <a href="/courses/" class="header-cta">Get started</a>
+    )}
 
     {inAstro && (
     <div class="ml-auto hidden items-center gap-3 sm:flex">
@@ -83,6 +86,9 @@ const isActive = (href: string) => (href === '/' ? path === '/' : href === '/ast
 )}
 
 <style>
+  .header-cta { margin-left: auto; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.25rem; border-radius: var(--radius); background: var(--brand); color: #fff; font-size: 0.9rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
+  .header-cta:hover { background: var(--brand-strong); }
+  @media (max-width: 640px) { .header-cta { display: none; } }
   .brand__mark { background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #7c3aed)); box-shadow: 0 4px 10px color-mix(in srgb, var(--brand) 30%, transparent); transition: transform 0.2s ease; }
   .brand:hover .brand__mark { transform: translateY(-1px) rotate(-6deg); }
   @media (prefers-reduced-motion: reduce) { .brand__mark { transition: none; } .brand:hover .brand__mark { transform: none; } }

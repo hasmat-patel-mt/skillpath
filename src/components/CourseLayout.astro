@@ -1,0 +1,159 @@
+---
+/** The course page: dark heading band, side panel, then the lessons in the slot. */
+import { Icon } from 'astro-icon/components';
+import ProgressBar from './ProgressBar.astro';
+import Rating from './Rating.astro';
+import type { Outlook } from '../data/outlook';
+import type { Tool } from '../data/tools';
+import type { Role } from '../data/roles';
+
+interface Props {
+  crumb: { href: string; label: string };
+  title: string;
+  summary: string;
+  before: string;
+  outcomes: string[];
+  hours: [number, number];
+  ids: string[];
+  /** Address the lesson ids hang off. */
+  base?: string;
+  modules: number;
+  meta: string;
+  tools?: Tool[];
+  outlook?: Outlook;
+  roles?: Role[];
+  keywords?: string[];
+}
+const { crumb, title, summary, before, outcomes, hours: [min, max], ids, base = '/courses/', modules, meta, tools = [], outlook, roles = [], keywords = [] } = Astro.props;
+const groups = [
+  { title: 'Learn these', list: tools.filter((t) => t.core) },
+  { title: 'Add when a project needs them', list: tools.filter((t) => !t.core) },
+];
+const stats = [
+  { value: ids.length, label: 'lessons' },
+  ...(modules ? [{ value: modules, label: 'modules' }] : []),
+  { value: `${min}–${max}`, label: 'hours with practice' },
+  { value: `${Math.ceil(min / 7)}–${Math.ceil(max / 7)}`, label: 'weeks at 1 hour a day' },
+];
+---
+
+<header class="course-hero">
+  <div class="container-page">
+    <nav class="course-hero__crumbs" aria-label="Breadcrumb">
+      <a href="/courses/">All courses</a> <span aria-hidden="true">/</span> <a href={crumb.href}>{crumb.label}</a>
+    </nav>
+    <h1>{title}</h1>
+    <p class="course-hero__text">{summary}</p>
+    <a href={`${base}${ids[0]}/`} class="course-hero__start" data-continue data-base={base} data-ids={ids.join(',')}><span>Start lesson 1</span> <Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
+    {tools.length > 0 && <a href="#tools" class="course-hero__more">Tools and libraries</a>}
+    {roles.length > 0 && <a href="#roles" class="course-hero__more">Job roles</a>}
+    <dl class="course-hero__stats">
+      {stats.map((s) => (
+        <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
+      ))}
+    </dl>
+  </div>
+</header>
+
+<div class="container-page course-body">
+  <aside class="course-side" aria-label="About this course">
+    <div class="course-box">
+      <ProgressBar total={ids.length} ids={ids} label="Your progress" unit=" complete" />
+    </div>
+    {outlook && (
+      <div class="course-box">
+        <h2>Demand outlook</h2>
+        <p class="course-ratings"><Rating year={2027} score={outlook.y2027} /><Rating year={2028} score={outlook.y2028} /></p>
+        <p>{outlook.why}</p>
+        <p class="course-note">Our estimate, December 2026. Not a promise of jobs.{outlook.source && <> Evidence: <a href={outlook.source.url} target="_blank" rel="noopener">{outlook.source.label}<span class="sr-only"> (opens in a new tab)</span></a>.</>}</p>
+      </div>
+    )}
+    <div class="course-box">
+      <h2>By the end you can</h2>
+      <ul class="course-outcomes">
+        {outcomes.map((o) => <li><Icon name="iconoir:check" aria-hidden="true" /><span>{o}</span></li>)}
+      </ul>
+    </div>
+    <div class="course-box">
+      <h2>Before you start</h2>
+      <p>{before}</p>
+    </div>
+  </aside>
+
+  <section class="course-lessons" aria-labelledby="lessons">
+    <h2 id="lessons">Course content</h2>
+    <p class="course-lessons__meta">{meta}</p>
+    <slot />
+    {roles.length > 0 && (
+      <section class="course-tools" aria-labelledby="roles">
+        <h2 id="roles">Roles you can apply for</h2>
+        <p class="course-lessons__meta">Job titles differ between companies, and a course alone does not qualify you. Read what each advert asks for.</p>
+        <ul>
+          {roles.map((r) => <li><strong>{r.name}</strong><p>{r.does}</p><p><b>You will need:</b> {r.needs}</p></li>)}
+        </ul>
+        {keywords.length > 0 && (
+          <>
+            <h3>Job search keywords</h3>
+            <p class="course-lessons__meta">Type these into a job site. Try them one at a time, and add your city or “remote”.</p>
+            <ul class="course-keywords">
+              {keywords.map((word) => <li>{word}</li>)}
+            </ul>
+          </>
+        )}
+      </section>
+    )}
+    {tools.length > 0 && (
+      <section class="course-tools" aria-labelledby="tools">
+        <h2 id="tools">Tools and libraries</h2>
+        <p class="course-lessons__meta">What you are likely to meet in this work. Each name opens its official site. Checked December 2026.</p>
+        {groups.map((g) => g.list.length > 0 && (
+          <Fragment>
+            <h3>{g.title}</h3>
+            <ul>
+              {g.list.map((t) => (
+                <li><a href={t.url} target="_blank" rel="noopener">{t.name}<span class="sr-only"> (opens in a new tab)</span></a><p>{t.use}</p></li>
+              ))}
+            </ul>
+          </Fragment>
+        ))}
+      </section>
+    )}
+  </section>
+</div>
+
+<script>
+  import '../scripts/continue';
+</script>
+
+<style>
+  .course-body { display: grid; gap: 2rem; padding-block: 2.5rem 4rem; }
+  .course-side { display: flex; flex-direction: column; gap: 1rem; }
+  .course-box { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-elev); color: var(--ink-soft); font-size: 0.95rem; }
+  .course-box h2 { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 700; color: var(--ink); }
+  .course-outcomes { display: flex; flex-direction: column; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+  .course-outcomes li { display: flex; gap: 0.6rem; }
+  .course-outcomes svg { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.15rem; color: var(--good); }
+  .course-lessons h2 { margin: 0; font-size: 1.75rem; color: var(--ink); }
+  .course-lessons__meta { margin: 0.25rem 0 1.25rem; font-size: 0.9rem; color: var(--ink-faint); }
+
+  @media (min-width: 960px) {
+    .course-body { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; }
+    .course-lessons { grid-area: 1 / 1; }
+    .course-side { grid-area: 1 / 2; position: sticky; top: 5rem; max-height: calc(100vh - 6rem); overflow-y: auto; }
+  }
+  .course-hero__more { display: inline-flex; align-items: center; min-height: 3rem; margin: 1.5rem 0 0 0.75rem; padding: 0.7rem 1.2rem; border: 1px solid #ffffff80; border-radius: 0.6rem; color: #fff; font-weight: 600; text-decoration: none; vertical-align: top; }
+  .course-hero__more:hover { background: #ffffff1a; }
+  .course-tools { margin-top: 3rem; scroll-margin-top: 5rem; }
+  .course-tools h2 { scroll-margin-top: 5rem; }
+  .course-tools h3 { margin: 1.25rem 0 0.75rem; font-size: 1rem; font-weight: 700; color: var(--ink); }
+  .course-tools ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  .course-tools li { padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+  .course-tools strong { color: var(--ink); }
+  .course-tools a { font-weight: 700; color: var(--brand); text-underline-offset: 3px; }
+  .course-tools li p { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--ink-soft); }
+  .course-ratings { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0 0 0.6rem; }
+  .course-note { margin: 0.6rem 0 0; font-size: 0.8rem; color: var(--ink-faint); }
+  .course-note a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+  .course-tools ul.course-keywords { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .course-tools ul.course-keywords li { padding: 0.35rem 0.85rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+</style>

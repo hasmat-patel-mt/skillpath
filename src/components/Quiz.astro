@@ -12,7 +12,7 @@ const { lessonId, quiz } = Astro.props;
 {
   quiz.length > 0 && (
     <section aria-labelledby="quiz-title" class="quiz card mt-14 p-6 shadow-md sm:p-8" data-quiz data-lesson={lessonId}>
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 id="quiz-title" class="text-xl font-bold tracking-tight text-ink">
           Check your understanding
         </h2>

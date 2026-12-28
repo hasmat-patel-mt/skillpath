@@ -60,6 +60,8 @@ export default defineConfig({
   integrations: [sanityLiveRefresh(), icon()],
   // Downloaded at build time and served from this site, so visitors make no request to Google.
   fonts: [
+    // Headings.
+    { provider: fontProviders.google(), name: 'Onest', cssVariable: '--font-onest', weights: ['400 800'], styles: ['normal'], subsets: ['latin'], fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'] },
     {
       provider: fontProviders.google(),
       name: 'Figtree',

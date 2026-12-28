@@ -1,42 +1,37 @@
 ---
-import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ProgressBar from '../../../components/ProgressBar.astro';
+import CourseLayout from '../../../components/CourseLayout.astro';
 import TrackList from '../../../components/TrackList.astro';
+import { KEYWORDS, ROLES_BY_COURSE } from '../../../data/roles';
+import { TOOLS } from '../../../data/tools';
+import { OUTLOOK } from '../../../data/outlook';
 import { getTracks } from '../../../lib/tracks';
 import { approxMinutes } from '../../../lib/lessons';
-import { learningTime } from '../../../lib/effort';
 
 export async function getStaticPaths() {
   return (await getTracks()).map((track) => ({ params: { track: track.id }, props: { track } }));
 }
 
 const { track } = Astro.props;
+const modules = new Set(track.lessons.map((l) => l.data.section).filter(Boolean)).size;
 ---
 
 <BaseLayout title={`${track.title} course`} description={track.summary}>
-  <div class="container-page py-12">
-    <header class="max-w-2xl">
-      <p class="text-sm font-semibold"><a href="/courses/" class="text-link">All courses</a> · <a href="/courses/switching-from-html/" class="text-link">Roadmap from HTML</a></p>
-      <h1 class="text-4xl font-bold tracking-tight text-ink sm:text-5xl">{track.title}</h1>
-      <p class="mt-3 text-lg text-ink-soft">{track.summary}</p>
-      <p class="mt-3 text-ink-soft"><strong class="text-ink">Before you start:</strong> {track.before}</p>
-      <p class="mt-3 text-ink-soft"><strong class="text-ink">Time needed:</strong> {learningTime(track.hours).replace('To learn it: a', 'A')}. This is an estimate and includes practice.</p>
-      <p class="mt-5 font-bold text-ink">By the end you can:</p>
-      <ul class="mt-2 list-disc pl-5 text-ink-soft">
-        {track.outcomes.map((o) => <li>{o}</li>)}
-      </ul>
-      <div class="mt-6 max-w-sm"><ProgressBar total={track.lessons.length} ids={track.lessons.map((l) => l.id)} label="Your progress" unit=" complete" /></div>
-      <a href={`/courses/${track.lessons[0].id}/`} class="btn btn-primary mt-6" data-continue data-ids={track.lessons.map((l) => l.id).join(',')}><span>Start lesson 1</span> <Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
-    </header>
-
-    <section aria-labelledby="lessons" class="mt-12">
-      <h2 id="lessons" class="mb-4 text-2xl text-ink">{track.lessons.length} lessons · about {approxMinutes(track.lessons)} minutes</h2>
-      <TrackList lessons={track.lessons} />
-    </section>
-  </div>
+  <CourseLayout
+    crumb={{ href: '/courses/switching-from-html/', label: 'Roadmap from HTML' }}
+    title={track.title}
+    summary={track.summary}
+    before={track.before}
+    outcomes={track.outcomes}
+    hours={track.hours}
+    ids={track.lessons.map((l) => l.id)}
+    modules={modules}
+    tools={TOOLS[track.id]}
+    outlook={OUTLOOK[track.id]}
+    roles={ROLES_BY_COURSE[track.id]}
+    keywords={KEYWORDS[track.id]}
+    meta={`${track.lessons.length} lessons · about ${approxMinutes(track.lessons)} minutes of reading. Times are estimates.`}
+  >
+    <TrackList lessons={track.lessons} />
+  </CourseLayout>
 </BaseLayout>
-
-<script>
-  import '../../../scripts/continue';
-</script>

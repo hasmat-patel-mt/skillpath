@@ -2,7 +2,7 @@
 // Lessons live in src/content/tracks/<course id>/.
 
 export interface Track {
-  id: 'from-html' | 'typescript' | 'front-end' | 'react' | 'nextjs' | 'react-native' | 'python' | 'full-stack' | 'ai-engineering' | 'fde-engineering' | 'software-engineering' | 'system-design' | 'product-design' | 'wordpress' | 'wordpress-acf';
+  id: 'from-html' | 'typescript' | 'front-end' | 'react' | 'nextjs' | 'react-native' | 'python' | 'full-stack' | 'ai-engineering' | 'fde-engineering' | 'software-engineering' | 'system-design' | 'product-design' | 'ui-design' | 'ai-javascript' | 'wordpress' | 'wordpress-acf';
   /** A preparation course, not one of the three roles. */
   bridge?: boolean;
   title: string;
@@ -196,6 +196,32 @@ export const TRACKS: Track[] = [
       'Choose data stores, caches and queues and say what each costs you',
       'Plan for failure so one broken part does not stop everything',
       'Talk through a design clearly in an interview',
+    ],
+  },
+  {
+    id: 'ai-javascript',
+    hours: [60, 90],
+    title: 'AI engineering with JavaScript',
+    summary: 'Add AI to web apps with TypeScript: model calls, tools, MCP, the AI SDK, React, Next.js, Astro, retrieval and testing.',
+    before: 'You write basic JavaScript. If not, take the JavaScript and TypeScript courses first. React, Next.js and Astro courses help.',
+    outcomes: [
+      'Call a model safely from your own server',
+      'Build a streaming chat screen and route',
+      'Let a model use tools, with limits and approvals',
+      'Test answers and control cost before launch',
+    ],
+  },
+  {
+    id: 'ui-design',
+    hours: [80, 100],
+    title: 'Web and digital interface design',
+    summary: 'Design screens people can use: layout, type, colour, components, accessibility, Figma and handoff to developers.',
+    before: 'No design experience needed. Knowing HTML and CSS helps a lot.',
+    outcomes: [
+      'Lay out clear screens for phones and desktops',
+      'Build accessible components with all their states',
+      'Design and prototype a flow in Figma',
+      'Show a tested case study in your portfolio',
     ],
   },
   {

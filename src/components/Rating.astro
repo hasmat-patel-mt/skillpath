@@ -1,0 +1,22 @@
+---
+/** A 1 to 5 score drawn as dots, with the number for readers and screen readers. */
+interface Props {
+  year: number;
+  score: number;
+}
+const { year, score } = Astro.props;
+---
+
+<span class="rating">
+  <span class="rating__year">{year}</span>
+  <span class="rating__dots" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i class:list={{ on: n <= score }} />)}</span>
+  <span>{score}<span aria-hidden="true">/5</span><span class="sr-only"> out of 5</span></span>
+</span>
+
+<style>
+  .rating { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; font-weight: 600; color: var(--ink); }
+  .rating__year { color: var(--ink-faint); }
+  .rating__dots { display: inline-flex; gap: 3px; }
+  i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--line-strong); }
+  i.on { background: var(--brand); }
+</style>

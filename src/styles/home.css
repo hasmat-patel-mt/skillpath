@@ -1,0 +1,59 @@
+/* Home page only: the animated opening screen and the course list under it. */
+body:has(.v) { background: #ffffff; }
+
+/* header: logo left, menu in the middle as a segmented control, button right */
+body:has(.v) header[data-lesson-ids] { background: #0a0f2e; border-color: #ffffff14; }
+body:has(.v) header[data-lesson-ids] .brand, body:has(.v) header[data-lesson-ids] .brand .text-brand { color: #fff; }
+body:has(.v) header[data-lesson-ids] nav { margin-inline: auto; gap: 0.15rem; padding: 0.2rem; border-radius: 0.6rem; background: #ffffff1a; }
+body:has(.v) header[data-lesson-ids] nav a { color: #fff; border-radius: 0.4rem; }
+body:has(.v) header[data-lesson-ids] nav a[aria-current='page'] { background: #fff; color: #0a0f2e; }
+body:has(.v) header[data-lesson-ids] .header-cta { background: #fff; color: #0a0f2e; }
+
+.v { color: #fff; overflow: hidden; }
+.v :is(h1, h2, h3) { margin: 0; font-family: var(--font-onest), sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 1.06; }
+.v p { margin: 0; }
+.v section.v-hero { position: relative; display: flex; flex-direction: column; align-items: center; padding: clamp(3.5rem, 8vw, 7rem) 1rem 0; text-align: center; }
+.v-pill { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.55rem 1.1rem; border: 1px solid #ffffff26; border-radius: 999px; background: #ffffff0f; font-size: 0.9rem; }
+.v-pill i { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #fff; }
+
+/* 1. hero */
+.v-hero { background: linear-gradient(180deg, #0a0f2e 0%, #0c1a63 28%, #1d46ff 56%, #7fa8ff 76%, #d4f1ff 94%, #ffffff 100%); }
+.v-hero::before { content: ''; position: absolute; inset: 40% 0 0; background-image: linear-gradient(#ffffff2e 1px, transparent 1px), linear-gradient(90deg, #ffffff2e 1px, transparent 1px); background-size: 9.5rem 3.5rem; background-position: center; mask-image: radial-gradient(60% 75% at 50% 60%, #000, transparent); }
+.v-hero > * { position: relative; }
+#main .v-hero h1 { margin: 2rem 0 0; max-width: 11.5em; font-size: clamp(2.25rem, 1rem + 4vw, 4.25rem); color: #fff; }
+.v-hero h1 span { display: block; }
+.v-hero__text { max-width: 33rem; margin-top: 1.75rem !important; color: #d5e0ff; font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); line-height: 1.4; }
+.v-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.75rem; }
+.v-btn { display: inline-flex; align-items: center; min-height: 3rem; padding: 0.7rem 1.4rem; border: 1px solid #ffffff80; border-radius: 0.6rem; background: #0a0f2e99; color: #fff; font-weight: 600; text-decoration: none; }
+.v-btn--white { background: #fff; border-color: #fff; color: #0a0f2e; }
+.v-btn:hover { filter: brightness(0.92); }
+
+.art { width: min(100%, 75rem); height: auto; margin-top: 2.5rem; overflow: visible; font-family: var(--font-onest), sans-serif; }
+.v-line { animation: v-rise 0.7s ease both; animation-delay: var(--d, 0s); }
+@keyframes v-rise { from { opacity: 0; transform: translateY(1.25rem); } }
+.art__card { animation: v-rise 0.9s ease both 0.5s; }
+.art__pop { transform-box: fill-box; transform-origin: center; animation: v-pop 0.55s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: var(--d); }
+@keyframes v-pop { from { opacity: 0; transform: scale(0.4); } }
+.art__lines path { stroke-dasharray: 1; animation: v-draw 1.2s ease both 1.3s; }
+@keyframes v-draw { from { stroke-dashoffset: 1; } }
+.art__fill { transform-box: fill-box; transform-origin: left; animation: v-grow 1.4s ease both 1.6s; }
+@keyframes v-grow { from { transform: scaleX(0.1); } }
+.art__cursor { animation: v-cursor 1s ease both 2.2s; }
+@keyframes v-cursor { from { opacity: 0; transform: translate(60px, 40px); } }
+
+/* every course, after the scenes */
+.v-all { background: #ffffff; padding-block: 2rem 3rem; color: var(--ink); text-align: left; }
+.v-all .container-page > :first-child { margin-top: 0; }
+
+.v a:focus-visible { outline: 3px solid #8fdcff; outline-offset: 3px; }
+
+@media (max-width: 560px) {
+  .art { width: 160%; max-width: none; margin-left: -30%; }
+  body:has(.v) header[data-lesson-ids] nav { margin-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v * { animation: none !important; transition: none !important; }
+}
+
+/* white cards need a light tint to stand out on the white page */
+.v-all .courses__card { background: var(--bg-elev); }

@@ -1,5 +1,6 @@
 ---
 /** A course's lessons in order, with ticks. `compact` is the sidebar version. */
+import { Icon } from 'astro-icon/components';
 import type { TrackLesson } from '../lib/tracks';
 
 interface Props {
@@ -17,46 +18,68 @@ lessons.forEach((l, i) => {
   if (!group) groups.push((group = { name, items: [] }));
   group.items.push({ l, n: i + 1 });
 });
+
+// "Module 2: PHP and hooks" becomes a number badge and a title.
+const split = (name: string, i: number) => {
+  const [, number, title] = name.match(/^Module\s+(\d+)\s*:\s*(.*)$/) ?? [];
+  return { number: number ?? String(i + 1), title: title ?? name };
+};
+const minutes = (items: { l: TrackLesson }[]) => items.reduce((sum, { l }) => sum + l.data.minutes, 0);
 ---
 
-{groups.map((g, gi) => {
-  const list = (
-<ol class:list={[compact ? 'space-y-0.5' : 'divide-y divide-line border-y border-line']}>
-  {g.items.map(({ l, n }) => compact ? (
-    <li>
-      <a
-        href={`/courses/${l.id}/`}
-        aria-current={l.id === currentId ? 'page' : undefined}
-        class:list={[
-          'flex items-center gap-2.5 rounded-lg border-l-2 px-2.5 py-1.5 text-sm no-underline transition-colors',
-          l.id === currentId ? 'border-brand bg-brand-soft font-semibold text-ink' : 'border-transparent text-ink-soft hover:bg-soft hover:text-ink',
-        ]}
-      >
-        <span class="check" data-lesson-check={l.id} aria-hidden="true" />
-        <span>{l.data.title}</span>
-      </a>
-    </li>
-  ) : (
-    <li>
-      <a href={`/courses/${l.id}/`} class="group flex items-start gap-4 py-4 no-underline">
-        <span class="check mt-1" data-lesson-check={l.id} aria-hidden="true" />
-        <span class="min-w-0 flex-1">
-          <span class="block font-semibold text-ink group-hover:text-brand group-hover:underline">{n}. {l.data.title}</span>
-          <span class="mt-0.5 block text-sm text-ink-soft">{l.data.description}</span>
-        </span>
-        <span class="shrink-0 pt-0.5 text-right text-xs text-ink-faint">
-          {l.data.minutes} min
-          <span class="hidden sm:block">{l.data.level}</span>
-        </span>
-      </a>
-    </li>
-  ))}
-</ol>
-  );
-  return g.name ? (
-    <details class="module border-b border-line" open={gi === 0}>
-      <summary class="cursor-pointer py-3 font-bold text-ink">{g.name} <span class="text-sm font-semibold text-ink-faint">· {g.items.length} lessons</span></summary>
-      {list}
-    </details>
-  ) : list;
-})}
+{compact ? (
+  <ol class="space-y-0.5">
+    {lessons.map((l) => (
+      <li>
+        <a
+          href={`/courses/${l.id}/`}
+          aria-current={l.id === currentId ? 'page' : undefined}
+          class:list={[
+            'flex items-center gap-2.5 rounded-lg border-l-2 px-2.5 py-1.5 text-sm no-underline transition-colors',
+            l.id === currentId ? 'border-brand bg-brand-soft font-semibold text-ink' : 'border-transparent text-ink-soft hover:bg-soft hover:text-ink',
+          ]}
+        >
+          <span class="check" data-lesson-check={l.id} aria-hidden="true" />
+          <span>{l.data.title}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+) : (
+  groups.map((g, gi) => {
+    const list = (
+      <ol class="lessons">
+        {g.items.map(({ l, n }) => (
+          <li>
+            <a href={`/courses/${l.id}/`} class="lesson">
+              <span class="check mt-1" data-lesson-check={l.id} aria-hidden="true" />
+              <span class="min-w-0 flex-1">
+                <span class="lesson__title">{n}. {l.data.title}</span>
+                <span class="mt-0.5 block text-sm text-ink-soft">{l.data.description}</span>
+              </span>
+              <span class="shrink-0 pt-0.5 text-right text-xs text-ink-faint">
+                {l.data.minutes} min
+                <span class="hidden sm:block">{l.data.level}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    );
+    if (!g.name) return <div class="module-card">{list}</div>;
+    const { number, title } = split(g.name, gi);
+    return (
+      <details class="module module-card" data-module={`m${gi}`} open={gi === 0}>
+        <summary>
+          <span class="module-card__number" aria-hidden="true">{number}</span>
+          <span class="min-w-0 flex-1">
+            <span class="module-card__title"><span class="sr-only">Module {number}: </span>{title}</span>
+            <span class="module-card__meta">{g.items.length} lessons · {minutes(g.items)} min · <span data-module-count={`m${gi}`}>0/{g.items.length}</span> done</span>
+          </span>
+          <Icon name="iconoir:nav-arrow-down" class="module-card__arrow" aria-hidden="true" />
+        </summary>
+        {list}
+      </details>
+    );
+  })
+)}

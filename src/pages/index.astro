@@ -1,16 +1,33 @@
 ---
-/** The site's front door: every course. The Astro course has its own page at /astro/. */
+/** The site's front door: an animated opening screen, then every course. */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CourseList from '../components/CourseList.astro';
+import HeroArt from '../components/home/HeroArt.astro';
+import '../styles/home.css';
+
 ---
 
 <BaseLayout>
-  <div class="container-page py-12">
-    <header class="max-w-2xl">
-      <h1 class="text-4xl font-bold tracking-tight text-ink sm:text-5xl">Choose what to learn</h1>
-      <p class="mt-3 text-lg text-ink-soft">Short, hands-on courses, grouped by subject and listed in a suggested order. Your progress is saved in this browser.</p>
-    </header>
+  <div class="v">
+    <section class="v-hero" aria-labelledby="v-title">
+      <p class="v-pill v-line" style="--d:.05s"><i></i>Free course library</p>
+      <h1 id="v-title">
+        <span class="v-line" style="--d:.2s">Learn to build</span>
+        <span class="v-line" style="--d:.4s">real websites and speak about them in English</span>
+      </h1>
+      <p class="v-hero__text v-line" style="--d:.6s">Short, hands-on courses for people who want to grow their skills, with daily English practice for interviews and work.</p>
+      <div class="v-actions v-line" style="--d:.75s">
+        <a href="/courses/from-html/" class="v-btn v-btn--white">Start with JavaScript</a>
+        <a href="#courses" class="v-btn">See all courses</a>
+      </div>
+      <HeroArt />
+    </section>
 
-    <CourseList bridge grouped />
+    <div class="panels v-all" id="courses">
+      <div class="container-page">
+        <CourseList bridge grouped />
+      </div>
+    </div>
   </div>
 </BaseLayout>
+
