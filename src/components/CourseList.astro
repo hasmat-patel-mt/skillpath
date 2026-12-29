@@ -70,24 +70,30 @@ const chips = grouped ? panels[0].groups : [];
 
 <div class="browser" data-browser>
   {grouped && (
-    <div class="browser__bar">
-      <div class="browser__row">
-        {tabs && (
+    <div class:list={['browser__bar', { 'browser__bar--solo': !tabs }]}>
+      {tabs && (
+        <div class="browser__row">
           <div class="browser__tabs" role="tablist" aria-label="Course type">
             {panels.map((p, i) => (
               <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? undefined : -1}>{p.label}</button>
             ))}
           </div>
-        )}
-        <input type="search" class="browser__search" aria-label="Find a course" placeholder="Find a course" autocomplete="off" />
-      </div>
+          <input type="search" class="browser__search" aria-label="Find a course" placeholder="Find a course" autocomplete="off" />
+        </div>
+      )}
       <div class="browser__row browser__filters">
         <div class="browser__chips" role="group" aria-label="Filter by group">
           <button type="button" data-group="all" aria-pressed="true">All</button>
           {chips.map((g) => <button type="button" data-group={g.id} aria-pressed="false">{g.chip}</button>)}
         </div>
-        <p class="browser__count" aria-live="polite">{first.length} courses</p>
+        {tabs && <p class="browser__count" aria-live="polite">{first.length} courses</p>}
       </div>
+      {!tabs && (
+        <div class="browser__row browser__find">
+          <p class="browser__count" aria-live="polite">{first.length} courses</p>
+          <input type="search" class="browser__search" aria-label="Find a course" placeholder="Find a course" autocomplete="off" />
+        </div>
+      )}
     </div>
   )}
 
@@ -204,9 +210,15 @@ const chips = grouped ? panels[0].groups : [];
 </script>
 
 <style>
-  .browser__bar { position: sticky; top: 4rem; z-index: 30; padding-block: 0.75rem; background: var(--bg); border-bottom: 1px solid var(--line); }
+  /* The stuck toolbar reaches both edges of the screen: shadows paint outward without adding sideways scroll. */
+  .browser__bar { position: sticky; top: 4rem; z-index: 30; padding-block: 0.75rem; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+  .browser__bar::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: var(--line); box-shadow: 0 0 0 100vmax var(--line); clip-path: inset(0 -100vmax); }
   .browser__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
   .browser__filters { margin-top: 0.75rem; }
+  .browser__bar--solo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+  .browser__bar--solo .browser__filters { margin-top: 0; }
+  .browser__find { flex: 1 1 18rem; }
+  .browser__find .browser__search { flex: 0 1 20rem; }
   .browser__tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--line); border-radius: var(--radius-full); background: var(--bg-elev); }
   .browser__tabs button { min-height: 2.5rem; padding: 0.4rem 1.1rem; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--ink); font-weight: 700; cursor: pointer; }
   .browser__tabs button[aria-selected='true'] { background: var(--brand); color: #fff; }
@@ -248,7 +260,11 @@ const chips = grouped ? panels[0].groups : [];
   /* Narrow or short screens: only the filters stay on screen, in one row you can swipe. */
   @media (max-width: 640px), (max-height: 500px) {
     .browser__bar { display: contents; }
-    .browser__filters { position: sticky; top: 4rem; z-index: 30; margin: 0; padding-block: 0.5rem; gap: 0.25rem; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .browser__bar::after { content: none; }
+    .browser__filters { position: sticky; top: 4rem; z-index: 30; margin: 0; padding-block: 0.5rem; gap: 0.25rem; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+    .browser__filters::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: var(--line); box-shadow: 0 0 0 100vmax var(--line); clip-path: inset(0 -100vmax); }
+    .browser__find { flex-basis: auto; padding-block: 0.5rem; }
+    .browser__find .browser__search { flex: 1 1 12rem; max-width: none; }
     .browser__row:first-child { padding-block: 0.5rem; }
     .browser__chips { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; padding: 0.25rem; }
     .browser__chips button { flex: none; }
