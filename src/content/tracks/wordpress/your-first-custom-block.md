@@ -294,7 +294,7 @@ add_action( 'init', 'wpdev_callout_note_block_init' );
 What is stored in post_content
 
 
-````php
+````html
 <!-- wp:wpdev/callout-note -->
 <div class="wp-block-wpdev-callout-note"><p>Remember to back up first.</p></div>
 <!-- /wp:wpdev/callout-note -->

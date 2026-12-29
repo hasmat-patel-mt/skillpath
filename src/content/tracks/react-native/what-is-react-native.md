@@ -2,7 +2,7 @@
 title: "What React Native is"
 description: "Build phone apps with React, and know the alternatives."
 order: 1
-minutes: 9
+minutes: 11
 level: "Beginner"
 quiz:
   - question: "What does React Native draw on screen?"
@@ -37,6 +37,25 @@ solution: |
 ## Before you start
 
 You need JavaScript, some CSS and React basics: components, props and state. Take lessons 1 to 4 of the [React course](/courses/react/) first.
+
+## Worked example
+
+The course builds one app, a job application tracker. Before building it, ask whether it needs to be an app at all:
+
+| The tracker needs | A website can | So |
+|---|---|---|
+| A list and a form | Yes | A website is enough |
+| To work with no signal | With extra work | An app is easier |
+| A reminder tomorrow | Partly, and it varies by phone | An app is better |
+| To be in the app stores | No | You need an app |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Making an app for a brochure | Build a website. |
+| Expecting web code to run unchanged | The ideas carry over; the elements and styles differ. |
+| Planning for one platform only | Try both early. |
 
 ## Key takeaways
 

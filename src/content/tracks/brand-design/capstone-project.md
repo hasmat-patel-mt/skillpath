@@ -3,7 +3,7 @@ title: "Capstone: a brand and its home page"
 description: "Strategy to identity for one practice business."
 order: 13
 section: "Module 4: Client work"
-minutes: 10
+minutes: 34
 level: "Intermediate"
 quiz:
   - question: "What should the case study show?"
@@ -25,6 +25,24 @@ solution: |
 ---
 
 Use a small invented business, or a real one that has agreed.
+
+## Worked example
+
+The chain, for Marigold and for your own brand:
+
+```text
+strategy page -> three routes -> one chosen
+-> logo in two forms -> colour and type, checked
+-> three real uses -> a short guide -> a home page
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Beautiful pieces that do not match | Put them side by side. |
+| No screen version | Build the home page. |
+| Presenting invented research as real | Say what is invented. |
 
 ## Key takeaways
 

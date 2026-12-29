@@ -129,7 +129,7 @@ console.table({
 COMPARISON.md
 
 
-````php
+````text
 # Same brief, three builds: comparison
 
 Author: <name>   Date: <date>   Brief: Brightside Bookkeeping (fictional)

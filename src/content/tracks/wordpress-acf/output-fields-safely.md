@@ -3,7 +3,7 @@ title: "Output fields safely"
 description: "Print every trainer field in single-trainer.php with the right return format, an empty check and the right escaping function."
 order: 7
 section: "Phase 1: ACF fundamentals"
-minutes: 12
+minutes: 17
 level: "Beginner"
 ---
 
@@ -357,6 +357,32 @@ if ( $specialties ) {
 }
 if ( $instagram ) {
 	echo '<a href="' . esc_url( $instagram ) . '">' . esc_html__( 'Instagram', 'harbor' ) . '</a>';
+}
+````
+
+</details>
+
+## Debug it
+
+Find the cause before you open the answer.
+
+**What you see:** A free class, with the price set to 0, shows no price at all.
+
+````php
+$price = get_field( 'price' );
+if ( $price ) {
+	echo 'Price: ' . esc_html( $price );
+}
+````
+
+<details><summary>Show the fix</summary>
+
+PHP treats 0 as false. Ask the question you mean: is there a number?
+
+````php
+$price = get_field( 'price' );
+if ( is_numeric( $price ) ) { // true for 0, false for an empty field
+	echo 'Price: ' . esc_html( $price );
 }
 ````
 

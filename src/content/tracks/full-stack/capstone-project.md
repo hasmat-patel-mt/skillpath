@@ -2,7 +2,7 @@
 title: "Capstone: the complete app"
 description: "Join every checkpoint into one service you can show."
 order: 14
-minutes: 30
+minutes: 34
 level: "Advanced"
 quiz:
   - question: "What shows that the app is really complete?"
@@ -50,6 +50,24 @@ Put the checkpoints together.
 | Are there secrets in the Git history? | Must be no |
 | Have you restored a backup? | |
 | Can you release and roll back? | |
+
+## Prove it before you share it
+
+| Claim | How to show it |
+|---|---|
+| Each person sees only their own | Sign in as two users and request the other’s ID: expect 404 |
+| Bad input is refused | The tests from checkpoint 10 |
+| A release can be undone | Release, then go back, and time it |
+| Backups work | Restore one into an empty database |
+| You would notice an outage | Stop the service and wait for the check |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Adding stretch goals first | Finish the list above first. |
+| A readme written at the end from memory | Write each setup step as you do it. |
+| Testing only as yourself | Ask someone else to sign up. |
 
 ## Key takeaways
 

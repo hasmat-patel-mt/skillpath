@@ -89,7 +89,7 @@ get_footer();
 <p><strong>What this prints.</strong> The "Class enquiry" page with its title, one paragraph of page content and the four enquiry fields; <code>acf_form()</code> prints its own markup, so the form here is a plain stand-in for the layout and cannot send anything. Edit the HTML or CSS and the preview follows.</p>
 
 
-````php
+````html
 <div class="wrap">
 	<h1>Class enquiry</h1>
 	<p>Tell us which class you are interested in and we will get back to you.</p>

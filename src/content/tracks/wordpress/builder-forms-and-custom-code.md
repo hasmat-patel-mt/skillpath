@@ -3,7 +3,7 @@ title: "Builder forms and custom code"
 description: "Know what the paid form plugins offer, then build a plugin-free form with validation, storage, and email."
 order: 37
 section: "Module 10: Forms from plugin to custom code"
-minutes: 16
+minutes: 26
 level: "Advanced"
 ---
 
@@ -495,6 +495,50 @@ Send test mail to a mail catcher (Local's built-in or Mailpit) using the <code>p
 Attack your form: empty fields, a 10,000-character message, a name containing a newline, a filled honeypot, a deleted nonce, and six rapid submits. Record the result of each.
 </li>
 </ul>
+
+## Debug it
+
+Find the cause before you open the answer.
+
+**What you see:** People called O’Brien are saved as O\’Brien.
+
+````php
+$name = sanitize_text_field( $_POST['your_name'] ?? '' );
+echo $name;
+````
+
+<details><summary>Show the fix</summary>
+
+WordPress adds slashes to the values in `$_POST`. Remove them with `wp_unslash` before you sanitise. Escape the value when you print it in a page.
+
+````php
+$name = sanitize_text_field( wp_unslash( $_POST['your_name'] ?? '' ) );
+echo $name;
+````
+
+</details>
+
+**What you see:** The shortcode’s text appears above the paragraph it was written in.
+
+````php
+add_shortcode( 'hours', 'acme_hours' );
+function acme_hours() {
+	echo 'Open 9 to 6.';
+}
+````
+
+<details><summary>Show the fix</summary>
+
+WordPress builds the content as text first. `echo` sends output immediately, before that text is printed.
+
+````php
+add_shortcode( 'hours', 'acme_hours' );
+function acme_hours() {
+	return 'Open 9 to 6.'; // a shortcode returns its output
+}
+````
+
+</details>
 
 ## Common mistakes
 

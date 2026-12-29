@@ -2,7 +2,7 @@
 title: "Notifications and deep links"
 description: "Bring users to the right screen."
 order: 13
-minutes: 11
+minutes: 16
 level: "Advanced"
 quiz:
   - question: "What do you need for push notifications?"
@@ -39,6 +39,48 @@ Add `"expo-notifications"` to the plugins in your app config. Follow the [setup 
 ## Deep links
 
 Set a `scheme` in the app config, and `tracker://applications/7` can open that screen. Treat values from a link as untrusted input.
+
+## Worked example
+
+A follow-up reminder on the same phone, which needs no server:
+
+`lib/reminders.ts`:
+
+```ts
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+
+// show the reminder even while the app is open
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({ shouldPlaySound: false, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
+});
+
+export async function remindIn(seconds: number, id: number, company: string) {
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('default', { name: 'Reminders', importance: Notifications.AndroidImportance.DEFAULT });
+  }
+
+  let { status } = await Notifications.getPermissionsAsync();
+  if (status !== 'granted') ({ status } = await Notifications.requestPermissionsAsync());
+  if (status !== 'granted') return false;
+
+  await Notifications.scheduleNotificationAsync({
+    content: { title: 'Follow up', body: `Write to ${company}`, data: { url: `/applications/${id}` } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds },
+  });
+  return true;
+}
+```
+
+Call `remindIn(60, item.id, item.company)` from a button. Read `data.url` when the notification is tapped, and check it before you go there.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Asking permission when the app opens | Ask when the person taps “Remind me”. |
+| Nothing on Android | Create a channel first. |
+| Trusting a link | Accept only the addresses you expect. |
 
 ## Key takeaways
 

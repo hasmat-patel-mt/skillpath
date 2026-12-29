@@ -3,7 +3,7 @@ title: "Mini-project: your first plugin and mu-plugin"
 description: "Put everything together by building two tiny pieces of site-specific code and a folder map from memory."
 order: 5
 section: "Module 1: Core, folder structure, and the database"
-minutes: 5
+minutes: 10
 level: "Beginner"
 ---
 
@@ -130,6 +130,32 @@ Folder map drawn from memory and compared with the overview.
 Explain aloud (or in writing) why neither file edits core.
 </li>
 </ul>
+
+## Debug it
+
+Find the cause before you open the answer.
+
+**What you see:** The page dies with “Too few arguments to function acme_add_tax()”.
+
+````php
+add_filter( 'acme_price', 'acme_add_tax', 10 );
+function acme_add_tax( $price, $rate ) {
+	return $price * ( 1 + $rate );
+}
+````
+
+<details><summary>Show the fix</summary>
+
+WordPress passes one argument unless the fourth parameter of `add_filter` says otherwise.
+
+````php
+add_filter( 'acme_price', 'acme_add_tax', 10, 2 ); // 2: pass both arguments
+function acme_add_tax( $price, $rate ) {
+	return $price * ( 1 + $rate );
+}
+````
+
+</details>
 
 ## Common mistakes
 

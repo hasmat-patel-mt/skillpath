@@ -43,7 +43,7 @@ level: "Intermediate"
 post_content of a page (core paragraph)
 
 
-````php
+````html
 <!-- wp:paragraph -->
 <p>Welcome to Harbor Fitness.</p>
 <!-- /wp:paragraph -->
@@ -55,7 +55,7 @@ post_content of a page (core paragraph)
 post_content of a page (ACF block)
 
 
-````php
+````html
 <!-- wp:harbor/hero {"name":"harbor/hero","data":{"hero_heading":"Train with people who care","_hero_heading":"field_6512a0c1b2c3d","hero_text":"Classes for every level.","_hero_text":"field_6512a0d4e5f6a"},"mode":"preview"} /-->
 ````
 

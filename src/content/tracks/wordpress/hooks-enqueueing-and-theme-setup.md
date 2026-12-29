@@ -3,7 +3,7 @@ title: "Hooks, enqueueing, and theme setup"
 description: "Learn the one idea that makes WordPress extensible, then use it to load assets, register menus, and enable theme features."
 order: 8
 section: "Module 2: PHP, the loop, hooks, and a first theme"
-minutes: 8
+minutes: 13
 level: "Beginner"
 ---
 
@@ -282,6 +282,37 @@ Create a menu in the admin, assign it to the <code>primary</code> location, and 
 Add your own <code>do_action( 'mytheme_before_header' )</code> and attach a function to it from <code>functions.php</code>, then remove it with <code>remove_action()</code>.
 </li>
 </ul>
+
+## Debug it
+
+Find the cause before you open the answer.
+
+**What you see:** After adding this, only titles that start with “Sale” show. Every other title is blank.
+
+````php
+add_filter( 'the_title', 'acme_sale_star' );
+function acme_sale_star( $title ) {
+	if ( str_starts_with( $title, 'Sale' ) ) {
+		return $title . ' *';
+	}
+}
+````
+
+<details><summary>Show the fix</summary>
+
+A filter replaces the value with whatever the callback returns. Returning nothing returns `null`.
+
+````php
+add_filter( 'the_title', 'acme_sale_star' );
+function acme_sale_star( $title ) {
+	if ( str_starts_with( $title, 'Sale' ) ) {
+		return $title . ' *';
+	}
+	return $title; // a filter must always give a value back
+}
+````
+
+</details>
 
 ## Common mistakes
 

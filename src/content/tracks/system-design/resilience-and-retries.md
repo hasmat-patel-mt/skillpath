@@ -2,7 +2,7 @@
 title: "Resilience: retries, idempotency and limits"
 description: "Stop one failure from spreading to everything."
 order: 12
-minutes: 14
+minutes: 19
 level: "Advanced"
 quiz:
   - question: "What does an idempotent operation mean?"
@@ -69,6 +69,70 @@ export function breaker<T>(work: () => Promise<T>, limit = 3, coolMs = 5000, now
 - **Bulkhead:** separate resources so one busy part cannot use them all.
 - **Compensating action:** undo earlier steps when a later one fails.
 - **Graceful degradation:** drop the extras, keep the main task.
+
+## Worked example
+
+Save `retry` above as `retry.ts`, `breaker` as `breaker.ts`, and this as `failures.mjs`:
+
+```js
+import { breaker } from './breaker.ts';
+import { retry } from './retry.ts';
+
+// retry: a call that fails twice, then works
+let calls = 0;
+async function busyTwice() {
+  if (++calls < 3) throw new Error('busy');
+  return 'ok';
+}
+console.log('retry:', await retry(busyTwice), 'on call', calls);
+
+// circuit breaker: stop calling something that is down
+let time = 0;
+let reached = 0;
+async function down() {
+  reached++;
+  throw new Error('service down');
+}
+const call = breaker(down, 3, 5000, () => time);
+for (let i = 1; i <= 5; i++) console.log('call', i, '->', await call().catch((error) => error.message));
+console.log('the service was reached', reached, 'times');
+time = 6000;
+console.log('6 seconds later ->', await call().catch((error) => error.message));
+
+// idempotency key: the same request twice is one payment
+const payments = new Map();
+function pay(key, amount) {
+  if (!payments.has(key)) payments.set(key, { amount });
+  return payments.get(key);
+}
+pay('order-42', 30);
+pay('order-42', 30); // the reply was lost, so the client tried again
+console.log('payments made:', payments.size);
+```
+
+You should see:
+
+```text
+retry: ok on call 3
+call 1 -> service down
+call 2 -> service down
+call 3 -> service down
+call 4 -> circuit open
+call 5 -> circuit open
+the service was reached 3 times
+6 seconds later -> service down
+payments made: 1
+```
+
+After three failures the breaker stops calling, so the broken service can recover. Later it lets one call through to see.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Retrying a payment with no key | Send an idempotency key, or the person may pay twice. |
+| Every client retrying at the same moment | Add a random part to the delay, called jitter. |
+| Retrying bad input | It will never pass. Retry only errors that may. |
 
 ## Key takeaways
 

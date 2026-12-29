@@ -2,7 +2,7 @@
 title: "Typography for screens"
 description: "Choose and size text so it is comfortable to read."
 order: 3
-minutes: 10
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "What is a comfortable line length for body text?"
@@ -38,6 +38,39 @@ Most of an interface is text, so type does most of the work.
 ## A type scale
 
 Pick a few sizes and reuse them. In CSS, use `rem` so text grows when people change their browser settings.
+
+## Worked example
+
+A scale where each step is 1.25 times the one before. Save as `type.html`:
+
+```html
+<!doctype html>
+<meta charset="utf-8">
+<title>Type scale</title>
+<style>
+  /* each step is 1.25 times the one before */
+  :root { --text: 1rem; --h3: 1.25rem; --h2: 1.563rem; --h1: 1.953rem; }
+  body { max-width: 65ch; margin: 2rem auto; padding: 0 1rem; font: var(--text)/1.5 system-ui, sans-serif; }
+  h1, h2, h3 { line-height: 1.2; margin: 1.5em 0 0.5em; }
+  h1 { font-size: var(--h1); }
+  h2 { font-size: var(--h2); }
+  h3 { font-size: var(--h3); }
+</style>
+<h1>Today's lunch menu</h1>
+<h2>Wraps</h2>
+<h3>Paneer and roasted pepper</h3>
+<p>Grilled paneer, roasted pepper and mint chutney in a whole wheat wrap, made when you order so it reaches you warm.</p>
+```
+
+The sizes come to 16, 20, 25 and about 31 pixels. Raise the browser’s text size and all of them grow, because they are in `rem`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Many sizes that are nearly the same | Keep a few clear steps. |
+| Lines across the whole screen | Limit them, here with `65ch`. |
+| Text sized in pixels only | Use `rem`. |
 
 ## Key takeaways
 

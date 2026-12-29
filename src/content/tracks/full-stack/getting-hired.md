@@ -2,7 +2,7 @@
 title: "Getting hired: from HTML developer to full stack"
 description: "Tell the story of your app and prepare for the rounds."
 order: 15
-minutes: 15
+minutes: 17
 level: "Intermediate"
 quiz:
   - question: "How should you describe your level honestly?"
@@ -48,6 +48,24 @@ Your project is your evidence.
 Look for junior full-stack or front-end roles with some back-end work. A role where you can grow is better than a title you cannot yet meet.
 
 The [coding and system design lesson](/courses/fde-engineering/coding-and-system-design-interviews/) helps with the technical rounds.
+
+## Answer with your own app
+
+| Question | Show |
+|---|---|
+| How do you store a password? | `passwords.ts` and why it uses a salt |
+| Authentication or authorisation? | Sign-in, against the `user_id` in every query |
+| When would you cache? | The list in checkpoint 8, and how it is cleared |
+| How do you undo a bad release? | `release.sh` and the step back |
+| How would you find a slow page? | The times in your logs, then the query plan |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Listing tools instead of decisions | Say why you chose one and what it cost. |
+| Guessing when unsure | Say how you would find out. |
+| A demo that needs setting up in the meeting | Have it deployed, with a test account. |
 
 ## Key takeaways
 

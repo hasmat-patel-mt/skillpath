@@ -3,7 +3,7 @@ title: "Colour, type and effect styles"
 description: "Reuse a look instead of repeating it."
 order: 7
 section: "Module 3: A small design system"
-minutes: 9
+minutes: 12
 level: "Beginner"
 quiz:
   - question: "What is a text style for?"
@@ -26,6 +26,24 @@ solution: |
 A **style** saves a set of values: text settings, a colour or a shadow. Name them by job, such as *Body* or *Card shadow*, not by look.
 
 Variables, in the next lesson, store single values and can be used inside styles.
+
+## Worked example
+
+Text styles become classes, named by job:
+
+| Style | CSS |
+|---|---|
+| Heading | `.heading { font: 700 1.5rem/1.2 system-ui; }` |
+| Body | `body { font: 400 1rem/1.5 system-ui; }` |
+| Card shadow | `.card { box-shadow: 0 8px 24px rgb(0 0 0 / 0.1); }` |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Styles named “Text 14” | Name by job. |
+| Changing one layer away from its style | Change the style or make a new one. |
+| A style used once | It may not need one. |
 
 ## Key takeaways
 

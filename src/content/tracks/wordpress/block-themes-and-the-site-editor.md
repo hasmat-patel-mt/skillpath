@@ -94,7 +94,7 @@ block-theme/
 templates/page.html
 
 
-````php
+````html
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
 <!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->

@@ -2,7 +2,7 @@
 title: "Checkpoint 7: sign-in"
 description: "Store passwords safely and know who is making each request."
 order: 8
-minutes: 15
+minutes: 21
 level: "Intermediate"
 quiz:
   - question: "What should the database store for a password?"
@@ -76,6 +76,61 @@ Send it as `Set-Cookie: token=...; HttpOnly; Secure; SameSite=Lax; Path=/`. A to
 ## Also needed
 
 Limit sign-in attempts, give the same message for a wrong email and a wrong password, and use HTTPS. See [security basics](/courses/software-engineering/security-basics/).
+
+## Worked example
+
+Save the two password functions above as `passwords.ts`. Then `auth.ts`:
+
+```ts
+import { checkPassword, hashPassword } from './passwords.ts';
+
+const users = new Map<string, { id: number; hash: string }>();
+const spare = await hashPassword('nobody has this'); // so both failures take as long
+
+export async function register(email: string, password: string) {
+  if (password.length < 10) return { error: 'Use at least 10 characters.' };
+  const key = email.trim().toLowerCase();
+  if (users.has(key)) return { error: 'Cannot create that account.' };
+  users.set(key, { id: users.size + 1, hash: await hashPassword(password) });
+  return { ok: true };
+}
+
+export async function signIn(email: string, password: string) {
+  const user = users.get(email.trim().toLowerCase());
+  const right = await checkPassword(password, user?.hash ?? spare);
+  return user && right ? { userId: user.id } : { error: 'Wrong email or password.' };
+}
+```
+
+Try it in `try-auth.mjs` and run `node try-auth.mjs`:
+
+```js
+import { register, signIn } from './auth.ts';
+
+console.log(await register('sam@example.com', 'short'));
+console.log(await register('sam@example.com', 'a long passphrase'));
+console.log(await signIn('SAM@example.com ', 'a long passphrase'));
+console.log(await signIn('sam@example.com', 'wrong password'));
+console.log(await signIn('nobody@example.com', 'wrong password'));
+```
+
+```text
+{ error: 'Use at least 10 characters.' }
+{ ok: true }
+{ userId: 1 }
+{ error: 'Wrong email or password.' }
+{ error: 'Wrong email or password.' }
+```
+
+A wrong password and an unknown email answer the same, so nobody can use the form to find out who has an account.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Saying “no such user” | Give one message for both failures. |
+| Comparing hashes with `===` | Use `timingSafeEqual`. |
+| A token in `localStorage` | Put it in an HTTP only cookie. |
 
 ## Key takeaways
 

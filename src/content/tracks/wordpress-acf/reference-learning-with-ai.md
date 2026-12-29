@@ -211,7 +211,7 @@ ask for one file, with the spec
 
 
 
-````php
+````text
 Write wp-content/themes/harbor/single-trainer.php for a classic theme.
 Use only these fields (ACF/SCF, current post): [paste the trainer fields from PROJECT-SPEC.md].
 Rules: get_field plus escaping at output, image ID with wp_get_attachment_image, check every

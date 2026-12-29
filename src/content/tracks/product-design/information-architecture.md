@@ -2,7 +2,7 @@
 title: "Information architecture and flows"
 description: "Organise content so people find things."
 order: 8
-minutes: 12
+minutes: 14
 level: "Beginner"
 quiz:
   - question: "What is a site map?"
@@ -45,6 +45,40 @@ Open booking -> choose date -> rooms free?
 ```
 
 Include empty, error and cancelled paths. That is where most design work hides.
+
+## Worked example
+
+Where the checklist lives:
+
+```text
+Home
+  Find a home
+  My application
+    About you
+    Documents        <- the checklist
+    Review and send
+  Help
+```
+
+The task, including what goes wrong:
+
+```text
+Open Documents -> anything missing?
+  no  -> Review and send
+  yes -> Add photo -> did the upload work?
+           yes -> tick it -> anything missing?
+           no  -> say why, keep the photo, offer to retry
+
+Leave at any point -> saved, with a link to come back
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Organising by office departments | Use the groups and words tenants use. |
+| Drawing only the happy path | Add failure, leaving and returning. |
+| Hiding the main task three levels down | Put it where people already are. |
 
 ## Key takeaways
 

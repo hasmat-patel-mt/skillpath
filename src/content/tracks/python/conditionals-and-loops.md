@@ -2,7 +2,7 @@
 title: "Conditionals and loops"
 description: "Make decisions and repeat work."
 order: 3
-minutes: 11
+minutes: 15
 level: "Beginner"
 quiz:
   - question: "What does range(3) produce?"
@@ -56,6 +56,37 @@ match command:
     case _:
         print("Unknown command")
 ```
+
+## Worked example
+
+A tiny menu for the tracker, using `match` on the words that were typed:
+
+```python
+expenses = []
+
+while True:
+    command = input("add <amount> / total / quit: ").strip().lower()
+
+    match command.split():
+        case ["add", amount] if amount.isdigit():
+            expenses.append(int(amount))
+        case ["total"]:
+            print(sum(expenses))
+        case ["quit"]:
+            break
+        case _:
+            print("Try: add 250")
+```
+
+Type `add 120`, `add 80` and `total` to see 200. Anything else prints the hint.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `if command == "q" or "quit":` is always true | Write `if command in ("q", "quit"):`. |
+| Removing from a list while looping over it | Build a new list instead. |
+| A `while` that never ends | Make sure something inside changes the condition or calls `break`. |
 
 ## Key takeaways
 

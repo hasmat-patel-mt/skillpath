@@ -2,7 +2,7 @@
 title: "Recursion, search and sorting"
 description: "Solve problems step by step and judge the cost."
 order: 13
-minutes: 14
+minutes: 17
 level: "Advanced"
 quiz:
   - question: "What must every recursive function have?"
@@ -50,6 +50,40 @@ def binary_search(items, target):
 | Quadratic | A loop inside a loop |
 
 A **binary search tree** keeps smaller values on one side and larger on the other, which makes search quick while it stays balanced.
+
+## Worked example
+
+Search a sorted list without looking at everything, and total a tree of categories:
+
+```python
+from bisect import bisect_left
+
+amounts = [20, 45, 180, 560, 12000]        # must be sorted
+
+
+def first_at_least(limit):
+    index = bisect_left(amounts, limit)    # a binary search
+    return amounts[index] if index < len(amounts) else None
+
+
+print(first_at_least(100))   # 180
+
+
+def total(node):
+    return node.get("paise", 0) + sum(total(child) for child in node.get("children", []))
+
+
+tree = {"children": [{"paise": 4500}, {"children": [{"paise": 18000}, {"paise": 200}]}]}
+print(total(tree))           # 22700
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `RecursionError` | There is no case that stops, or the data is too deep. Use a loop. |
+| Binary search on unsorted data | Sort first, or use a set for membership. |
+| A loop inside a loop to find duplicates | Remember what you have seen in a set. |
 
 ## Key takeaways
 

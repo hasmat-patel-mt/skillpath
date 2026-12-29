@@ -2,7 +2,7 @@
 title: "Decorators"
 description: "Add behaviour around a function."
 order: 10
-minutes: 11
+minutes: 15
 level: "Advanced"
 quiz:
   - question: "What is a decorator?"
@@ -46,6 +46,53 @@ def fib(n):
 ```
 
 `@timed` above a function means `slow_sum = timed(slow_sum)`. Frameworks use decorators to connect a function to a web address or a test.
+
+## Worked example
+
+A decorator that tries again when a connection fails:
+
+```python
+import time
+from functools import wraps
+
+
+def retry(times=3, wait=0.5):
+    def decorate(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, times + 1):
+                try:
+                    return func(*args, **kwargs)
+                except ConnectionError:
+                    if attempt == times:
+                        raise
+                    time.sleep(wait * attempt)
+        return wrapper
+    return decorate
+
+
+calls = 0
+
+
+@retry(times=3, wait=0.1)
+def fetch_rate():
+    global calls
+    calls += 1
+    if calls < 3:
+        raise ConnectionError("busy")
+    return 83.2
+
+
+print(fetch_rate(), "after", calls, "calls")   # 83.2 after 3 calls
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| The function’s name and help text disappear | Add `@wraps(func)`. |
+| The decorated function returns `None` | Return what the original returns. |
+| `@retry` without brackets | This one takes settings, so write `@retry()`. |
 
 ## Key takeaways
 

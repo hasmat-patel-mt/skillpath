@@ -2,7 +2,7 @@
 title: "Design systems and tokens"
 description: "Keep many screens consistent, in design and in code."
 order: 11
-minutes: 10
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What is a design token?"
@@ -36,6 +36,36 @@ Name values by purpose. In code they become CSS custom properties, so design and
 ## Start small
 
 Colours, type, spacing, button, field and card. Add more only when a screen needs it.
+
+## Worked example
+
+Tokens for the canteen, in two layers:
+
+```css
+:root {
+  /* raw values */
+  --blue-600: #2358da;
+  --grey-900: #1f2937;
+  --white: #ffffff;
+
+  /* names by purpose: components use only these */
+  --color-action: var(--blue-600);
+  --color-text: var(--grey-900);
+  --color-surface: var(--white);
+  --space-3: 1rem;
+  --radius: 8px;
+}
+```
+
+To change the brand colour, change one line. Components never mention a raw value.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Naming by look, such as `--blue` | Name by purpose. |
+| Hundreds of tokens at the start | Add them as you need them. |
+| Design and code with different names | Use one set. |
 
 ## Key takeaways
 

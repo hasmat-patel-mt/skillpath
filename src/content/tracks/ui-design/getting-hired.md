@@ -2,7 +2,7 @@
 title: "Getting hired as an interface designer"
 description: "Portfolio, interview and how to present your HTML background."
 order: 15
-minutes: 9
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What do employers usually look at first?"
@@ -35,6 +35,25 @@ Expect to walk through a project, respond to feedback, and sometimes complete a 
 ## Where to start
 
 Roles that value both sides: UI developer, design system work, or design tasks in your current job.
+
+## A case study in six lines
+
+```text
+Problem:  the lunch queue
+My part:  design and a coded prototype (practice project)
+Tried:    a long single page, then three short screens
+Tested:   four people; moved the total onto the button
+Result:   what you measured, or would measure
+Next:     ordering ahead the day before
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Showing screens with no story | Say what problem each solves. |
+| Claiming results you did not measure | Say what you would measure. |
+| Hiding that you can code | It is an advantage. |
 
 ## Key takeaways
 

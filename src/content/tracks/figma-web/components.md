@@ -3,7 +3,7 @@ title: "Components and instances"
 description: "Build once, reuse everywhere."
 order: 9
 section: "Module 3: A small design system"
-minutes: 11
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "What happens when you change a main component?"
@@ -27,6 +27,29 @@ solution: |
 A **main component** is the definition. An **instance** is a use of it. Create one with **Ctrl Alt K** on Windows or **Option Command K** on Mac.
 
 Change text or colour on an instance when needed. You can reset overrides, and detaching breaks the link, so do it rarely.
+
+## Worked example
+
+One definition, several uses, in code:
+
+```js
+const card = ({ title, when, places }) => `
+  <article class="card">
+    <h2>${title}</h2>
+    <p>${when}</p>
+    <p>${places} places</p>
+  </article>`;
+```
+
+The properties you change on an instance are the arguments. Use this only with text you wrote yourself; set user text with `textContent`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Detaching to change a colour | Override, or add a variant. |
+| A component for one use | Wait for the second. |
+| Main components scattered | Keep them together. |
 
 ## Key takeaways
 

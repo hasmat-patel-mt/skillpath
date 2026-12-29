@@ -3,7 +3,7 @@ title: "Naming"
 description: "Choose a name people can say, and check it is free to use."
 order: 3
 section: "Module 1: Strategy"
-minutes: 9
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What must you check before recommending a name?"
@@ -33,6 +33,26 @@ Generate many ideas: descriptive, suggestive, invented, from a place or a person
 - Search the web and your country's official trademark register
 - Check the domain and social names
 - Check meaning in other languages your customers speak
+
+## Worked example
+
+A shortlist, scored the same way. All names are invented for this exercise:
+
+| Name | Easy to say and spell | Says something | Still to check |
+|---|---|---|---|
+| Marigold | Yes | Warmth, morning | Trademark, domain |
+| Early Loaf | Yes | The benefit | Very plain, may be taken |
+| Kruste & Co | No | Crust | Spelling |
+
+Nothing here is cleared. Check trademarks and domains before anyone prints a sign.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Falling in love with the first idea | Keep a long list. |
+| A spelling nobody can guess | Say it to someone and ask them to write it. |
+| Skipping the trademark check | Check the official register. |
 
 ## Key takeaways
 

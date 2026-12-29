@@ -2,7 +2,7 @@
 title: "Data structures"
 description: "Choose structures for the job you need done."
 order: 12
-minutes: 13
+minutes: 16
 level: "Advanced"
 quiz:
   - question: "Which structure is last in, first out?"
@@ -48,6 +48,35 @@ heapq.heappop(tasks)     # (1, 'fix bug')
 | tree | Ordered and nested data |
 
 A **linked list** is made of nodes, each pointing to the next. You rarely write one, but interviews ask.
+
+## Worked example
+
+Three tools from the standard library, each for one job:
+
+```python
+import heapq
+from collections import Counter, deque
+
+expenses = [("bus", 45), ("rent", 12000), ("lunch", 180), ("laptop", 52000), ("tea", 20)]
+
+print(heapq.nlargest(2, expenses, key=lambda e: e[1]))
+# [('laptop', 52000), ('rent', 12000)]
+
+print(Counter(["food", "travel", "food"]).most_common(1))   # [('food', 2)]
+
+recent = deque(maxlen=3)       # keeps only the last three
+for name, _ in expenses:
+    recent.append(name)
+print(list(recent))            # ['lunch', 'laptop', 'tea']
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `list.pop(0)` for a queue | It moves every item. Use `deque.popleft()`. |
+| Searching a long list again and again | Build a set or dict once. |
+| Expecting a heap to be in order | Only its first item is certain. Pop to get them in order. |
 
 ## Key takeaways
 

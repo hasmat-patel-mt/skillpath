@@ -2,7 +2,7 @@
 title: "Where Python can take you"
 description: "Choose a direction and show evidence."
 order: 19
-minutes: 12
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What helps most after the basics?"
@@ -32,6 +32,16 @@ solution: |
 ## In an interview
 
 Be ready to explain lists against tuples, dictionaries, mutable defaults, generators, decorators, the GIL and one bug you fixed.
+
+## Answer with your own code
+
+| Question | Point to |
+|---|---|
+| List or tuple? | The rows you change and the groups you do not |
+| What is a mutable default? | The `add` example in the functions lesson |
+| What is a generator for? | `read_rows` |
+| What does a decorator do? | `retry` |
+| How do you handle bad input? | `parse_amount` and its tests |
 
 ## Key takeaways
 

@@ -3,7 +3,7 @@ title: "Figma's agent inside the design file"
 description: "Ask for edits and drafts, then check them."
 order: 15.5
 section: "Module 5: Build it"
-minutes: 11
+minutes: 12
 level: "Intermediate"
 quiz:
   - question: "Which shortcut opens the agent prompt for a selection?"
@@ -33,6 +33,24 @@ Editing needs a Full seat with edit access, or one of your own drafts. Use costs
 - One frame at a time
 - Name the variables and components to use
 - Say what must not change
+
+## Worked example
+
+Weak and useful requests:
+
+| Weak | Useful |
+|---|---|
+| “Make it look better” | “Use our Heading and Body styles in this card” |
+| “Make it responsive” | “Add a 360 wide version with the picture on top” |
+| “Clean up the file” | “Rename the layers in this frame by their content” |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Running it on the whole file | Select one frame. |
+| Not saying what to keep | Say what must not change. |
+| Accepting a new colour it invented | Ask it to use your variables. |
 
 ## Key takeaways
 

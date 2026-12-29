@@ -3,7 +3,7 @@ title: "Performance"
 description: "Keep it smooth on ordinary phones."
 order: 10
 section: "Module 4: Ship it"
-minutes: 18
+minutes: 19
 level: "Intermediate"
 quiz:
   - question: "What usually helps most?"
@@ -103,6 +103,14 @@ new IntersectionObserver(async ([entry]) => {
 ```
 
 To check it, open the Network tab: the 3D code arrives only after you scroll near the box.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Judging on a fast computer | Test on a mid-range phone. |
+| Drawing while nothing is on screen | Pause when the box leaves the view. |
+| Never releasing what you remove | Call `dispose()` on geometry, materials and textures. |
 
 ## Key takeaways
 

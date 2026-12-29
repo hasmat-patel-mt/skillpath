@@ -3,7 +3,7 @@ title: "Variables and design tokens"
 description: "Named values that design and code can share."
 order: 8
 section: "Module 3: A small design system"
-minutes: 12
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "Which is a variable type in Figma?"
@@ -39,6 +39,34 @@ The same idea in code:
   --space-3: 1rem;
 }
 ```
+
+## Worked example
+
+Two modes, one set of names. Save as `modes.html`:
+
+```html
+<!doctype html>
+<style>
+  :root { --berry-600: #9b2c4a; --berry-200: #e8a0b2; --ink: #1f2937; --white: #fff; }
+  :root { --color-action: var(--berry-600); --color-surface: var(--white); --color-text: var(--ink); }
+  /* the second mode: the same names, other values */
+  [data-mode='dark'] { --color-action: var(--berry-200); --color-surface: var(--ink); --color-text: var(--white); }
+  div { padding: 1rem; background: var(--color-surface); color: var(--color-text); }
+  a { color: var(--color-action); }
+</style>
+<div data-mode="light"><a href="#">Book a place</a></div>
+<div data-mode="dark"><a href="#">Book a place</a></div>
+```
+
+In Figma, this is one collection with a Light and a Dark mode.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Using raw values in components | Use the purpose names. |
+| A new name for dark mode | Same name, another value. |
+| Not checking contrast in both | Check each mode. |
 
 ## Key takeaways
 

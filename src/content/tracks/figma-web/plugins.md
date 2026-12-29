@@ -3,7 +3,7 @@ title: "Plugins and community files"
 description: "Extend Figma without losing control."
 order: 12.5
 section: "Module 4: Prototype and hand off"
-minutes: 8
+minutes: 11
 level: "Beginner"
 quiz:
   - question: "How do plugins run?"
@@ -25,6 +25,25 @@ solution: |
 ---
 
 Plugins add jobs Figma does not do, such as contrast checks or sample content. In a design file, open the **Tools** tab in the left bar, filter for plugins and choose **Run**. In Dev Mode they are in the right sidebar.
+
+## Worked example
+
+Before running a plugin on client work:
+
+| Ask | If unsure |
+|---|---|
+| Who made it? | Do not run it |
+| Does it send content outside Figma? | Ask the client |
+| Can you do the job by hand in a few minutes? | Do it by hand |
+| Did you check its result? | Check before sharing |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Installing many to try | Keep the few you use. |
+| Trusting generated sample data | Use realistic content. |
+| Running one on the main file first | Try it on a copy. |
 
 ## Key takeaways
 

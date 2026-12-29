@@ -2,7 +2,7 @@
 title: "Strategy and alignment"
 description: "Connect design to business goals and get people agreeing."
 order: 7
-minutes: 12
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What is an OKR?"
@@ -47,6 +47,35 @@ Teams working in agile or lean ways design in small slices alongside development
 ## Manage risk
 
 Map assumptions and check feasibility with engineers. Test the riskiest one before building.
+
+## Worked example
+
+One page is enough to start:
+
+```text
+Objective:    make applying painless
+Key results:  completion 45% -> 65%, document calls halve
+Decides:      head of lettings
+Uses it:      tenants and office staff
+Can block it: whoever is responsible for data protection
+Not now:      redesigning the whole application
+```
+
+Then the beliefs the plan rests on, riskiest first:
+
+| Belief | If it is wrong | Cheapest test |
+|---|---|---|
+| People stop because they do not know what is missing | The checklist changes nothing | See where people stop, and ask five |
+| A phone photo is readable | Staff reject uploads | Have staff read 20 sample photos |
+| The system knows which files arrived | No checklist is possible | Half an hour with an engineer |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Showing finished screens first | Share the problem and rough ideas early. |
+| Nobody named to decide | Write down who decides. |
+| Testing the easy belief | Test the one that could sink the plan. |
 
 ## Key takeaways
 

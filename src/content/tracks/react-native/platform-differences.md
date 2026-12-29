@@ -2,7 +2,7 @@
 title: "Android, iOS and web"
 description: "Handle differences without copying the whole app."
 order: 11
-minutes: 10
+minutes: 12
 level: "Intermediate"
 quiz:
   - question: "How do you check the platform in code?"
@@ -38,6 +38,32 @@ For bigger differences, use files such as `Picker.ios.tsx` and `Picker.android.t
 - Shadows, fonts and date pickers.
 
 **react-native-web** lets many components run in a browser, which Expo supports. Check each library, because some are native only.
+
+## Worked example
+
+A card shadow is written differently on each platform:
+
+`lib/shadow.ts`:
+
+```ts
+import { Platform } from 'react-native';
+
+export const cardShadow = Platform.select({
+  ios: { shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
+  android: { elevation: 3 },
+  default: {},
+});
+```
+
+Spread it into a style: `{ ...styles.card, ...cardShadow }`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Testing on one platform | Check both before release. |
+| `Platform.OS` checks all over the code | Keep them in a few files. |
+| Assuming the back button exists | Android has one; iOS uses a swipe and a header button. |
 
 ## Key takeaways
 

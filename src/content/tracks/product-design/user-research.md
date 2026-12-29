@@ -2,7 +2,7 @@
 title: "Gathering information"
 description: "Learn what people do, not only what they say."
 order: 3
-minutes: 13
+minutes: 16
 level: "Beginner"
 quiz:
   - question: "Which interview question is strongest?"
@@ -44,6 +44,40 @@ Research replaces guesses with evidence. Even a few conversations help.
 ## Treat people properly
 
 Say what you are recording and why, get consent, hide sensitive fields in recordings and delete data you no longer need.
+
+## Worked example
+
+A short interview guide for the case:
+
+```text
+1. Tell me about the last time you applied for a home.
+2. Where were you, and what were you using?
+3. What happened when you were asked for documents?
+4. Can you show me how you found them?
+5. What did you do next?
+```
+
+Notes from one interview (invented, to show the style: record what happened, not what you concluded):
+
+```text
+P1, on a phone, during a break at work
+- "I didn't know the payslip had not gone through."
+- Took a photo, then could not find it in the file list.
+- Stopped, meaning to finish at home. Finished two days later.
+```
+
+| Weak question | Better question |
+|---|---|
+| Would you use a checklist? | What did you do when you were not sure what was missing? |
+| Was uploading easy? | Show me how you sent the last one. |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Asking what people would do | Ask what they did last time. |
+| Explaining your idea in the interview | Keep it out until you have listened. |
+| Recording without saying so | Ask for consent and say how you will use it. |
 
 ## Key takeaways
 

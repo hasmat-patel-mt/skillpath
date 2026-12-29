@@ -2,7 +2,7 @@
 title: "Storing data"
 description: "Choose the right place for each kind of data."
 order: 10
-minutes: 13
+minutes: 17
 level: "Intermediate"
 quiz:
   - question: "Where should a sign-in token go?"
@@ -48,6 +48,63 @@ export async function addApplication(company: string) {
 ```
 
 `execAsync` does not escape values, so pass user input through `runAsync` and similar.
+
+## Worked example
+
+All database code in one file, with a version number so later changes can update old installs:
+
+`lib/db.ts`:
+
+```ts
+import * as SQLite from 'expo-sqlite';
+import type { Application, Status } from './applications';
+
+let opening: Promise<SQLite.SQLiteDatabase> | undefined;
+
+// Opens once, and creates or updates the tables the first time.
+function database() {
+  opening ??= (async () => {
+    const db = await SQLite.openDatabaseAsync('tracker.db');
+    const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+    if ((row?.user_version ?? 0) < 1) {
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS applications (
+          id INTEGER PRIMARY KEY,
+          company TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'applied'
+        );
+        PRAGMA user_version = 1;
+      `);
+    }
+    return db;
+  })();
+  return opening;
+}
+
+export async function list() {
+  return (await database()).getAllAsync<Application>('SELECT id, company, status FROM applications ORDER BY id DESC');
+}
+
+export async function add(company: string) {
+  await (await database()).runAsync('INSERT INTO applications (company) VALUES (?)', company);
+}
+
+export async function setStatus(id: number, status: Status) {
+  await (await database()).runAsync('UPDATE applications SET status = ? WHERE id = ?', status, id);
+}
+
+export async function remove(id: number) {
+  await (await database()).runAsync('DELETE FROM applications WHERE id = ?', id);
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Values joined into the SQL text | Pass them with `?`. |
+| Changing a table with no version step | Old installs keep the old shape. Add a step and raise the number. |
+| Tokens in the database or plain storage | Use SecureStore. |
 
 ## Key takeaways
 

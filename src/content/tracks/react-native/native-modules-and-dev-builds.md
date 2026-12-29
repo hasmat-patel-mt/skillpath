@@ -2,7 +2,7 @@
 title: "Native code and development builds"
 description: "Go beyond what JavaScript can do."
 order: 17
-minutes: 10
+minutes: 12
 level: "Advanced"
 quiz:
   - question: "When do you need a development build?"
@@ -31,6 +31,33 @@ npx expo run:android   # or: eas build --profile development
 ```
 
 **Config plugins** change native settings from your app config, so you need not edit the Android and iOS folders by hand. To write your own native feature, use the Expo Modules API with Kotlin and Swift.
+
+## Worked example
+
+The config the tracker needs once it has reminders and secure storage, in `app.json`:
+
+`app.json`:
+
+```json
+{
+  "expo": {
+    "name": "tracker",
+    "slug": "tracker",
+    "scheme": "tracker",
+    "plugins": ["expo-router", "expo-notifications", "expo-secure-store"]
+  }
+}
+```
+
+After adding a library with native code, rebuild: `npx expo run:android`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A new native library does nothing in Expo Go | Make a development build. |
+| Editing the native folders by hand | Use a config plugin, so the change survives. |
+| Forgetting to rebuild | A JavaScript reload is not enough. |
 
 ## Key takeaways
 

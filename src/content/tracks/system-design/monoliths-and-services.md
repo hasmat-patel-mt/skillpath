@@ -2,7 +2,7 @@
 title: "Monoliths and services"
 description: "Split a system only when the split pays for itself."
 order: 6
-minutes: 10
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What is a good default for a new product?"
@@ -45,6 +45,60 @@ A **modular monolith** has clear boundaries inside one application. You get most
 - Find instances with service discovery, often built into the platform.
 - Set a timeout on every call.
 - Decide what the user sees when one service is down.
+
+## Worked example
+
+The same function, called directly and then over the network. Save as `services.mjs`:
+
+```js
+import { createServer } from 'node:http';
+
+const price = () => 12;
+
+// the same function, now behind the network
+let delay = 50;
+const service = createServer((request, response) => setTimeout(() => response.end(String(price())), delay));
+await new Promise((resolve) => service.listen(0, resolve));
+const url = `http://localhost:${service.address().port}`;
+
+async function remotePrice() {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(1000) });
+    return Number(await response.text());
+  } catch (error) {
+    return error.name === 'TimeoutError' ? 'unknown: too slow' : 'unknown: not reachable';
+  }
+}
+
+console.log('function call:', price());
+console.log('network call: ', await remotePrice());
+
+delay = 3000;
+console.log('service slow: ', await remotePrice());
+
+service.close();
+service.closeAllConnections();
+console.log('service down: ', await remotePrice());
+```
+
+You should see:
+
+```text
+function call: 12
+network call:  12
+service slow:  unknown: too slow
+service down:  unknown: not reachable
+```
+
+The direct call always answered. The network call needed a plan for “slow” and another for “gone”.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A call with no timeout | One slow service then holds up everything that waits for it. |
+| Services that share one database | Neither can change alone. Give each its own data. |
+| Splitting before the boundaries are clear | Draw them inside one application first. |
 
 ## Key takeaways
 

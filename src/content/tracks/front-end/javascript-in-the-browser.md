@@ -2,7 +2,7 @@
 title: "JavaScript in the browser"
 description: "Change the page, handle events and fetch data."
 order: 7
-minutes: 14
+minutes: 17
 level: "Intermediate"
 quiz:
   - question: "Why listen on a parent instead of on every row?"
@@ -66,6 +66,48 @@ Use the controller to cancel a request that is no longer needed, such as an old 
 `<script type="module" src="app.js"></script>` runs after the HTML is read and keeps its names to itself.
 
 New to the language? Start with [the JavaScript course](/courses/from-html/), which also introduces TypeScript.
+
+## Worked example
+
+A search box that waits for a pause and drops old requests. It expects an input `#search`, a paragraph `#results` and an address `/api/rooms?q=` that returns a list of names:
+
+```js
+const box = document.querySelector('#search');
+const output = document.querySelector('#results');
+let controller;
+let timer;
+
+box.addEventListener('input', () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => search(box.value.trim()), 250); // wait until typing pauses
+});
+
+async function search(words) {
+  controller?.abort(); // an older answer is no longer wanted
+  controller = new AbortController();
+  if (!words) return (output.textContent = '');
+
+  output.textContent = 'Searching…';
+  try {
+    const response = await fetch(`/api/rooms?q=${encodeURIComponent(words)}`, { signal: controller.signal });
+    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+    const rooms = await response.json();
+    output.textContent = rooms.length ? rooms.join(', ') : 'No rooms found.';
+  } catch (error) {
+    if (error.name !== 'AbortError') output.textContent = 'Search failed. Try again.';
+  }
+}
+```
+
+Type `atl` quickly: one request is sent, not three.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A request on every key press | Wait for a short pause. |
+| An old reply overwriting a new one | Abort the previous request. |
+| No message when it fails | Say what happened. |
 
 ## Key takeaways
 

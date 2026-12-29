@@ -2,7 +2,7 @@
 title: "Tailwind with NativeWind"
 description: "Write Tailwind classes in React Native."
 order: 5
-minutes: 15
+minutes: 17
 level: "Intermediate"
 quiz:
   - question: "Which library brings Tailwind classes to React Native?"
@@ -89,6 +89,36 @@ export default function Card() {
 ```
 
 Text styles go on `Text`, not on the parent `View`. Not every web utility works on a phone.
+
+## Worked example
+
+The same row with class names. Compare it with `application-row.tsx` from lesson 3:
+
+```tsx
+import { Pressable, Text } from 'react-native';
+import type { Application } from '../lib/applications';
+
+export function ApplicationRow({ item, onPress }: { item: Application; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      className="min-h-14 flex-row items-center justify-between gap-3 rounded-xl bg-white p-4 active:opacity-70"
+    >
+      <Text className="shrink text-lg font-semibold text-slate-900">{item.company}</Text>
+      <Text className="capitalize text-blue-600">{item.status}</Text>
+    </Pressable>
+  );
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Classes do nothing | Check `content` in the config, then `npx expo start --clear`. |
+| Text colour set on the `View` | Put text classes on `Text`. |
+| Following a Tailwind 4 guide | NativeWind 4 uses Tailwind 3. |
 
 ## Key takeaways
 

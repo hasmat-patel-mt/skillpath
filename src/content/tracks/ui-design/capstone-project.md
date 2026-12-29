@@ -2,7 +2,7 @@
 title: "Capstone: design and test one product flow"
 description: "A portfolio case study from problem to built screen."
 order: 14
-minutes: 10
+minutes: 34
 level: "Intermediate"
 quiz:
   - question: "What should a case study show?"
@@ -38,6 +38,25 @@ Choose something small and real: booking a table, ordering lunch, reporting a fa
 4. Prototype and test.
 5. Build one screen.
 6. Write what you chose, and why.
+
+## Worked example
+
+```text
+Problem:  people miss lunch because the queue is slow.
+Success:  an order placed in under a minute.
+Flow:     menu -> order -> pay -> collect
+          (sold out -> suggest another; payment fails -> keep the order)
+```
+
+Write yours in the same shape before you open the design tool.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Choosing something huge | Three screens done well are enough. |
+| No evidence of testing | Show what you changed. |
+| Only final screens | Show the rough ones too. |
 
 ## Key takeaways
 

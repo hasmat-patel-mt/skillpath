@@ -2,7 +2,7 @@
 title: "GraphQL and live data"
 description: "Ask for exactly what you need, and receive updates as they happen."
 order: 13
-minutes: 11
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "What can a GraphQL client choose?"
@@ -50,6 +50,47 @@ A GraphQL reply can carry `errors` even with status 200, so check both. Clients 
 | WebSocket | Both ways | Chat, games, shared editing |
 
 Plan for dropped connections: reconnect, and fetch what was missed.
+
+## Worked example
+
+Seats that update by themselves, with server-sent events. Save as `live.mjs`, run it and open `http://localhost:3000`:
+
+```js
+import { createServer } from 'node:http';
+
+createServer((request, response) => {
+  if (request.url !== '/events') {
+    response.setHeader('content-type', 'text/html');
+    return response.end(`<p>Seats left: <b id="seats">…</b></p>
+<script>
+  const events = new EventSource('/events');
+  events.addEventListener('seats', (event) => {
+    document.querySelector('#seats').textContent = JSON.parse(event.data).left;
+  });
+</script>`);
+  }
+
+  response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
+  let left = 8;
+  const send = () => response.write(`event: seats\ndata: ${JSON.stringify({ left })}\n\n`);
+  send();
+  const timer = setInterval(() => {
+    if (left > 0) left--;
+    send();
+  }, 1000);
+  request.on('close', () => clearInterval(timer));
+}).listen(3000);
+```
+
+The number counts down each second. Stop the server and start it again: the browser reconnects by itself.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A WebSocket when data flows one way | Server-sent events are simpler. |
+| No cleanup when the visitor leaves | Clear timers on `close`. |
+| Reading only `data` from GraphQL | Check `errors` too. |
 
 ## Key takeaways
 

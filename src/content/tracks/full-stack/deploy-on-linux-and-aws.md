@@ -2,7 +2,7 @@
 title: "Checkpoint 9: deploy to AWS"
 description: "Run your app on a Linux server with a real address."
 order: 10
-minutes: 16
+minutes: 19
 level: "Advanced"
 quiz:
   - question: "Which port should the database be open to the internet on?"
@@ -66,6 +66,43 @@ Put a web server such as nginx or Caddy in front for HTTPS. Keep secrets in the 
 - Automatic security updates on.
 - A database backup that you have restored once.
 - A written way to go back to the last version.
+
+## Worked example
+
+A release you can undo. Save as `release.sh`, and point `WorkingDirectory` in the service at `/srv/tracker/current`:
+
+```bash
+#!/usr/bin/env bash
+# Each release gets its own folder. "current" points at the one that is live.
+set -euo pipefail
+
+folder=/srv/tracker/releases/$(date +%Y%m%d-%H%M%S)
+mkdir -p "$folder"
+cp -r . "$folder"
+(cd "$folder" && npm ci --omit=dev)
+
+ln -sfn "$folder" /srv/tracker/current
+sudo systemctl restart tracker
+curl --fail --retry 5 --retry-connrefused http://localhost:3000/health
+```
+
+To go back, point `current` at an older folder and restart:
+
+```bash
+ls /srv/tracker/releases
+ln -sfn /srv/tracker/releases/<an-older-one> /srv/tracker/current
+sudo systemctl restart tracker
+```
+
+Try it on a server you can rebuild before you rely on it.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Editing files on the live server | Release from Git, so every change is recorded. |
+| Running the app as root | Give it its own user. |
+| No way back | Keep earlier releases and practise going back. |
 
 ## Key takeaways
 

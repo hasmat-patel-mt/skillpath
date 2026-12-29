@@ -3,7 +3,7 @@ title: "3D on the web"
 description: "What WebGL and Three.js do, and when 3D helps."
 order: 1
 section: "Module 1: A first scene"
-minutes: 8
+minutes: 12
 level: "Beginner"
 quiz:
   - question: "What is Three.js?"
@@ -33,6 +33,37 @@ Product viewers, data and place explanations, a memorable hero, small games.
 ## Poor uses
 
 Decoration that delays the content or moves while people read.
+
+## Worked example
+
+A product page that works first, and gets 3D second. Start with plain HTML:
+
+```html
+<main>
+  <h1>Wooden chair</h1>
+  <div id="viewer">
+    <img src="/chair.png" alt="A wooden chair with four legs and a straight back">
+  </div>
+  <p>Solid ash. Seat height 45 cm.</p>
+  <button type="button">Add to basket</button>
+</main>
+```
+
+The 3D view will later replace the picture inside `#viewer`. The name, facts and button never depend on it.
+
+| Ask | If the answer is no |
+|---|---|
+| Does turning the object help someone decide? | Use good photographs. |
+| Do you have a model of it? | Count the cost of making one first. |
+| Is the page useful before it loads? | Fix that before adding 3D. |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Text drawn inside the 3D scene | Keep words in HTML, where they can be read and searched. |
+| A blank page while loading | Show a still picture first. |
+| Motion that will not stop | Let people stop it, and respect reduced motion. |
 
 ## Key takeaways
 

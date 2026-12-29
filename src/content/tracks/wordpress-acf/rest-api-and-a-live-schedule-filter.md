@@ -531,7 +531,9 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+````
 
+````js
 // schedule.js (enqueued on every page)
 document.getElementById( 'schedule-day' ).addEventListener( 'change', function ( e ) {
 	fetch( '/wp-json/harbor/v1/schedule?day=' + e.target.value )

@@ -2,7 +2,7 @@
 title: "Replication and failover"
 description: "Keep working when a machine or a region stops."
 order: 4
-minutes: 11
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "About how much downtime a year does 99.9% allow?"
@@ -56,6 +56,53 @@ You may also see these called master and slave, or leader and follower.
 ## Failover
 
 A health check notices the failure and traffic moves. Test it on purpose. A standby that has never taken over may not work, and backups are still needed: a copy repeats your mistakes too.
+
+## Worked example
+
+Save the two functions above as `availability.ts`, and this beside it as `nines.mjs`. Run `node nines.mjs`:
+
+```js
+import { inParallel, inSeries } from './availability.ts';
+
+const minutesInYear = 365 * 24 * 60;
+function show(name, up) {
+  const down = Math.round((1 - up) * minutesInYear);
+  console.log(name.padEnd(24), (up * 100).toFixed(2) + '%', ' down', down, 'minutes a year');
+}
+
+const app = 0.99;
+const database = 0.999;
+
+show('one app, one database', inSeries(app, database));
+show('two apps, one database', inSeries(inParallel(app, app), database));
+show('two apps, two databases', inSeries(inParallel(app, app), inParallel(database, database)));
+```
+
+You should see:
+
+```text
+one app, one database    98.90%  down 5776 minutes a year
+two apps, one database   99.89%  down 578 minutes a year
+two apps, two databases  99.99%  down 53 minutes a year
+```
+
+Two app servers help a lot. After that the single database holds the whole system back, until it has a spare too. The figures assume that copies fail separately.
+
+Failover moves the work to the spare:
+
+```text
+normal:    app --> primary ==copies==> replica
+failure:   app --> primary (down)      replica
+failover:  app --------------------->  replica, now the primary
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Two copies in one rack or region | Put spares where one fault cannot take both. |
+| Never trying a failover | Practise it on purpose, at a quiet time. |
+| Calling a replica a backup | Keep backups too, and test that they restore. |
 
 ## Key takeaways
 

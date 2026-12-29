@@ -2,7 +2,7 @@
 title: "Designing for every screen"
 description: "Plan layouts that adapt from phones to wide monitors."
 order: 7
-minutes: 10
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "What does mobile-first mean?"
@@ -33,6 +33,31 @@ Start narrow. Decide the reading order first, then use extra space to show thing
 ## What changes
 
 Columns, navigation, image crops and type size. Touch targets stay generous: WCAG 2.2 AA asks for at least **24 by 24** CSS pixels, and about 44 is more comfortable.
+
+## Worked example
+
+A menu grid that needs no breakpoints:
+
+```css
+/* one column on a phone; more as there is room */
+.menu {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.menu img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.menu button { min-height: 2.75rem; }
+```
+
+In a test it showed one column at 360 pixels and three at 900.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Designing only the desktop | Start narrow. |
+| Hiding things on phones | If it matters, keep it. |
+| Tiny tap targets | Make them about 44 pixels high. |
 
 ## Key takeaways
 

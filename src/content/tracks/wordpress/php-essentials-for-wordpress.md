@@ -241,7 +241,7 @@ require_once get_theme_file_path( 'inc/template-functions.php' );
 wp-content/debug.log
 
 
-````json
+````text
 [12-Oct-2026 09:14:02 UTC] PHP Parse error: syntax error, unexpected token "}" in .../hello.php on line 14
 [12-Oct-2026 09:14:40 UTC] PHP Warning: Undefined variable $titel in .../single.php on line 8
 [12-Oct-2026 09:15:11 UTC] PHP Fatal error: Uncaught Error: Call to undefined function mytheme_greting() in .../functions.php:21

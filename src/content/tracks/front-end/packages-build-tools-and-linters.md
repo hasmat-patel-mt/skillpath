@@ -2,7 +2,7 @@
 title: "Packages, build tools and linters"
 description: "Understand what happens between your files and the browser."
 order: 8
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What does a bundler such as Vite do for production?"
@@ -51,6 +51,37 @@ npx prettier --write .
 ```
 
 Run both automatically before changes are merged. See [GitHub Actions](/courses/full-stack/github-actions-ci-cd/).
+
+## Worked example
+
+What a build does. A page with one script and one stylesheet:
+
+`build/src/main.js`:
+
+```js
+import './style.css';
+
+const rooms = ['Atlas', 'Banyan', 'Cedar'];
+document.querySelector('#title').textContent = `${rooms.length} rooms`;
+```
+
+With `import './style.css'` and a script tag for `/src/main.js` in `index.html`, `npx vite build` prints something like:
+
+```text
+dist/index.html                 0.25 kB │ gzip: 0.19 kB
+dist/assets/index-DASpf1Q2.css  0.03 kB │ gzip: 0.05 kB
+dist/assets/index-DYm6C9SH.js   0.76 kB │ gzip: 0.44 kB
+```
+
+The odd letters in each name change when the file changes, so it can be cached for a long time.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Opening `dist/index.html` from the folder | Use `npm run preview`. |
+| Committing `node_modules` or `dist` | Ignore them; commit the lock file. |
+| Turning lint rules off to pass | Fix the cause, or agree on the rule once. |
 
 ## Key takeaways
 

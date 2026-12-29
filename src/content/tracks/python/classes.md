@@ -2,7 +2,7 @@
 title: "Classes and objects"
 description: "Bundle data with behaviour."
 order: 9
-minutes: 13
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "What is self?"
@@ -51,6 +51,52 @@ class Point:
 Methods with double underscores, such as `__len__` and `__eq__`, let your objects work with built-in features.
 
 Use a class when data and behaviour belong together. Plain functions are often enough.
+
+## Worked example
+
+A record that refuses bad values, and a ledger that holds records:
+
+```python
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Expense:
+    what: str
+    category: str
+    paise: int
+
+    def __post_init__(self):
+        if self.paise <= 0:
+            raise ValueError("amount must be positive")
+
+
+@dataclass
+class Ledger:
+    expenses: list[Expense] = field(default_factory=list)
+
+    def add(self, expense: Expense) -> None:
+        self.expenses.append(expense)
+
+    def total(self) -> int:
+        return sum(e.paise for e in self.expenses)
+
+    def __len__(self) -> int:
+        return len(self.expenses)
+
+
+ledger = Ledger()
+ledger.add(Expense("bus", "travel", 4500))
+print(len(ledger), ledger.total())   # 1 4500
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A list written directly in the class body | Every object would share it. Use `field(default_factory=list)`. |
+| Forgetting `self` | It is the first parameter of every ordinary method. |
+| A class with one method and no data | A plain function is enough. |
 
 ## Key takeaways
 

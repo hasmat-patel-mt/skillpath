@@ -2,7 +2,7 @@
 title: "Queues and background jobs"
 description: "Do slow work later, and survive bursts."
 order: 10
-minutes: 12
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "Which work suits a background job?"
@@ -61,6 +61,63 @@ Return `202 Accepted` with a job ID, then let the client poll, or notify it when
 ## Failures
 
 Retry with a delay, and after a few attempts move the job to a **dead letter queue** for a person to inspect. Watch how old the oldest waiting job is.
+
+## Worked example
+
+Save the `createQueue` function above as `queue.ts`, and this beside it as `worker.mjs`. Run `node worker.mjs`:
+
+```js
+import { createQueue } from './queue.ts';
+
+const queue = createQueue(3);
+for (const id of ['welcome', 'invoice', 'broken', 'report']) {
+  console.log(id.padEnd(8), queue.add({ id, tries: 0 }) ? 'queued' : 'refused: the queue is full');
+}
+
+async function send(job) {
+  if (job.id === 'broken') throw new Error('bad address');
+}
+
+const deadLetters = [];
+let job;
+while ((job = queue.take())) {
+  try {
+    await send(job);
+    console.log(job.id.padEnd(8), 'done');
+  } catch (error) {
+    job.tries++;
+    console.log(job.id.padEnd(8), `failed, try ${job.tries}: ${error.message}`);
+    if (job.tries < 3) queue.add(job); // a real worker waits first
+    else deadLetters.push(job.id);
+  }
+}
+console.log('dead letters:', deadLetters.join(', '));
+```
+
+You should see:
+
+```text
+welcome  queued
+invoice  queued
+broken   queued
+report   refused: the queue is full
+welcome  done
+invoice  done
+broken   failed, try 1: bad address
+broken   failed, try 2: bad address
+broken   failed, try 3: bad address
+dead letters: broken
+```
+
+The fourth job is refused, which is better than running out of memory. The broken job is tried three times and then set aside.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Keeping the queue in memory in production | Use a queue service, so a restart loses nothing. |
+| Sending the same email twice | Make each job safe to run again. |
+| Retrying for ever | Stop after a few tries and keep the job for a person. |
 
 ## Key takeaways
 

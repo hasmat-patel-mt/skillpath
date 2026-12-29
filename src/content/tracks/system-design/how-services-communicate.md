@@ -2,7 +2,7 @@
 title: "How parts talk to each other"
 description: "Pick a protocol and style for each conversation."
 order: 11
-minutes: 10
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What does TCP give that UDP does not?"
@@ -44,6 +44,53 @@ A direct call waits for an answer, so the caller fails when the other side does.
 ## Change without breaking
 
 Add new fields; do not rename or remove fields that others use. Version the API when you must break it.
+
+## Worked example
+
+What happens to an old client when a reply changes. Save as `versions.mjs`:
+
+```js
+import { createServer } from 'node:http';
+
+const replies = {
+  1: { title: 'Book' },
+  2: { title: 'Book', price: 12 }, // a field added
+  3: { name: 'Book', price: 12 },  // a field renamed
+};
+
+let version = 1;
+const api = createServer((request, response) => response.end(JSON.stringify(replies[version])));
+await new Promise((resolve) => api.listen(0, resolve));
+const url = `http://localhost:${api.address().port}`;
+
+// an old client, written for version 1 and never updated
+async function oldClient() {
+  const item = await (await fetch(url)).json();
+  return `Item: ${item.title}`;
+}
+
+for (version of [1, 2, 3]) console.log(`version ${version} ->`, await oldClient());
+api.close();
+api.closeAllConnections();
+```
+
+You should see:
+
+```text
+version 1 -> Item: Book
+version 2 -> Item: Book
+version 3 -> Item: undefined
+```
+
+Adding a field did no harm. Renaming one broke the old client with no error at all.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Renaming a field in place | Add the new name, keep the old one until nobody reads it. |
+| Many small calls to build one screen | Offer one call that returns what the screen needs. |
+| Assuming the other side is fast | Set a timeout and decide what to show. |
 
 ## Key takeaways
 

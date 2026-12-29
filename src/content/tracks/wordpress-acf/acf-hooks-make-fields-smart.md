@@ -3,7 +3,7 @@ title: "ACF hooks: make fields smart"
 description: "Fill select choices from code, reject bad input, and react after a save, without breaking anything."
 order: 21
 section: "Phase 4: Production skills"
-minutes: 12
+minutes: 17
 level: "Advanced"
 ---
 
@@ -261,6 +261,32 @@ function harbor_testimonial_title( $post_id ) {
 	add_action( 'acf/save_post', 'harbor_testimonial_title', 20 );
 }
 add_action( 'acf/save_post', 'harbor_testimonial_title', 20 );
+````
+
+</details>
+
+## Debug it
+
+Find the cause before you open the answer.
+
+**What you see:** The total you work out on save is always one save behind.
+
+````php
+add_action( 'acf/save_post', 'harbor_total', 5 );
+function harbor_total( $post_id ) {
+	echo 'total uses ' . get_field( 'seats', $post_id );
+}
+````
+
+<details><summary>Show the fix</summary>
+
+ACF writes the new values at priority 10 of `acf/save_post`. Before that, you read the old ones.
+
+````php
+add_action( 'acf/save_post', 'harbor_total', 20 ); // after ACF has saved, at 10
+function harbor_total( $post_id ) {
+	echo 'total uses ' . get_field( 'seats', $post_id );
+}
 ````
 
 </details>

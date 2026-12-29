@@ -2,7 +2,7 @@
 title: "Gestures and animation"
 description: "Respond to touch smoothly."
 order: 12
-minutes: 11
+minutes: 14
 level: "Advanced"
 quiz:
   - question: "Which library runs smooth animations off the JavaScript thread?"
@@ -48,6 +48,44 @@ export default function FadeIn() {
 ```
 
 Touch targets should be at least about 44 by 44 units. Offer a visible action for anything done by swiping.
+
+## Worked example
+
+A “Saved” message that fades in, and simply appears for people who ask for less motion:
+
+`components/saved-badge.tsx`:
+
+```tsx
+import { useEffect } from 'react';
+import { Text } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+
+export function SavedBadge() {
+  const still = useReducedMotion(); // the person asked for less motion
+  const opacity = useSharedValue(still ? 1 : 0);
+  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+
+  useEffect(() => {
+    opacity.value = withTiming(1, { duration: 200 });
+  }, [opacity]);
+
+  return (
+    <Animated.View style={style} accessibilityLiveRegion="polite">
+      <Text>Saved</Text>
+    </Animated.View>
+  );
+}
+```
+
+`accessibilityLiveRegion` makes Android read it out. On iOS use `AccessibilityInfo.announceForAccessibility`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Animating with `useState` on every frame | Use shared values. |
+| Ignoring reduced motion | Check `useReducedMotion`. |
+| Swipe as the only way to delete | Add a visible button. |
 
 ## Key takeaways
 

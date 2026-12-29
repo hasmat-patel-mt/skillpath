@@ -2,7 +2,7 @@
 title: "Semantic HTML and forms"
 description: "Choose elements for their meaning, and get browser behaviour free."
 order: 2
-minutes: 12
+minutes: 16
 level: "Beginner"
 quiz:
   - question: "Which element should perform an action on the page?"
@@ -61,6 +61,53 @@ The right `type` gives the right phone keyboard and basic checks. `autocomplete`
 ## Built-in parts to use first
 
 `<dialog>` for popups, `<details>` for show and hide, `<table>` for tabular data only.
+
+## Worked example
+
+A booking form that works before any script. Save as `booking.html`:
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a room</title>
+<style>
+  body { max-width: 28rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; }
+  form, fieldset, label { display: grid; gap: 0.5rem; }
+  form { gap: 1rem; }
+  input, button { font: inherit; padding: 0.6rem; }
+  input:user-invalid { border: 2px solid #b91c1c; }
+  :focus-visible { outline: 3px solid #2358da; outline-offset: 2px; }
+</style>
+
+<main>
+  <h1>Book a room</h1>
+  <form action="/book" method="post">
+    <fieldset>
+      <legend>Your details</legend>
+      <label>Name <input name="name" autocomplete="name" required></label>
+      <label>Email <input name="email" type="email" autocomplete="email" required></label>
+    </fieldset>
+    <fieldset>
+      <legend>Your visit</legend>
+      <label>Date <input name="date" type="date" required></label>
+      <label>People <input name="people" type="number" min="1" max="8" value="1" required></label>
+    </fieldset>
+    <button>Book</button>
+  </form>
+</main>
+```
+
+Press Book with the fields empty and the browser stops you. Try 9 people: the `max` of 8 refuses it.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A placeholder used instead of a label | It disappears when typing starts. Keep a visible label. |
+| `<div>` where a `<button>` belongs | A button works with the keyboard and screen readers. |
+| Trusting the browser’s checks | Check the same rules on the server. |
 
 ## Key takeaways
 

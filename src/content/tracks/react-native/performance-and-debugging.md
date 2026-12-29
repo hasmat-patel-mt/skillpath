@@ -2,7 +2,7 @@
 title: "Performance and debugging"
 description: "Find what makes an app slow or broken."
 order: 16
-minutes: 12
+minutes: 16
 level: "Advanced"
 quiz:
   - question: "How long is one frame at 60 frames a second?"
@@ -39,6 +39,48 @@ Open the developer menu for DevTools. Read the red error screen carefully, and c
 Give items stable keys, keep rows simple and try `initialNumToRender` and `windowSize` only after measuring.
 
 React Native uses the Hermes engine and its newer architecture by default. Older advice about RAM bundles is out of date.
+
+## Worked example
+
+Rows that redraw only when their own data changes:
+
+`components/fast-list.tsx`:
+
+```tsx
+import { router } from 'expo-router';
+import { memo, useCallback } from 'react';
+import { FlatList } from 'react-native';
+import type { Application } from '../lib/applications';
+import { ApplicationRow } from './application-row';
+
+// redraws only when its own item changes
+const Row = memo(function Row({ item, onOpen }: { item: Application; onOpen: (id: number) => void }) {
+  return <ApplicationRow item={item} onPress={() => onOpen(item.id)} />;
+});
+
+export function FastList({ items }: { items: Application[] }) {
+  // the same function on every render, or memo cannot help
+  const open = useCallback((id: number) => router.push({ pathname: '/applications/[id]', params: { id } }), []);
+
+  return (
+    <FlatList
+      data={items}
+      keyExtractor={(item) => String(item.id)}
+      renderItem={({ item }) => <Row item={item} onOpen={open} />}
+    />
+  );
+}
+```
+
+Measure first: on a short list this makes no difference you can see.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Judging speed in development | Measure a release build. |
+| `memo` with a new function on every render | Wrap the function in `useCallback`. |
+| Huge pictures in small rows | Resize them before showing them. |
 
 ## Key takeaways
 

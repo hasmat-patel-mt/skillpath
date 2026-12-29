@@ -2,7 +2,7 @@
 title: "Design systems and scale"
 description: "Keep many screens and teams consistent."
 order: 16
-minutes: 11
+minutes: 14
 level: "Advanced"
 quiz:
   - question: "What is more than a component library?"
@@ -38,6 +38,28 @@ Tokens, components in design and code, usage rules, content guidance and a way t
 ## Several platforms
 
 Share goals, content and tokens, but respect each platform's habits. A phone app and a website need not look identical.
+
+## Worked example
+
+One entry in a design system:
+
+```text
+Component:  Document row
+Use for:    one required document and its state
+Not for:    optional extras
+States:     missing, sending, failed, received
+Content:    document name first, then the action
+Tokens:     --action, --error, --ok, --radius
+Changes:    suggest them to the system's owner
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A new component for every screen | Extend an existing one first. |
+| No note on when not to use it | Write it down; it prevents most misuse. |
+| Different names in design and code | Use one name for one thing. |
 
 ## Key takeaways
 

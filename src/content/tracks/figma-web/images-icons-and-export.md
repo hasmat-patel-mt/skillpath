@@ -3,7 +3,7 @@ title: "Icons, images and export"
 description: "Get clean assets out of a design."
 order: 12
 section: "Module 4: Prototype and hand off"
-minutes: 9
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "Which format suits a simple icon?"
@@ -27,6 +27,28 @@ solution: |
 Select a layer, add a setting under **Export** and export. Figma exports PNG, JPG, SVG and PDF. To export many at once use the main menu, **File**, then **Export**.
 
 After export, check that SVGs are small and clean, and let your build tool make modern image formats.
+
+## Worked example
+
+The event picture, delivered for the web:
+
+```html
+<picture>
+  <source srcset="class.avif" type="image/avif">
+  <source srcset="class.webp" type="image/webp">
+  <img src="class.jpg" alt="Spices on a kitchen table" width="1200" height="800">
+</picture>
+```
+
+Export a large JPG or PNG from Figma, then let an image tool make the other two.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A PNG for a photo | Use a photo format. |
+| SVG with hidden layers inside | Clean it before use. |
+| Exporting text as a picture | Keep text as text. |
 
 ## Key takeaways
 

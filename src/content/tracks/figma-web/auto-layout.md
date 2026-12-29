@@ -3,7 +3,7 @@ title: "Auto layout"
 description: "Flexbox thinking inside Figma."
 order: 3
 section: "Module 2: Layout"
-minutes: 12
+minutes: 14
 level: "Beginner"
 quiz:
   - question: "Which shortcut adds auto layout?"
@@ -40,6 +40,35 @@ Select layers and press **Shift A**. The frame now arranges its children for you
 | Ignore auto layout | `position: absolute` |
 
 Wrap works on vertical and horizontal flows.
+
+## Worked example
+
+The details column, as settings and as CSS:
+
+| Figma | CSS |
+|---|---|
+| Flow: vertical | `flex-direction: column` |
+| Gap 8 | `gap: 0.5rem` |
+| Padding 24 | `padding: 1.5rem` |
+| Align top left | `align-items: flex-start` |
+
+```css
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1.5rem;
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Moving a child by dragging | Change the gap or padding. |
+| Empty rectangles used as space | Use gap and padding. |
+| Forgetting which frame has the setting | Select the parent. |
 
 ## Key takeaways
 

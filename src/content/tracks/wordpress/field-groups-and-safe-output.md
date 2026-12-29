@@ -3,7 +3,7 @@ title: "Field groups and safe output"
 description: "Install ACF Pro, build field groups, and learn how to print every field type without opening a security hole."
 order: 25
 section: "Module 7: ACF fundamentals in PHP templates"
-minutes: 12
+minutes: 17
 level: "Intermediate"
 ---
 
@@ -122,7 +122,7 @@ $colour = get_field( 'colour', 'term_12' );
 <p>Behind the scenes ACF stores values in the normal meta tables (see Module 1). For a post, each field creates <strong>two</strong> <code>wp_postmeta</code> rows:</p>
 
 
-````php
+````text
 wp_postmeta  post_id=42
  ├─ meta_key=hero_title    meta_value="We build websites"     ← the value you read with get_field()
  └─ meta_key=_hero_title   meta_value="field_65f1a2b3c4d5e"  ← hidden reference to the field definition (its key)
@@ -333,6 +333,28 @@ Print every field in the template with the correct escaping function and an empt
 In the database (Adminer), find your post's <code>wp_postmeta</code> rows and identify the value row and the hidden <code>_field</code> row for one field.
 </li>
 </ul>
+
+## Debug it
+
+Find the cause before you open the answer.
+
+**What you see:** A title with quotation marks in it breaks the link’s tooltip.
+
+````php
+$title = 'The "Harbor" room';
+echo '<a href="/room" title="' . $title . '">View</a>';
+````
+
+<details><summary>Show the fix</summary>
+
+The first quotation mark ends the attribute. `esc_attr` turns it into `&quot;`, and also stops someone adding attributes of their own.
+
+````php
+$title = 'The "Harbor" room';
+echo '<a href="/room" title="' . esc_attr( $title ) . '">View</a>';
+````
+
+</details>
 
 ## Common mistakes
 

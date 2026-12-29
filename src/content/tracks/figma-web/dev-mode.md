@@ -3,7 +3,7 @@ title: "Dev Mode and handoff"
 description: "Read measurements, changes and status."
 order: 13
 section: "Module 4: Prototype and hand off"
-minutes: 10
+minutes: 12
 level: "Intermediate"
 quiz:
   - question: "Which shortcut opens Dev Mode?"
@@ -29,6 +29,25 @@ solution: |
 Without it, you can still select layers to read basic values.
 
 A good handoff adds what a picture cannot: states, behaviour at other widths, and what happens with long or missing content.
+
+## Worked example
+
+What to take from an inspection, and what to leave:
+
+| You see | Write |
+|---|---|
+| `#9B2C4A` | `var(--color-action)` |
+| `width: 343px` | Nothing: it is the phone’s width |
+| `padding: 24px` | `var(--space-4)` |
+| `position: absolute` on everything | Flexbox or grid instead |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Pasting every value | Use tokens and layout. |
+| Fixed heights on text boxes | Let text set the height. |
+| Guessing a missing state | Ask. |
 
 ## Key takeaways
 

@@ -3,7 +3,7 @@ title: "AI in brand work"
 description: "Use it to explore, not to skip the thinking."
 order: 12
 section: "Module 4: Client work"
-minutes: 9
+minutes: 12
 level: "Intermediate"
 quiz:
   - question: "Where does AI help safely?"
@@ -24,6 +24,26 @@ solution: |
 ---
 
 AI is quick at questions, wording and mock-ups. It does not know your client, and it can produce familiar shapes and invented facts.
+
+## Worked example
+
+A request that helps without handing over the decision:
+
+```text
+Here is our one page strategy.
+Give me 30 name ideas in four groups: descriptive, suggestive,
+invented, from a place. Do not say whether a name is free to use.
+```
+
+Then cut the list yourself and check each survivor properly.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Using a generated logo as the final mark | Redraw it and search for similar marks. |
+| Invented customer quotes | Talk to real customers. |
+| Pasting a client’s private plans | Ask first. |
 
 ## Key takeaways
 

@@ -3,7 +3,7 @@ title: "Capstone: a 3D product page"
 description: "A viewer that is fast, clear and usable by everyone."
 order: 13
 section: "Module 4: Ship it"
-minutes: 10
+minutes: 30
 level: "Intermediate"
 quiz:
   - question: "What shows a finished project?"
@@ -25,6 +25,48 @@ solution: |
 ---
 
 Pick one object: a chair, a mug, a keyboard. Add colour options with HTML buttons.
+
+## Worked example
+
+Colour buttons for the product. They are real buttons, so keyboards and screen readers can use them:
+
+```html
+<div data-colours role="group" aria-label="Wood colour"></div>
+```
+
+```js
+// material is the chair's material from your scene
+const COLOURS = { Ash: 0xd6c3a3, Walnut: 0x5c4033, Black: 0x222222 };
+const holder = document.querySelector('[data-colours]');
+
+for (const [name, value] of Object.entries(COLOURS)) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = name;
+  button.setAttribute('aria-pressed', String(name === 'Ash'));
+  button.addEventListener('click', () => {
+    material.color.setHex(value);
+    for (const other of holder.children) other.setAttribute('aria-pressed', String(other === button));
+  });
+  holder.append(button);
+}
+```
+
+## It is done when
+
+1. The page is useful before the model arrives
+2. The colours work with a keyboard
+3. It runs smoothly on a mid-range phone
+4. A picture appears when 3D is not available
+5. You know how much it downloads
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Several objects, none finished | Finish one. |
+| A model of many megabytes | Simplify and compress it. |
+| Testing only on your own computer | Try a real phone and a slow connection. |
 
 ## Key takeaways
 

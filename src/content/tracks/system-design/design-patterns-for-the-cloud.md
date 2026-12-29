@@ -2,7 +2,7 @@
 title: "Cloud design patterns"
 description: "Recognise named solutions to common problems."
 order: 13
-minutes: 12
+minutes: 16
 level: "Advanced"
 quiz:
   - question: "What is the Strangler Fig pattern?"
@@ -55,6 +55,59 @@ A pattern is a name for a solution many teams have needed. Learn what problem ea
 ## Use with care
 
 CQRS and event sourcing add a lot of work. Use a pattern when you have its problem.
+
+## Worked example
+
+Two messaging patterns side by side. Save as `patterns.mjs`:
+
+```js
+// publisher and subscriber: every listener gets every event
+const listeners = [];
+const publish = (event) => listeners.forEach((listener) => listener(event));
+listeners.push((order) => console.log('email got', order));
+listeners.push((order) => console.log('stock got', order));
+publish('order-1');
+
+// competing consumers: each job goes to one worker only
+const jobs = ['photo-1', 'photo-2', 'photo-3', 'photo-4', 'photo-5'];
+async function worker(name, ms) {
+  let job;
+  while ((job = jobs.shift())) {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    console.log(name, 'finished', job);
+  }
+}
+await Promise.all([worker('fast worker', 100), worker('slow worker', 250)]);
+```
+
+You should see:
+
+```text
+email got order-1
+stock got order-1
+fast worker finished photo-1
+fast worker finished photo-3
+slow worker finished photo-2
+fast worker finished photo-4
+slow worker finished photo-5
+```
+
+Both listeners got the order. Each photo went to one worker only, and the faster worker did more.
+
+| Problem | Pattern to look at |
+|---|---|
+| Replace an old system while it runs | Strangler Fig |
+| Files too large for a queue message | Claim check |
+| A report that is slow to work out each time | Materialised view |
+| Phone and web need different data | Backends for frontends |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Assuming a message arrives once and in order | Make listeners safe to run twice. |
+| Using a pattern because it is well known | Name the problem first. |
+| CQRS for a simple form | One model is enough until reading and writing really differ. |
 
 ## Key takeaways
 

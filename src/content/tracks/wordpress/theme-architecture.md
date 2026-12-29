@@ -3,7 +3,7 @@ title: "Theme architecture"
 description: "A folder layout, naming rules, and an asset pipeline you can explain to a teammate."
 order: 30
 section: "Module 8: Options, architecture, and queries"
-minutes: 9
+minutes: 14
 level: "Advanced"
 ---
 
@@ -347,6 +347,40 @@ Enqueue the built files with <code>filemtime</code> versions, and load a script 
 Add <code>.editorconfig</code> and <code>.gitignore</code>, then write a short “theme layout” note listing what each folder is for.
 </li>
 </ul>
+
+## Debug it
+
+Find the cause before you open the answer.
+
+**What you see:** The child theme tries to remove the parent’s credit line, and it still prints.
+
+````php
+// parent theme
+add_action( 'acme_footer', 'acme_credit', 20 );
+function acme_credit() {
+	echo 'Built by Acme';
+}
+
+// child theme
+remove_action( 'acme_footer', 'acme_credit' );
+````
+
+<details><summary>Show the fix</summary>
+
+`remove_action` needs the same callback and the same priority. It assumes 10. In a real child theme, run the removal on a hook that fires after the parent has added its own.
+
+````php
+// parent theme
+add_action( 'acme_footer', 'acme_credit', 20 );
+function acme_credit() {
+	echo 'Built by Acme';
+}
+
+// child theme
+remove_action( 'acme_footer', 'acme_credit', 20 ); // the same priority
+````
+
+</details>
 
 ## Common mistakes
 

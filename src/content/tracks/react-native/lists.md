@@ -2,7 +2,7 @@
 title: "Lists"
 description: "Show long lists that stay fast."
 order: 6
-minutes: 12
+minutes: 17
 level: "Beginner"
 quiz:
   - question: "Why use FlatList for long lists?"
@@ -53,6 +53,56 @@ export default function Applications() {
 ```
 
 Use `SectionList` for grouped data. If rows depend on other state, pass it as `extraData`. Do not put a `FlatList` inside a vertical `ScrollView`.
+
+## Worked example
+
+A list with status filters and an empty state:
+
+`components/filtered-list.tsx`:
+
+```tsx
+import { useState } from 'react';
+import { FlatList, Pressable, Text, View } from 'react-native';
+import { filterBy, STATUSES, type Application, type Status } from '../lib/applications';
+import { ApplicationRow } from './application-row';
+
+export function FilteredList({ items, onOpen }: { items: Application[]; onOpen: (id: number) => void }) {
+  const [filter, setFilter] = useState<Status | 'all'>('all');
+
+  return (
+    <FlatList
+      data={filterBy(items, filter)}
+      keyExtractor={(item) => String(item.id)}
+      contentContainerStyle={{ padding: 16, gap: 8 }}
+      renderItem={({ item }) => <ApplicationRow item={item} onPress={() => onOpen(item.id)} />}
+      ListHeaderComponent={
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {(['all', ...STATUSES] as const).map((status) => (
+            <Pressable
+              key={status}
+              accessibilityRole="button"
+              accessibilityState={{ selected: status === filter }}
+              onPress={() => setFilter(status)}
+              style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}
+            >
+              <Text style={{ fontWeight: status === filter ? '700' : '400' }}>{status}</Text>
+            </Pressable>
+          ))}
+        </View>
+      }
+      ListEmptyComponent={<Text>Nothing with this status yet.</Text>}
+    />
+  );
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| The position used as the key | Use a stable ID. |
+| A `FlatList` inside a `ScrollView` | Use `ListHeaderComponent` for what sits above. |
+| No empty state | Say what is missing and what to do. |
 
 ## Key takeaways
 

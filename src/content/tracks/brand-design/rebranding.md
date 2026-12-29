@@ -3,7 +3,7 @@ title: "Rebranding and brand growth"
 description: "Change what is needed without losing what people know."
 order: 11
 section: "Module 4: Client work"
-minutes: 8
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What should you find before redesigning?"
@@ -26,6 +26,25 @@ solution: |
 ---
 
 Start with an audit. Some businesses need a tidy up, others a new direction. Say which and why.
+
+## Worked example
+
+An audit before changing anything (invented):
+
+| What exists | Keep? | Why |
+|---|---|---|
+| The name on the door | Keep | Neighbours know it |
+| The hand-painted sign | Keep and tidy | People recognise it |
+| Three different logos | Replace with one | They confuse |
+| Menu in small grey text | Change | Hard to read |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Changing everything at once | Keep what people recognise. |
+| No rollout plan | List every sign, bag and page. |
+| Forgetting old links and listings | Update them too. |
 
 ## Key takeaways
 

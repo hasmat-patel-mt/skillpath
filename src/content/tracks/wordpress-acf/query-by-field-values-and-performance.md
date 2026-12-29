@@ -3,7 +3,7 @@ title: "Query by field values, and performance"
 description: "Show only upcoming events and featured trainers, using queries that stay fast as the site grows."
 order: 20
 section: "Phase 4: Production skills"
-minutes: 15
+minutes: 20
 level: "Advanced"
 ---
 
@@ -464,6 +464,30 @@ h1 {
 
 
 <p>This version uses the main query, so there is nothing to reset. The price is left out to keep it short; add it as in the build steps.</p>
+</details>
+
+## Debug it
+
+Find the cause before you open the answer.
+
+**What you see:** Future events are missing from the “coming up” list.
+
+````php
+$today = wp_date( 'd/m/Y' );
+$event = '20270105'; // how ACF stores a date picker value
+echo $event >= $today ? 'listed' : 'missing';
+````
+
+<details><summary>Show the fix</summary>
+
+ACF stores dates as `Ymd`, which sorts correctly as text. Compare in the same format, also in `meta_query`.
+
+````php
+$today = wp_date( 'Ymd' );
+$event = '20270105'; // how ACF stores a date picker value
+echo $event >= $today ? 'listed' : 'missing';
+````
+
 </details>
 
 ## Common mistakes

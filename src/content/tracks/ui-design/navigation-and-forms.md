@@ -2,7 +2,7 @@
 title: "Navigation and forms"
 description: "Help people move around and give information without friction."
 order: 6
-minutes: 12
+minutes: 14
 level: "Beginner"
 quiz:
   - question: "Where should a field's label be?"
@@ -34,6 +34,35 @@ Keep the main menu short, use the words your users use, and mark the current pag
 - One column is easiest to follow.
 - Visible labels, helpful hints, errors beside the field.
 - Use the right input type so phones show the right keyboard.
+
+## Worked example
+
+An order form that asks only what is needed:
+
+```html
+<form>
+  <label for="name">Name for the order</label>
+  <input id="name" autocomplete="given-name" required>
+
+  <label for="phone">Phone, so we can tell you it is ready</label>
+  <input id="phone" type="tel" autocomplete="tel" inputmode="tel" required>
+
+  <label for="note">Anything to leave out? (optional)</label>
+  <input id="note">
+
+  <button class="button">Place order</button>
+</form>
+```
+
+The phone field opens a number keypad, and `autocomplete` lets the phone fill in what it knows.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Asking for an address to collect lunch | Ask only what the task needs. |
+| Placeholders instead of labels | Keep labels visible. |
+| “Invalid input” | Say what to type. |
 
 ## Key takeaways
 

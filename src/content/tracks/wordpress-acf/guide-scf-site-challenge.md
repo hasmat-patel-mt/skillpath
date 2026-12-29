@@ -386,7 +386,7 @@ prompt for one field type
 
 
 
-````php
+````text
 I am building a documentation site for the WordPress plugin Secure Custom Fields (SCF) as a learning
 project, in my own words. For the field type "<FIELD NAME>", write, as plain text I will paste into
 custom fields:

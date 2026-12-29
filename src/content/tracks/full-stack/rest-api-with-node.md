@@ -2,7 +2,7 @@
 title: "Checkpoint 5: a REST API"
 description: "Let the front end read and change data over HTTP."
 order: 6
-minutes: 15
+minutes: 20
 level: "Intermediate"
 quiz:
   - question: "Which status code fits a newly created item?"
@@ -88,6 +88,51 @@ curl http://localhost:3000/applications
 ```
 
 Teams usually add a framework such as Express, Fastify or Hono. The ideas stay the same. The data here vanishes on restart, which the next checkpoint fixes.
+
+## Worked example
+
+Add change and remove. Put this list under `let nextId = 1;`:
+
+```ts
+const STATUSES = ['applied', 'interview', 'offer', 'rejected'];
+```
+
+And put this before the last `send`, which answers “Not found”:
+
+```ts
+const match = pathname.match(/^\/applications\/(\d+)$/);
+if (match) {
+  const index = applications.findIndex((a) => a.id === Number(match[1]));
+  if (index === -1) return send(res, 404, { error: 'Not found' });
+
+  if (req.method === 'PATCH') {
+    const body = await readJson(req).catch(() => null);
+    if (!STATUSES.includes(body?.status)) return send(res, 400, { error: 'unknown status' });
+    applications[index].status = body.status;
+    return send(res, 200, applications[index]);
+  }
+  if (req.method === 'DELETE') {
+    applications.splice(index, 1);
+    res.writeHead(204).end();
+    return;
+  }
+}
+```
+
+```bash
+curl -X PATCH http://localhost:3000/applications/1 -d '{"status":"interview"}'
+curl -i -X DELETE http://localhost:3000/applications/1
+```
+
+A change answers 200 with the item. A removal answers 204 with no body, and an unknown number answers 404.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| 200 for every answer | Use 201, 204, 400 and 404 as they apply. |
+| Reading a body of any size | Stop after a limit. |
+| A crash on bad JSON | Catch it and answer 400. |
 
 ## Key takeaways
 

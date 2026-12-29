@@ -3,7 +3,7 @@ title: "Choice and relational fields"
 description: "Build the class field group, show a class's level and trainers, and list on a trainer page which classes they teach."
 order: 8
 section: "Phase 1: ACF fundamentals"
-minutes: 12
+minutes: 17
 level: "Beginner"
 ---
 
@@ -377,6 +377,32 @@ if ( $trainer_ids ) {
 		echo '</li>';
 	}
 	echo '</ul>';
+}
+````
+
+</details>
+
+## Debug it
+
+Find the cause before you open the answer.
+
+**What you see:** A class with no day ticked causes a fatal error.
+
+````php
+$days = get_field( 'days' );
+if ( in_array( 'mon', $days, true ) ) {
+	echo 'Runs on Monday';
+}
+````
+
+<details><summary>Show the fix</summary>
+
+An empty checkbox field may not be an array, and `in_array` insists on one.
+
+````php
+$days = get_field( 'days' ) ?: array(); // nothing ticked may give false or null
+if ( in_array( 'mon', $days, true ) ) {
+	echo 'Runs on Monday';
 }
 ````
 

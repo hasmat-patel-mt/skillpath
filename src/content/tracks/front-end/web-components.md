@@ -2,7 +2,7 @@
 title: "Web components"
 description: "Make your own HTML elements that work in any framework."
 order: 11
-minutes: 12
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "What must a custom element name contain?"
@@ -70,6 +70,53 @@ The markup inside `innerHTML` here is fixed text you wrote, so it is safe. Set u
 ## The parts
 
 **Custom elements** define behaviour, **shadow DOM** contains styles, and **templates** hold markup to copy. Libraries such as Lit cut down the repetition.
+
+## Worked example
+
+A card that tells the page when someone books. Save as `room-card.js`:
+
+```js
+class RoomCard extends HTMLElement {
+  static observedAttributes = ['name'];
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' }).innerHTML = `
+      <style>button { font: inherit; padding: 0.5rem 1rem; }</style>
+      <h3></h3>
+      <button type="button">Book</button>`;
+    this.shadowRoot.querySelector('button').addEventListener('click', () => {
+      this.dispatchEvent(new CustomEvent('book', { detail: this.getAttribute('name'), bubbles: true }));
+    });
+  }
+
+  attributeChangedCallback() {
+    this.shadowRoot.querySelector('h3').textContent = this.getAttribute('name');
+  }
+}
+
+customElements.define('room-card', RoomCard);
+```
+
+Use it like any element, and listen on a parent:
+
+```html
+<div id="list">
+  <room-card name="Atlas"></room-card>
+</div>
+<script src="room-card.js"></script>
+<script>
+  document.querySelector('#list').addEventListener('book', (event) => alert(event.detail));
+</script>
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A name with no hyphen | Custom element names need one. |
+| An event that does not reach the page | Set `bubbles: true`. |
+| Changing an attribute with no effect | List it in `observedAttributes`. |
 
 ## Key takeaways
 

@@ -151,7 +151,7 @@ index.html (the static page we start from)
 
 
 
-````php
+````html
 <!doctype html>
 <html lang="en">
 <head>

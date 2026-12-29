@@ -3,7 +3,7 @@ title: "Prototypes and interactions"
 description: "Click through a flow before it exists."
 order: 11
 section: "Module 4: Prototype and hand off"
-minutes: 10
+minutes: 12
 level: "Beginner"
 quiz:
   - question: "Which shortcut switches between Design and Prototype?"
@@ -28,6 +28,25 @@ solution: |
 Press **Shift E** for the Prototype tab. Add a flow starting point, then drag a connection from a layer to a frame. Each interaction has a trigger, an action and a destination, plus a transition.
 
 **Smart Animate** animates between matching layers. Keep transitions short.
+
+## Worked example
+
+A flow worth prototyping:
+
+```text
+Event page -> Book a place -> Your details -> Booked
+                     |                |
+                     full            error -> fix and send again
+                     -> waiting list
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Linking every button | Link the path you are testing. |
+| No error path | That is where people get stuck. |
+| Long transitions | Keep them short. |
 
 ## Key takeaways
 

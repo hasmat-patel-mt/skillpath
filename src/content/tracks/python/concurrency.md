@@ -2,7 +2,7 @@
 title: "Concurrency"
 description: "Do several things at once, for the right reason."
 order: 15
-minutes: 13
+minutes: 16
 level: "Advanced"
 quiz:
   - question: "What suits many slow network calls?"
@@ -44,6 +44,41 @@ asyncio.run(main())
 | Processes | Heavy calculation |
 
 The **global interpreter lock** lets only one thread run Python code at a time in the standard build. Shared data between threads still needs care.
+
+## Worked example
+
+Three slow requests at once, with a limit so you do not flood a service:
+
+```python
+import asyncio
+
+
+async def fetch_rate(currency, limit):
+    async with limit:                  # at most two at a time
+        await asyncio.sleep(1)         # stands for a slow request
+        return currency + ": ok"
+
+
+async def main():
+    limit = asyncio.Semaphore(2)
+    loop = asyncio.get_running_loop()
+    start = loop.time()
+    results = await asyncio.gather(*(fetch_rate(c, limit) for c in ["USD", "EUR", "GBP"]))
+    print(results, f"{loop.time() - start:.0f} seconds")
+
+
+asyncio.run(main())
+```
+
+It takes about two seconds: two together, then the third. Change the 2 to 3 and it takes about one.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `time.sleep` inside `async` code | It stops everything. Use `await asyncio.sleep`. |
+| Forgetting `await` | You get a coroutine that never ran, and a warning. |
+| Threads to speed up heavy calculation | Use processes for that. |
 
 ## Key takeaways
 

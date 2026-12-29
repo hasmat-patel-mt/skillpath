@@ -2,7 +2,7 @@
 title: "Inclusive, ethical and AI-assisted design"
 description: "Design for everyone and use new tools with judgement."
 order: 14
-minutes: 13
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "Which is a dark pattern?"
@@ -41,6 +41,35 @@ AI can draft layouts, copy variations, summaries of notes and simple prototypes.
 ## If the product itself uses AI
 
 Say when content is generated, show sources when you can, let people correct or undo it and design for wrong answers.
+
+## Worked example
+
+Checks on the case:
+
+| Check | In this case |
+|---|---|
+| Only the data needed | Ask for a payslip, not months of bank statements, if a payslip is enough |
+| No tricks | No pre-ticked “send me offers” box |
+| Works for more people | Documents can also be brought to the office |
+| Honest about keeping files | Say how long they are kept |
+
+A safe way to use AI on research notes:
+
+```text
+These interview notes have names and contact details removed.
+Group them into themes. Under each theme, quote the notes it came from.
+Do not add anything that is not in the notes.
+```
+
+Then check every quote against the notes.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Pasting personal details into a tool | Remove them, and check you are allowed to use it. |
+| Trusting a quote the tool wrote | Find it in your own notes. |
+| Checking only the typical person | Try a keyboard, zoom, a slow phone and another language. |
 
 ## Key takeaways
 

@@ -2,7 +2,7 @@
 title: "What product design is"
 description: "See how it differs from UI and UX work."
 order: 1
-minutes: 9
+minutes: 12
 level: "Beginner"
 quiz:
   - question: "What does a product designer care about most?"
@@ -46,6 +46,26 @@ Titles vary between companies, so read the job description.
 ## Why it suits people who code
 
 If you know HTML and CSS, you already know what a browser can do and what is expensive to build. That is useful in every design discussion.
+
+## Worked example
+
+The worked examples follow one problem, so you can see each step feed the next. A letting agency takes rental applications online, and many are never finished. The case, its people and its numbers are all **made up** for practice.
+
+| Job | Its question about this case |
+|---|---|
+| UI design | Is the upload button easy to see and tap? |
+| UX design | Can a tenant finish on a phone, on a bus? |
+| Product design | Are missing documents really why people stop? |
+
+Ask the last question first, or you may polish the wrong thing.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Starting with screens | Start with who is stuck and on what. |
+| Designing for yourself | Watch the people who will use it. |
+| Calling the first version finished | Plan the second round from the start. |
 
 ## Key takeaways
 

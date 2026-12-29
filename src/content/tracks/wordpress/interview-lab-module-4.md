@@ -283,7 +283,9 @@ add_action( 'init', function () {
 		)
 	);
 } );
+````
 
+````js
 // JS (enqueued for the editor): a preset Group.
 wp.domReady( () => {
 	wp.blocks.registerBlockVariation( 'core/group', {

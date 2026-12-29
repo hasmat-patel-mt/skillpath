@@ -3,7 +3,7 @@ title: "Figma for developers"
 description: "What you will use Figma for, and what each plan allows."
 order: 1
 section: "Module 1: Get started"
-minutes: 8
+minutes: 12
 level: "Beginner"
 quiz:
   - question: "Why should a developer learn Figma?"
@@ -35,6 +35,25 @@ Frames, auto layout, grid, styles, variables, components, prototypes, export, ha
 The free **Starter** plan gives unlimited drafts, which is enough to practise. **Dev Mode**, and publishing shared libraries, need a paid plan. Plans change, so check the [pricing page](https://www.figma.com/pricing/).
 
 New to design itself? The interface design course covers layout, type and colour.
+
+## Worked example
+
+The course designs and builds one thing: a page for a cooking class. Read a card as a developer would:
+
+| In the design | In HTML |
+|---|---|
+| A card frame | `<article>` |
+| A large line of text | `<h1>` |
+| Date and places | `<p>` |
+| A filled rectangle with a label | `<button>`, not a `<div>` |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Copying shapes without meaning | Ask what each thing is. |
+| Expecting the file to show behaviour | Ask what happens on a tap. |
+| Editing the client’s main file | Practise in a copy or a draft. |
 
 ## Key takeaways
 

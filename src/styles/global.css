@@ -151,7 +151,7 @@ a.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 }
 
 /* ---------- Lesson prose ---------- */
-.prose-lesson { font-size: 1.05rem; color: var(--ink-soft); max-width: 46rem; }
+.prose-lesson { font-size: 1.05rem; color: var(--ink-soft); max-width: 46rem; overflow-wrap: break-word; }
 .prose-lesson > * + * { margin-top: 1.1rem; }
 .prose-lesson h2, .prose-lesson h1 {
   font-family: var(--font-heading);
@@ -333,11 +333,12 @@ h3 { font-family: var(--font-heading); }
 .module-card[open] summary { border-bottom: 1px solid var(--line); background: var(--bg-elev); }
 .lessons { margin: 0; padding: 0; list-style: none; }
 .lessons li + li { border-top: 1px solid var(--line); }
-.lesson { display: flex; align-items: flex-start; gap: 1rem; padding: 0.9rem 1.25rem; text-decoration: none; }
-.lesson:hover { background: var(--bg-elev); }
-.lesson:focus-visible { outline-offset: -3px; }
+/* only the links in a course list: the lesson page itself also has the class .lesson */
+.lessons .lesson { display: flex; align-items: flex-start; gap: 1rem; padding: 0.9rem 1.25rem; text-decoration: none; }
+.lessons .lesson:hover { background: var(--bg-elev); }
+.lessons .lesson:focus-visible { outline-offset: -3px; }
 .lesson__title { display: block; font-weight: 600; color: var(--ink); }
-.lesson:hover .lesson__title { color: var(--brand); text-decoration: underline; }
+.lessons .lesson:hover .lesson__title { color: var(--brand); text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .module-card__arrow { transition: none; } }
 .module-card__blurb { margin: 0; padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--line); font-size: 0.9rem; color: var(--ink-soft); }
 h3.module-card__title, h3.module-card__title span { margin: 0; font-size: 1rem; }

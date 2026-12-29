@@ -2,7 +2,7 @@
 title: "Modules, packages and projects"
 description: "Split code into files and add libraries."
 order: 8
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What is a module?"
@@ -49,6 +49,43 @@ uv remove requests
 Check a package's name and upkeep before installing: fake look-alike names exist.
 
 Do not name your file `random.py` or `email.py`. It would hide the standard module.
+
+## Worked example
+
+Split the tracker by job. Save the money rules as `money.py`:
+
+```python
+from decimal import Decimal, InvalidOperation
+
+
+def parse_amount(text):
+    """'149.5' becomes 14950 paise. Anything odd raises ValueError."""
+    try:
+        amount = Decimal(text.strip())
+    except InvalidOperation:
+        raise ValueError(f"not a number: {text!r}") from None
+    if not amount.is_finite() or amount <= 0 or amount.as_tuple().exponent < -2:
+        raise ValueError(f"not a valid amount: {text!r}")
+    return int(amount * 100)
+
+
+def rupees(paise):
+    return f"₹{paise / 100:.2f}"
+
+
+if __name__ == "__main__":
+    print(rupees(parse_amount("149.50")))
+```
+
+Then `main.py` can use it with `from money import parse_amount, rupees`. The last two lines run only when you start `money.py` itself.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Code runs as soon as a file is imported | Put it under `if __name__ == "__main__":`. |
+| Two files that import each other | Move the shared part into a third file. |
+| Installing with `pip` in a `uv` project | Use `uv add`, so the project records it. |
 
 ## Key takeaways
 

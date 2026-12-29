@@ -176,7 +176,7 @@ docs/handover-harbor-fitness.md (outline)
 a good prompt (template)
 
 
-````php
+````text
 Write one file: wp-content/themes/harbor/archive-event.php (classic PHP theme).
 Spec:
 - Post type: event. Fields: event_date (date picker, returns Ymd),

@@ -2,7 +2,7 @@
 title: "Web APIs with FastAPI"
 description: "Serve data over HTTP with automatic checks."
 order: 17
-minutes: 15
+minutes: 19
 level: "Intermediate"
 quiz:
   - question: "What does a type hint on a path parameter do in FastAPI?"
@@ -58,6 +58,43 @@ uv run fastapi dev
 ```
 
 Open `http://127.0.0.1:8000/docs`. Django and Flask are other common choices. This example keeps data in memory, so use a database for real work.
+
+## Worked example
+
+Test the API above without starting a server. Save as `test_api.py`:
+
+```python
+from fastapi.testclient import TestClient
+
+from main import app
+
+client = TestClient(app)
+
+
+def test_create_then_read():
+    made = client.post("/items", json={"name": "bus"})
+    assert made.status_code == 201
+    item_id = made.json()["id"]
+    assert client.get(f"/items/{item_id}").json() == {"name": "bus"}
+
+
+def test_missing_item():
+    assert client.get("/items/999").status_code == 404
+
+
+def test_empty_name_is_refused():
+    assert client.post("/items", json={"name": ""}).status_code == 422
+```
+
+Run `uv add --dev pytest`, then `uv run pytest`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Returning 200 with an error inside | Raise `HTTPException` with the right status. |
+| Keeping data in a variable in production | It is lost on restart. Use a database. |
+| `async def` around a slow blocking call | Use a plain `def`, or an async library. |
 
 ## Key takeaways
 

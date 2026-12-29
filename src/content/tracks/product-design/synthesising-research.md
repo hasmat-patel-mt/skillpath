@@ -2,7 +2,7 @@
 title: "Making sense of research"
 description: "Turn notes into a shared picture of the user."
 order: 4
-minutes: 12
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What is a journey map?"
@@ -42,6 +42,35 @@ Write one observation per note, group similar ones and name each group. Keep a l
 ## Keep it findable
 
 A **research repository** is a shared place for notes and findings, so the same questions are not researched twice. Protect the personal data in it.
+
+## Worked example
+
+Notes from five invented interviews, grouped:
+
+```text
+Did not know what was missing        P1, P3, P4
+  - thought the payslip had been sent
+  - rang the office to ask
+
+Getting the file onto the form       P1, P2
+  - photo saved somewhere unexpected
+  - payslip in an email, could not attach it
+
+No time to finish now                P2, P4, P5
+  - started on a break, meant to come back
+```
+
+As a job to be done:
+
+> **When** I am applying on my phone between other things, **I want to** see exactly what is left, **so that** I can finish in the few minutes I have.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Naming groups after your solution | Name them after what happened. |
+| Losing who said what | Keep the person’s code on every note. |
+| Treating one strong voice as a pattern | Count how many people it happened to. |
 
 ## Key takeaways
 

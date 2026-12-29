@@ -2,7 +2,7 @@
 title: "Offline apps and browser features"
 description: "Use what the browser offers, and ask before you use it."
 order: 14
-minutes: 12
+minutes: 17
 level: "Advanced"
 quiz:
   - question: "What can a service worker do?"
@@ -50,6 +50,57 @@ Storage and IndexedDB, clipboard, notifications, location, camera and microphone
 ## Be a good guest
 
 Check that a feature exists, ask at the moment it is useful, and keep the page working if the answer is no.
+
+## Worked example
+
+An offline page. `index.html` registers the worker with `navigator.serviceWorker.register('/sw.js')`, and `offline.html` says you are offline. `sw.js`:
+
+```js
+const CACHE = 'rooms-v1'; // change the number when the files change
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['/offline.html'])));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((names) => Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name)))),
+  );
+});
+
+// pages come from the network; with no network, show the offline page
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode !== 'navigate') return;
+  event.respondWith(fetch(event.request).catch(() => caches.match('/offline.html')));
+});
+```
+
+Serve the folder on `localhost`, load it once, stop the server and reload: your offline page appears.
+
+The manifest that makes it installable:
+
+```json
+{
+  "name": "Harbor Rooms",
+  "short_name": "Rooms",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2358da",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Old pages shown for ever | Change the cache name and delete old caches. |
+| Testing from a file address | Workers need `localhost` or HTTPS. |
+| Caching private replies | Cache only what is safe for anyone using that device. |
 
 ## Key takeaways
 

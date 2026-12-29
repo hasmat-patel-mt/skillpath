@@ -2,7 +2,7 @@
 title: "Comprehensions, iterators and generators"
 description: "Build and stream collections neatly."
 order: 7
-minutes: 12
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What does a generator do?"
@@ -43,6 +43,41 @@ for n in countdown(3):
 An **iterator** is anything you can ask for the next value. A function with `yield` is an easy way to make one.
 
 Keep comprehensions short. A long one with several conditions reads better as a loop.
+
+## Worked example
+
+Read a large spreadsheet export one row at a time. Make `expenses.csv`:
+
+```text
+what,category,paise
+bus,travel,4500
+lunch,food,18000
+train,travel,56000
+```
+
+```python
+import csv
+
+
+def read_rows(path):
+    with open(path, encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            yield {**row, "paise": int(row["paise"])}
+
+
+travel = sum(row["paise"] for row in read_rows("expenses.csv") if row["category"] == "travel")
+print(travel)   # 60500
+```
+
+Only one row is held at a time, so the same code works for a million rows.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A second loop over a generator finds nothing | It can be used once. Call the function again. |
+| Splitting CSV lines on commas yourself | Use the `csv` module, which handles quoted commas. |
+| A comprehension with several conditions and loops | Write a plain loop. |
 
 ## Key takeaways
 

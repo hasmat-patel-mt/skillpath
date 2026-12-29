@@ -2,7 +2,7 @@
 title: "SEO basics"
 description: "Help search engines understand and show your pages."
 order: 4
-minutes: 9
+minutes: 15
 level: "Beginner"
 quiz:
   - question: "What should every page have of its own?"
@@ -48,6 +48,44 @@ The `og:` tags control the preview when a link is shared.
 ## Files that help
 
 A **sitemap** lists your pages. **robots.txt** says what crawlers may visit. Neither hides anything from people.
+
+## Worked example
+
+The `head` of a page about meeting rooms, with structured data:
+
+```html
+<title>Meeting rooms by the hour | Harbor Rooms</title>
+<meta name="description" content="Book a meeting room for two to eight people by the hour. Open every day.">
+<link rel="canonical" href="https://example.com/rooms/">
+<meta property="og:title" content="Meeting rooms by the hour">
+<meta property="og:image" content="https://example.com/rooms.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Harbor Rooms",
+  "url": "https://example.com/",
+  "openingHours": "Mo-Su 09:00-21:00"
+}
+</script>
+```
+
+Beside it, a `sitemap.xml` and a `robots.txt` at the root of the site:
+
+```text
+# robots.txt
+User-agent: *
+Allow: /
+Sitemap: https://example.com/sitemap.xml
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| The same title on every page | Give each page its own. |
+| Using robots.txt to hide private pages | It is public. Require sign-in. |
+| Structured data that claims what the page does not show | Describe only what is there. |
 
 ## Key takeaways
 

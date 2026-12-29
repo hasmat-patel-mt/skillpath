@@ -2,7 +2,7 @@
 title: "Functions"
 description: "Name a piece of work and reuse it."
 order: 5
-minutes: 12
+minutes: 15
 level: "Beginner"
 quiz:
   - question: "What does a function return without a return statement?"
@@ -48,6 +48,45 @@ youngest_first = sorted(people, key=lambda p: p["age"])
 ```
 
 Learn `len`, `sum`, `min`, `max`, `sorted`, `any`, `all`, `zip` and `enumerate`.
+
+## Worked example
+
+Give each job a function and let it return a value:
+
+```python
+def total(expenses, category=None):
+    """Paise spent, in one category or in all of them."""
+    return sum(e["paise"] for e in expenses if category is None or e["category"] == category)
+
+
+def rupees(paise):
+    return f"₹{paise / 100:.2f}"
+
+
+expenses = [{"category": "travel", "paise": 4500}, {"category": "food", "paise": 18000}]
+print(rupees(total(expenses)))             # ₹225.00
+print(rupees(total(expenses, "travel")))   # ₹45.00
+```
+
+Why a default list is a trap:
+
+```python
+def add(item, items=[]):   # one list, made once
+    items.append(item)
+    return items
+
+
+print(add("a"))   # ['a']
+print(add("b"))   # ['a', 'b']
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A list or dict as a default value | Use `None` and create it inside. |
+| A function that prints instead of returning | Return the value and let the caller print it. |
+| Getting `None` back | A path through the function has no `return`. |
 
 ## Key takeaways
 

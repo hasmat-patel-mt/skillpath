@@ -3,7 +3,7 @@ title: "Capstone: design and build a landing page"
 description: "Use the whole workflow on one small page."
 order: 16
 section: "Module 5: Build it"
-minutes: 10
+minutes: 34
 level: "Intermediate"
 quiz:
   - question: "What shows your skill best?"
@@ -37,6 +37,27 @@ Pick something small: an event, a product or your own services.
 3. Components
 4. Page at phone and desktop width
 5. Build, compare and publish
+
+## Worked example
+
+A finished project shows:
+
+```text
+1. The content, written first
+2. Variables: colour, space, radius
+3. Components: card, button
+4. Frames at phone and desktop width
+5. The built page, beside the design
+6. One thing you changed after building, and why
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Many screens, nothing built | Build one. |
+| Design and page that differ | Compare them side by side. |
+| No note on decisions | Write two or three. |
 
 ## Key takeaways
 

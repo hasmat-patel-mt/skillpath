@@ -2,7 +2,7 @@
 title: "Design interviews"
 description: "Show your thinking clearly in a limited time."
 order: 16
-minutes: 14
+minutes: 19
 level: "Intermediate"
 quiz:
   - question: "What should you do in the first few minutes?"
@@ -51,6 +51,58 @@ A link shortener, a chat, a news feed, file storage, a ticket booking system and
 ## With AI tools
 
 Use one as a practice interviewer and ask it to challenge your choices. Check its facts, and make sure you can defend the design without it.
+
+## Worked example: a rate limiter
+
+| Stage | What you might say |
+|---|---|
+| Needs | “Limit each API key to 100 requests a minute. Short bursts are fine.” |
+| Numbers | “10,000 keys, a peak of 5,000 requests a second.” |
+| Simple design | “A token bucket for each key, checked before the work starts.” |
+| Deeper | “With several servers the counts must be shared, for example in Redis.” |
+| Weak points | “If the shared store is down, do we allow or refuse? I would ask you which is worse.” |
+
+The core of it, which you could write on a board. Save as `rate-limit.mjs`:
+
+```js
+// Token bucket: up to `size` requests at once, then `perSecond` more each second.
+function bucket(size, perSecond, now) {
+  let tokens = size;
+  let last = now();
+  return () => {
+    tokens = Math.min(size, tokens + ((now() - last) / 1000) * perSecond);
+    last = now();
+    if (tokens < 1) return false;
+    tokens -= 1;
+    return true;
+  };
+}
+
+let time = 0;
+const allow = bucket(3, 1, () => time);
+const send = (count) => Array.from({ length: count }, () => (allow() ? 'yes' : 'no')).join(' ');
+
+console.log('five at once:     ', send(5));
+time = 2000;
+console.log('two seconds later:', send(3));
+```
+
+You should see:
+
+```text
+five at once:      yes yes yes no no
+two seconds later: yes yes no
+```
+
+Three get through at once. Two seconds later, two more tokens have arrived.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Starting with the most advanced design | Show the simple one, then say where it breaks. |
+| Thinking in silence | Say what you are weighing. |
+| Giving a choice without its cost | Say what you give up. |
 
 ## Key takeaways
 

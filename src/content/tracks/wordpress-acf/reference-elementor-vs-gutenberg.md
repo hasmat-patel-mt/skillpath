@@ -100,7 +100,7 @@ block markup for a hero (paste into the Code editor)
 
 
 
-````php
+````html
 <!-- wp:cover {"url":"https://example.test/wp-content/uploads/hero.jpg","dimRatio":50,"minHeight":560,"align":"full"} -->
 <div class="wp-block-cover alignfull" style="min-height:560px">
 	<span aria-hidden="true" class="wp-block-cover__background has-background-dim"></span>
@@ -179,7 +179,7 @@ HTML to editable blocks, one section at a time
 
 
 
-````php
+````text
 I am converting an existing HTML page into EDITABLE WordPress blocks (block theme, Spectra Blocks installed).
 Editable means: every heading, text, image and button is a core block or a Spectra block the client can
 change in the editor. No Custom HTML block, no raw HTML in a paragraph.

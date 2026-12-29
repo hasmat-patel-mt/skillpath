@@ -2,7 +2,7 @@
 title: "Mobile and desktop apps"
 description: "Know your options when a website is not enough."
 order: 16
-minutes: 8
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What should you consider before building a native app?"
@@ -37,6 +37,23 @@ Your web skills can reach phones and computers.
 ## Extra work to expect
 
 Store accounts and reviews, updates that users must install, testing on real devices and different security rules.
+
+## Worked example
+
+| The booking site needs | Choose | Why |
+|---|---|---|
+| To be found and used once | A website | Nothing to install |
+| A home screen icon and an offline page | Installable web app | The files from the offline lesson |
+| Push reminders and the stores | React Native | See the React Native course |
+| A desk screen that prints badges | Tauri or Electron | Needs the printer and files |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| An app for something used once a year | A good website is kinder. |
+| Forgetting updates | Each platform needs releases. |
+| Testing only on your phone | Try an older, smaller one. |
 
 ## Key takeaways
 

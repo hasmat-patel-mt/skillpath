@@ -2,7 +2,7 @@
 title: "Lists, tuples, sets and dictionaries"
 description: "Pick the right container."
 order: 4
-minutes: 13
+minutes: 16
 level: "Beginner"
 quiz:
   - question: "Which keeps only unique items?"
@@ -48,6 +48,38 @@ for item, amount in stock.items():
 ```
 
 Assigning a list to a second name does not copy it. Use `tags.copy()`.
+
+## Worked example
+
+Total the spending in each category:
+
+```python
+expenses = [
+    {"what": "bus", "category": "travel", "paise": 4500},
+    {"what": "lunch", "category": "food", "paise": 18000},
+    {"what": "train", "category": "travel", "paise": 56000},
+]
+
+totals = {}
+for item in expenses:
+    totals[item["category"]] = totals.get(item["category"], 0) + item["paise"]
+
+for category, paise in sorted(totals.items()):
+    print(category, paise / 100)
+
+categories = {item["category"] for item in expenses}
+print("food" in categories)   # True
+```
+
+It prints food at 180.0 and travel at 605.0.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `KeyError` for a key that is missing | Use `.get(key, default)` when it may be absent. |
+| Changing one list changes “the other” | Both names point to one list. Use `.copy()`. |
+| `{}` expected to be an empty set | It is an empty dict. Write `set()`. |
 
 ## Key takeaways
 

@@ -3,7 +3,7 @@ title: "Win and finish brand projects"
 description: "Proposal, feedback and closing."
 order: 10
 section: "Module 4: Client work"
-minutes: 10
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What belongs in a proposal?"
@@ -25,6 +25,28 @@ solution: |
 ---
 
 Explain the value in terms of the client's goal. Present work with reasons, collect feedback from the person who decides, and close with a clear handover.
+
+## Worked example
+
+Scope, in words both sides can check:
+
+```text
+Included:     strategy page, logo, colour and type, label and sign, 2-page guide
+Rounds:       two rounds of changes on one chosen route
+Not included: website build, printing, trademark registration
+Decides:      the owner
+Payment:      agreed part before work starts, the rest on delivery
+```
+
+This is a starting point, not legal advice.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| “Unlimited changes” | Name the rounds. |
+| Feedback from everyone | Ask for one decision maker. |
+| Handover with no files listed | List them. |
 
 ## Key takeaways
 

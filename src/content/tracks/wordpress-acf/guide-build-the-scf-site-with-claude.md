@@ -122,7 +122,7 @@ CLAUDE.md (project root of the local site, or the theme folder)
 
 
 
-````php
+````text
 # scfsite - CLAUDE.md
 
 Project: a product and documentation site for Secure Custom Fields (learning project, unofficial).
@@ -268,7 +268,7 @@ prompt
 
 
 
-````php
+````text
 Write a bash script seed-docs.sh that creates draft "doc" posts with WP-CLI for these titles, grouped by
 doc_category term (create the terms first if missing): <paste your list: category -> titles>.
 Use wp term create / wp post create with --porcelain, set the term with wp post term set, and print one

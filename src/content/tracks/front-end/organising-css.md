@@ -2,7 +2,7 @@
 title: "Organising CSS"
 description: "Keep styles predictable as a project grows."
 order: 6
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What problem does a naming method such as BEM address?"
@@ -62,6 +62,38 @@ Browsers now support nesting:
 | Tailwind | Utility classes, see the [React course](/courses/react/styling-and-component-libraries/) |
 
 In Sass, use `@use` rather than the old `@import`.
+
+## Worked example
+
+Proof that layers beat specificity. Save as `layers.html`:
+
+```html
+<!doctype html>
+<style>
+  @layer base, components, utilities; /* later wins, whatever the selectors */
+
+  @layer base {
+    :root { --brand: #2358da; }
+  }
+  @layer utilities {
+    .mt-0 { margin-top: 0; }
+  }
+  @layer components {
+    .card .card__title { margin-top: 2rem; color: var(--brand); }
+  }
+</style>
+<div class="card"><h2 class="card__title mt-0">Atlas</h2></div>
+```
+
+`.mt-0` is a weaker selector than `.card .card__title`, yet the margin is 0, because `utilities` is the later layer.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `!important` to win a fight | Use layers or a simpler selector. |
+| Selectors four levels deep | Name the element with one class. |
+| The same colour typed in many places | Make it a custom property. |
 
 ## Key takeaways
 

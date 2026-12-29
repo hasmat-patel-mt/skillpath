@@ -110,7 +110,7 @@ These open YouTube search results so they never go stale. Prefer recent videos f
 Code editor view: core hero (simplified)
 
 
-````php
+````html
 <!-- wp:group {"align":"full","backgroundColor":"contrast","textColor":"base","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull has-base-color has-contrast-background-color has-text-color has-background">
 	<!-- wp:heading {"textAlign":"center","level":1} -->

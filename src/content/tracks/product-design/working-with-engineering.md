@@ -2,7 +2,7 @@
 title: "Working with engineers and launching"
 description: "Hand over designs that can be built well."
 order: 15
-minutes: 12
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What belongs in a useful spec?"
@@ -39,6 +39,29 @@ Figma Dev Mode and Zeplin show measurements and values. They do not replace a co
 ## Before launch
 
 Test in a real browser and phone, fix the important differences, check analytics is in place, write help text and agree who watches for problems.
+
+## Worked example
+
+A handover note for the screen:
+
+```text
+Screen:     Documents
+States:     nothing yet, sending, failed, received, all received
+Limits:     10 MB; JPG, PNG or PDF
+Focus:      after an upload, stays on that row
+Announced:  "Proof of income received" (role="status")
+Ask engineering:
+  - Can a half finished upload continue?
+  - How soon do we know a file was accepted?
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Handing over only the happy path | List every state and limit. |
+| Sending colour codes | Name the tokens both sides use. |
+| Never opening the built screen | Check it on a real phone before release. |
 
 ## Key takeaways
 

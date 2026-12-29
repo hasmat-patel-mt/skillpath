@@ -2,7 +2,7 @@
 title: "Components and their states"
 description: "Design buttons, fields and cards in every condition."
 order: 5
-minutes: 11
+minutes: 14
 level: "Beginner"
 quiz:
   - question: "Which is a state of a button?"
@@ -32,6 +32,32 @@ Default, hover, **focus**, pressed, disabled, loading, selected and error.
 ## Screen states
 
 Every screen that shows data needs **loading**, **empty**, **error** and **full**. Beginners often draw only the full one.
+
+## Worked example
+
+One button and one field, with their states. Save as `states.css`:
+
+```css
+.button { padding: 0.75rem 1.25rem; border: 2px solid transparent; border-radius: 8px; background: #2358da; color: #fff; font-weight: 600; }
+.button:hover { background: #1b47b4; }
+.button:focus-visible { outline: 3px solid #1f2937; outline-offset: 2px; }
+.button:active { transform: translateY(1px); }
+.button:disabled { background: #9ca3af; cursor: not-allowed; }
+.button[aria-busy='true'] { cursor: progress; opacity: 0.8; }
+.field input { border: 2px solid #6b7280; border-radius: 8px; padding: 0.6rem; }
+.field input[aria-invalid='true'] { border-color: #b91c1c; }
+.field .error { color: #b91c1c; font-weight: 600; }
+```
+
+Try each with the mouse and then only the keyboard.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| No focus style | Keyboard users cannot see where they are. |
+| A disabled button with no reason | Say what is missing. |
+| Nothing changes while loading | Show that the tap was received. |
 
 ## Key takeaways
 

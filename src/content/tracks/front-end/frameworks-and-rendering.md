@@ -2,7 +2,7 @@
 title: "Frameworks and rendering"
 description: "Decide where and when your HTML is made."
 order: 12
-minutes: 12
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "Which fits a documentation site that rarely changes?"
@@ -41,6 +41,56 @@ A framework helps you build screens from parts. It also affects when the HTML is
 React, Vue, Angular and Svelte build interfaces. **Astro** suits content sites and sends little JavaScript; this site uses it. **Next.js**, **Nuxt** and **SvelteKit** add routing and server rendering to their frameworks.
 
 Try the [React course](/courses/react/) or the [Astro course](/astro/).
+
+## Worked example
+
+What a visitor, or a search engine, receives before any script runs. Save as `render.mjs`:
+
+```js
+import { createServer } from 'node:http';
+
+const rooms = ['Atlas', 'Banyan'];
+
+const pages = {
+  // server rendered: the names are already in the HTML
+  '/server': `<ul>${rooms.map((room) => `<li>${room}</li>`).join('')}</ul>`,
+  // client rendered: the HTML is empty until a script has run
+  '/client': `<ul></ul><script>fetch('/api').then((r) => r.json()).then(draw)</script>`,
+};
+
+const server = createServer((request, response) => response.end(pages[request.url] ?? ''));
+await new Promise((resolve) => server.listen(0, resolve));
+
+for (const path of Object.keys(pages)) {
+  const html = await (await fetch(`http://localhost:${server.address().port}${path}`)).text();
+  console.log(path, 'HTML contains "Atlas":', html.includes('Atlas'));
+}
+server.close();
+server.closeAllConnections();
+```
+
+You should see:
+
+```text
+/server HTML contains "Atlas": true
+/client HTML contains "Atlas": false
+```
+
+Both show the same list in the end. Only one has it in the first reply.
+
+| Page of the booking site | Render | Why |
+|---|---|---|
+| Home, rooms | Static | Same for everyone |
+| Today’s free times | Server | Must be fresh |
+| My bookings | Client or server | Private, behind sign-in |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A framework for three static pages | Plain HTML may be enough. |
+| Client rendering a page that must be found | Send the content in the HTML. |
+| Choosing by popularity alone | Choose by the pages you have. |
 
 ## Key takeaways
 

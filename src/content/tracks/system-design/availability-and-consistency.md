@@ -2,7 +2,7 @@
 title: "Availability and consistency"
 description: "Choose what users see when the network misbehaves."
 order: 3
-minutes: 12
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "What does the CAP theorem say about a network split?"
@@ -50,6 +50,52 @@ When the network is healthy, you still trade a little speed for consistency.
 One system can use different levels in different places. A shop may keep orders strongly consistent and product reviews eventually consistent.
 
 A common trick is **read your own writes**: show a person their own change at once, even if others see it later.
+
+## Worked example
+
+Here are two copies of one value, where the second copy arrives 100 ms late. Save as `copies.mjs`:
+
+```js
+const primary = new Map([['price', 10]]);
+const replica = new Map([['price', 10]]);
+const wroteAt = new Map();
+
+function write(user, key, value) {
+  primary.set(key, value);
+  wroteAt.set(user, Date.now());
+  setTimeout(() => replica.set(key, value), 100); // the copy arrives later
+}
+
+// Read your own writes: for a short while, the writer reads from the primary.
+function read(user, key) {
+  const justWrote = Date.now() - (wroteAt.get(user) ?? 0) < 500;
+  return (justWrote ? primary : replica).get(key);
+}
+
+write('owner', 'price', 12);
+console.log('a visitor, at once:', read('visitor', 'price'));
+console.log('the owner, at once:', read('owner', 'price'));
+
+setTimeout(() => console.log('a visitor, later:  ', read('visitor', 'price')), 200);
+```
+
+You should see:
+
+```text
+a visitor, at once: 10
+the owner, at once: 12
+a visitor, later:   12
+```
+
+The visitor sees the old price for a moment. The owner, who changed it, never does: that is read your own writes.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A saved change seems to vanish on reload | The read came from a copy that is behind. Read the writer’s own changes from the primary. |
+| Showing old stock levels at checkout | Read money and stock with strong consistency. |
+| Picking one level for the whole system | Choose for each feature. |
 
 ## Key takeaways
 

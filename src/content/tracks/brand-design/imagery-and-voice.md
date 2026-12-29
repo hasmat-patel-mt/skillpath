@@ -3,7 +3,7 @@ title: "Imagery and tone of voice"
 description: "What the brand shows and how it speaks."
 order: 7
 section: "Module 3: Identity"
-minutes: 9
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "What does a tone of voice guide?"
@@ -25,6 +25,24 @@ solution: |
 ---
 
 Decide what is photographed or drawn, and what never is. Then write how the brand talks to customers, including when something goes wrong.
+
+## Worked example
+
+| Moment | Not this | Marigold says |
+|---|---|---|
+| Order placed | Your request has been processed | Done. Your loaf will be ready at 7. |
+| Sold out | Item unavailable | Sourdough is gone for tomorrow. Rye is still here. |
+| Running late | We apologise for any inconvenience | The oven is 20 minutes behind. Sorry. |
+
+Photos: real loaves, morning light, hands at work. No stock pictures of other bakeries.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Jokes in an error | Be kind and clear first. |
+| A voice only marketing uses | Apply it to emails and signs. |
+| Perfect stock bread | Show your own. |
 
 ## Key takeaways
 

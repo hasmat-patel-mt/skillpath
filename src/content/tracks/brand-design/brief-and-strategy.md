@@ -3,7 +3,7 @@ title: "Discovery and brand strategy"
 description: "Find the audience, the difference and the personality."
 order: 2
 section: "Module 1: Strategy"
-minutes: 12
+minutes: 14
 level: "Beginner"
 quiz:
   - question: "What is positioning?"
@@ -37,6 +37,27 @@ Ask about the business, its customers, the competition and what must not change.
 5. How should it feel?
 
 Write it in plain words and get the client to agree before drawing anything.
+
+## Worked example
+
+The one page agreed with the owner (invented):
+
+```text
+For        people near the station who leave before shops open
+Who need   fresh bread on the way to work
+Instead of supermarket loaves
+We offer   order by 8 at night, collect from 7
+Feel       warm, quick, honest
+Must keep  the owner's sourdough recipe and name on the door
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Writing what every bakery could say | Be specific. |
+| Several audiences at once | Choose the main one. |
+| No sign-off | Get agreement in writing. |
 
 ## Key takeaways
 

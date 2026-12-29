@@ -2,7 +2,7 @@
 title: "Why Python, and setting up"
 description: "Install the tools and run your first program."
 order: 1
-minutes: 11
+minutes: 14
 level: "Beginner"
 quiz:
   - question: "What marks a block of code in Python?"
@@ -59,6 +59,28 @@ uv run main.py
 ```
 
 The `f` before the string lets you put values inside `{}`.
+
+## Worked example
+
+The course builds one small expense tracker. Start it like this, in `main.py`:
+
+```python
+import sys
+
+print("Python", sys.version.split()[0])
+name = input("Your name: ").strip() or "friend"
+print(f"Hello, {name}. Let's track some expenses.")
+```
+
+Run it with `uv run main.py`. It prints your Python version, asks your name and greets you. Press Enter without typing and it calls you “friend”.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Typing `python` opens the Microsoft Store | Use `uv run`, which finds the right Python for the project. |
+| `IndentationError` | Indent blocks by four spaces, and do not mix in tabs. |
+| A package you added cannot be imported | Run the script with `uv run` from inside the project. |
 
 ## Key takeaways
 

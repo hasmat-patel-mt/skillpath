@@ -2,7 +2,7 @@
 title: "Caching"
 description: "Answer faster by keeping a copy, and know when it goes stale."
 order: 9
-minutes: 12
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "In cache-aside, what happens on a miss?"
@@ -58,6 +58,57 @@ export function createCache<T>(load: (key: string) => Promise<T>, ttlMs: number,
 ## Watch for
 
 Stale data, one user's data being served to another, and a memory limit: decide what gets evicted, often the least recently used.
+
+## Worked example
+
+Save the `createCache` function above as `cache.ts`, and this beside it as `stampede.mjs`. Run `node stampede.mjs`:
+
+```js
+import { createCache } from './cache.ts';
+
+let loads = 0;
+async function slowLoad(key) {
+  loads++;
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  return `page ${key}`;
+}
+
+// 100 visitors arrive at once while the cache is empty
+const visit = (cache) => Promise.all(Array.from({ length: 100 }, () => cache.get('home')));
+
+await visit(createCache(slowLoad, 1000));
+console.log('plain cache: ', loads, 'loads');
+
+// the fix: share a load that is already running
+function shared(load) {
+  const running = new Map();
+  return (key) => {
+    if (!running.has(key)) running.set(key, load(key).finally(() => running.delete(key)));
+    return running.get(key);
+  };
+}
+
+loads = 0;
+await visit(createCache(shared(slowLoad), 1000));
+console.log('shared loads:', loads, 'load');
+```
+
+You should see:
+
+```text
+plain cache:  100 loads
+shared loads: 1 load
+```
+
+The cache is correct, but while it is empty every visitor loads at once. This is a **cache stampede**. Sharing the load that is already running stops it.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| One person sees another’s data | Put the person in the cache key, or do not cache it. |
+| An old value after an edit | Delete the key when you write. |
+| The database falls over when the cache restarts | Share running loads and warm popular keys. |
 
 ## Key takeaways
 

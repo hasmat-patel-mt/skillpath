@@ -2,7 +2,7 @@
 title: "How to approach a design"
 description: "Start with needs and numbers, not with boxes."
 order: 1
-minutes: 12
+minutes: 17
 level: "Intermediate"
 quiz:
   - question: "What comes first in a design?"
@@ -50,6 +50,56 @@ A day has 86,400 seconds. So 10 million requests a day is about **116 a second**
 ## Keep it small
 
 The best design is the simplest one that meets the needs. Adding parts adds things that can fail. Say what you would add later, and what would make you add it.
+
+## Worked example
+
+Turn the table into a program, so you can change a number and see what follows. The programs in this course need only Node.js 24, with nothing to install. Save this as `estimate.mjs` and run `node estimate.mjs`:
+
+```js
+const secondsInDay = 86_400;
+
+const users = 1_000_000;
+const requestsEach = 10;
+const peakTimes = 4;
+const writesPerDay = 1_000_000;
+const bytesPerWrite = 1_000;
+
+const average = (users * requestsEach) / secondsInDay;
+const gbPerDay = (writesPerDay * bytesPerWrite) / 1e9;
+
+console.log('average:', Math.round(average), 'requests a second');
+console.log('peak:   ', Math.round(average * peakTimes), 'requests a second');
+console.log('new data:', gbPerDay, 'GB a day,', ((gbPerDay * 365 * 5) / 1000).toFixed(1), 'TB in 5 years');
+```
+
+You should see:
+
+```text
+average: 116 requests a second
+peak:    463 requests a second
+new data: 1 GB a day, 1.8 TB in 5 years
+```
+
+Double the users or the size of each write, run it again, and ask which part of your design would notice first.
+
+The five steps then fit on one page. For a photo sharing service:
+
+```text
+Needs:      upload a photo, share a link to it
+Not needed: editing, comments
+Quality:    a shared photo opens in under 1 second
+Numbers:    100,000 uploads a day x 2 MB = 200 GB a day
+Design:     app servers -> file storage -> CDN
+First risk: the cost of storage, then upload traffic
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Drawing boxes before asking what is needed | Write the needs and the things you will not build first. |
+| Designing for billions when there are thousands | Size for the numbers you have, and name what would change that. |
+| Using only the average | Estimate the peak too. It is what breaks things. |
 
 ## Key takeaways
 

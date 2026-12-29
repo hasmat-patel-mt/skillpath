@@ -3,7 +3,7 @@ title: "Designing for different widths"
 description: "Show how the page behaves, not only how it looks."
 order: 6
 section: "Module 2: Layout"
-minutes: 11
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "How do you show a developer the phone layout?"
@@ -32,6 +32,26 @@ Figma does not write your media queries. You show the intent with frames at a fe
 - Note anything that changes order or disappears
 
 In code, prefer flexible rules first and add breakpoints only where the layout breaks.
+
+## Worked example
+
+The finished event card puts the picture beside the text when there is room, and above it when there is not:
+
+```css
+.card    { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.picture { flex: 1 1 14rem; }
+.details { flex: 1 1 16rem; }
+```
+
+No media query is needed. Resize the Figma frame with wrap and Fill to show the same thing.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Only a desktop frame | Draw the narrow one first. |
+| A breakpoint per device | Break where the content breaks. |
+| Not saying what hides | Write it beside the frame. |
 
 ## Key takeaways
 

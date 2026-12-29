@@ -2,7 +2,7 @@
 title: "Publishing to the stores"
 description: "Build, submit and update your app."
 order: 18
-minutes: 13
+minutes: 16
 level: "Advanced"
 quiz:
   - question: "What does EAS Build do?"
@@ -36,6 +36,35 @@ You need a Google Play developer account and, for iOS, a paid Apple Developer ac
 ## Updates
 
 Changes to JavaScript can be delivered with EAS Update, within store rules. Native changes need a new build and review.
+
+## Worked example
+
+Three kinds of build, in `eas.json`:
+
+`eas.json`:
+
+```json
+{
+  "build": {
+    "development": { "developmentClient": true, "distribution": "internal" },
+    "preview": { "distribution": "internal" },
+    "production": { "autoIncrement": true }
+  }
+}
+```
+
+```bash
+eas build --profile preview --platform android   # to share with testers
+eas build --profile production --platform all    # for the stores
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Sending the first release straight to everyone | Test a preview build first. |
+| The same version number twice | `autoIncrement` raises it for you. |
+| A secret in the app config | It ships inside the app. |
 
 ## Key takeaways
 

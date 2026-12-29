@@ -2,7 +2,7 @@
 title: "DNS, CDNs and load balancers"
 description: "Get each request to a healthy place close to the user."
 order: 5
-minutes: 12
+minutes: 17
 level: "Intermediate"
 quiz:
   - question: "What is a CDN best at?"
@@ -57,6 +57,73 @@ export function roundRobin<T>(servers: T[]) {
 | Hash of a key | The same server for the same key |
 
 **Layer 4** works with connections. **Layer 7** understands HTTP and can route `/api` and `/images` differently. A **reverse proxy** such as nginx can do this too, along with HTTPS and caching. The balancer itself needs a spare.
+
+## Worked example
+
+Save the `roundRobin` function above as `round-robin.ts`, and this beside it as `balancer.mjs`. Run `node balancer.mjs`:
+
+```js
+import { createServer } from 'node:http';
+import { roundRobin } from './round-robin.ts';
+
+// three copies of one app, each answering with its name
+const servers = await Promise.all(['A', 'B', 'C'].map(async (name) => {
+  const app = createServer((request, response) => response.end(name));
+  await new Promise((resolve) => app.listen(0, resolve));
+  return { app, url: `http://localhost:${app.address().port}` };
+}));
+
+const pick = roundRobin(servers);
+
+// if one does not answer, try the next
+async function balance() {
+  for (let tried = 0; tried < servers.length; tried++) {
+    try {
+      const response = await fetch(pick().url, { signal: AbortSignal.timeout(1000) });
+      return await response.text();
+    } catch {}
+  }
+  return 'no server';
+}
+
+async function sendSix() {
+  const answers = [];
+  for (let i = 0; i < 6; i++) answers.push(await balance());
+  return answers.join(' ');
+}
+
+const stop = (server) => { server.app.close(); server.app.closeAllConnections(); };
+
+console.log('all up:   ', await sendSix());
+stop(servers[1]);
+console.log('B is down:', await sendSix());
+servers.forEach(stop);
+```
+
+You should see:
+
+```text
+all up:    A B C A B C
+B is down: A C A C A C
+```
+
+When B stops, its turns go to the next server and nobody gets an error. A real balancer also checks health on a schedule, so visitors do not wait to find out.
+
+The whole path of a request:
+
+```text
+browser -> DNS            finds the address
+        -> CDN            answers for files it already has
+        -> load balancer  -> app A | app B | app C -> database
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Expecting a DNS change at once | Old answers live until the TTL ends. Lower it a day before a move. |
+| Old styles after a release | Put a version in the file name before caching it for long. |
+| One load balancer with no spare | It is a single point of failure. Run two. |
 
 ## Key takeaways
 

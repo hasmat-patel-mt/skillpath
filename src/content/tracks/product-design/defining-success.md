@@ -2,7 +2,7 @@
 title: "Defining success"
 description: "Agree what you are trying to change before you design."
 order: 2
-minutes: 11
+minutes: 14
 level: "Beginner"
 quiz:
   - question: "What makes a success measure useful?"
@@ -46,6 +46,26 @@ Watch for numbers that look good and mean little, such as total sign-ups that ne
 ## Product-market fit
 
 This is the point where a product clearly meets a real need: people return, recommend it and would miss it. No single number proves it.
+
+## Worked example
+
+> For **tenants** who do not know **which documents are still needed**, this is **a checklist in the application** that **shows what is left**.
+
+| Measure | Today | Target |
+|---|---|---|
+| Applications completed | 45% | 65% |
+| Calls about documents each week | 60 | 30 |
+| Days from start to complete | 6 | 3 |
+
+These figures are made up. In real work, measure today’s values before you design.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Choosing measures after launch | Agree them and record today’s values first. |
+| Counting only sign-ups | Count whether people finish and come back. |
+| Tracking everything | Pick two or three that would change a decision. |
 
 ## Key takeaways
 

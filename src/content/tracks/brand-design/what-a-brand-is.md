@@ -3,7 +3,7 @@ title: "What a brand is"
 description: "More than a logo: what people expect from a business."
 order: 1
 section: "Module 1: Strategy"
-minutes: 8
+minutes: 11
 level: "Beginner"
 quiz:
   - question: "Which best describes a brand?"
@@ -35,6 +35,24 @@ A brand is what people expect when they hear your name. Design can shape it, but
 ## Why it helps a web designer
 
 A site with a clear identity is easier to design, and clients value someone who can provide both.
+
+## Worked example
+
+The course builds a brand for **Marigold**, an invented neighbourhood bakery.
+
+| Part | For Marigold |
+|---|---|
+| Strategy | Fresh bread for people who leave early |
+| Identity | Warm browns and orange, a flower mark, plain words |
+| Experience | Order at night, collect at 7, no queue |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Starting with the logo | Agree who it is for first. |
+| A promise the shop cannot keep | Check with the people who do the work. |
+| Copying a brand you like | Find what is true of this one. |
 
 ## Key takeaways
 

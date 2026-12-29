@@ -3,7 +3,7 @@ title: "Guidelines and delivery"
 description: "Hand over files and rules people can follow."
 order: 9
 section: "Module 3: Identity"
-minutes: 9
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What do guidelines prevent?"
@@ -25,6 +25,26 @@ solution: |
 ---
 
 Keep guidelines short: logo use and clear space, colours, type, images, voice and a few examples of right and wrong.
+
+## Worked example
+
+```text
+Marigold, on two pages
+1. Logo: full, flower only; clear space = one petal; smallest 24 px high
+2. Colour: the four values; orange for buttons, brown for text
+3. Type: Georgia headings, system sans for the rest
+4. Voice: three examples
+5. Never: stretch the logo, recolour it, put it on a busy photo
+Files: logo/svg, logo/png, templates/, fonts and licences
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A long document nobody opens | Keep it short. |
+| Only one file format | Send what printers and web need. |
+| No contact for questions | Say who to ask. |
 
 ## Key takeaways
 

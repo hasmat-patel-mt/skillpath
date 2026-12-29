@@ -2,7 +2,7 @@
 title: "Testing with people"
 description: "Watch real use and fix what gets in the way."
 order: 12
-minutes: 9
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What should you give a tester?"
@@ -28,6 +28,27 @@ You already know your design, so you cannot see its problems.
 ## Running a test
 
 Give a realistic task, ask people to think aloud, and stay quiet. Note what they **do**, not only what they say.
+
+## Worked example
+
+One task, then silence:
+
+> “It is 12 o’clock and you have ten minutes. Order a wrap and pay.”
+
+Notes from four invented sessions:
+
+| What happened | Change |
+|---|---|
+| 2 of 4 looked for the total at the top | Show the total on the Pay button |
+| 1 of 4 left the counter number screen at once | Keep it until they tap Done |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Explaining the design first | Give the task only. |
+| Helping when they pause | Wait and note it. |
+| Fixing every opinion | Fix what stopped people. |
 
 ## Key takeaways
 

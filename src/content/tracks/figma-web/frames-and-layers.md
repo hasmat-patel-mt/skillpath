@@ -3,7 +3,7 @@ title: "Frames, layers and shortcuts"
 description: "The building blocks of every file."
 order: 2
 section: "Module 1: Get started"
-minutes: 9
+minutes: 12
 level: "Beginner"
 quiz:
   - question: "What is a frame closest to in HTML?"
@@ -40,6 +40,28 @@ A file has **pages**, pages have **frames**, and frames hold **layers**. The lay
 | T | Text |
 
 Use frames for anything that contains other things. Groups only bundle layers together.
+
+## Worked example
+
+The layers list and the DOM, side by side:
+
+```text
+Page: Event                     <body>
+  Frame: Event card               <article class="card">
+    Rectangle: Picture              <img class="picture">
+    Frame: Details                  <div class="details">
+      Text: Title                     <h1>
+      Text: When                      <p>
+      Component: Button               <button>
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Groups where a frame is needed | Use frames for containers. |
+| Deep nesting with no purpose | Keep the tree shallow. |
+| Default layer names | Name them as you would classes. |
 
 ## Key takeaways
 

@@ -2,7 +2,7 @@
 title: "Capstone: a fast, accessible site"
 description: "Build a small site well enough to show an employer."
 order: 17
-minutes: 30
+minutes: 34
 level: "Intermediate"
 quiz:
   - question: "What makes this project stand out?"
@@ -48,6 +48,38 @@ Build a site for a small real business, such as a room booking or a clinic.
 ## Show your work
 
 Put the live link and the code on GitHub. Include before and after measurements.
+
+## Worked example
+
+A check you can run on any page you build. Open the page, then paste `audit.js` into the DevTools console:
+
+```js
+// Paste into the DevTools console on any page you built.
+const problems = [];
+if (!document.documentElement.lang) problems.push('No language on <html>');
+if (!document.title.trim()) problems.push('No title');
+if (!document.querySelector('meta[name="description"]')) problems.push('No description');
+if (!document.querySelector('meta[name="viewport"]')) problems.push('No viewport tag');
+if (document.querySelectorAll('h1').length !== 1) problems.push('There should be one h1');
+for (const image of document.images) {
+  if (!image.hasAttribute('alt')) problems.push(`Image with no alt: ${image.getAttribute('src')}`);
+}
+for (const field of document.querySelectorAll('input:not([type="hidden"]), select, textarea')) {
+  if (!field.labels.length && !field.getAttribute('aria-label')) problems.push(`Field with no label: ${field.name || field.type}`);
+}
+if (document.documentElement.scrollWidth > innerWidth) problems.push('The page scrolls sideways');
+console.log(problems.length ? problems.join('\n') : 'These checks found no problems.');
+```
+
+On `booking.html` it reports one problem: there is no description. Add one and run it again. It cannot judge wording or keyboard use, so test those yourself.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Trusting a clean report | Use the page with a keyboard and a phone. |
+| Many half-finished features | Finish the must haves. |
+| No measurements | Record scores before and after. |
 
 ## Key takeaways
 

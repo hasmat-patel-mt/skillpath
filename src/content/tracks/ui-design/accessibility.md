@@ -2,7 +2,7 @@
 title: "Accessible interfaces"
 description: "Design so people with different abilities can use it."
 order: 8
-minutes: 12
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What should an informative image have?"
@@ -38,6 +38,25 @@ Accessibility is part of the design from the first sketch.
 - Text can grow to 200% without breaking.
 
 The full standard is **WCAG 2.2**. Automated tools find only some problems, so test by hand too.
+
+## Worked example
+
+Five minutes, before showing anyone:
+
+| Do this | Look for |
+|---|---|
+| Use only Tab, Enter and Space | Can you place an order? |
+| Zoom the browser to 200% | Does anything overlap or disappear? |
+| Turn the screen grey | Is anything told by colour alone? |
+| Turn on a screen reader | Does each button say what it does? |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Checking only with a tool | Tools miss much of it. |
+| Icon buttons with no name | Give each a label. |
+| Adding access at the end | Check each screen as you go. |
 
 ## Key takeaways
 

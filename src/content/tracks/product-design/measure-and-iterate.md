@@ -2,7 +2,7 @@
 title: "Measuring and improving"
 description: "Learn what happened after release."
 order: 17
-minutes: 12
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "What does an A/B test compare?"
@@ -42,6 +42,53 @@ With little traffic, A/B tests mislead. Watch people use it.
 ## Release with care
 
 **Feature flags** release to a few users first and let you switch off quickly. Collect the least personal data you can and respect consent choices.
+
+## Worked example
+
+| HEART | Measure for this case |
+|---|---|
+| Task success | Uploads that work first time |
+| Adoption | Applicants who use the checklist |
+| Happiness | SUS score in testing |
+
+The hypothesis, written before release:
+
+> If applicants can see what is missing, completion will rise from 45% to 55% within a month.
+
+Can an A/B test even show that? Save as `sample-size.mjs` and run `node sample-size.mjs`:
+
+```js
+// People needed in each group to tell two completion rates apart
+// (95% confidence, 80% chance of seeing a real difference).
+function peopleNeeded(now, hoped) {
+  const mean = (now + hoped) / 2;
+  const spread = 1.96 * Math.sqrt(2 * mean * (1 - mean)) + 0.8416 * Math.sqrt(now * (1 - now) + hoped * (1 - hoped));
+  return Math.ceil((spread / (hoped - now)) ** 2);
+}
+
+for (const hoped of [65, 55, 50, 47]) {
+  console.log(`45% -> ${hoped}%:`, peopleNeeded(0.45, hoped / 100), 'people in each group');
+}
+```
+
+You should see:
+
+```text
+45% -> 65%: 96 people in each group
+45% -> 55%: 392 people in each group
+45% -> 50%: 1565 people in each group
+45% -> 47%: 9748 people in each group
+```
+
+The smaller the change you hope to see, the more people you need. With little traffic, watch people use it.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Stopping as soon as it looks good | Decide the number of people before you start. |
+| Changing several things at once | You cannot tell which one worked. |
+| An A/B test with a few dozen visitors | Use usability testing instead. |
 
 ## Key takeaways
 

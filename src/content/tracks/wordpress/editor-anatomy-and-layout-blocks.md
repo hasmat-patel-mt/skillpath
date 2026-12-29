@@ -157,7 +157,7 @@ Query Loop                    core/query — holds the query settings
 Code editor view (post_content)
 
 
-````php
+````html
 <!-- wp:group {"align":"full","backgroundColor":"light","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull has-light-background-color has-background">
 

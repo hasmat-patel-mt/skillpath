@@ -2,7 +2,7 @@
 title: "Regular expressions"
 description: "Find and check patterns in text."
 order: 11
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What does \\d+ match?"
@@ -45,6 +45,34 @@ print(re.sub(r"\s+", " ", "too    many   spaces"))
 | `()` | Group |
 
 Plain string methods such as `split` and `startswith` are often clearer.
+
+## Worked example
+
+Accept a line such as `45 bus ticket #travel`. Named groups make the result readable:
+
+```python
+import re
+
+LINE = re.compile(r"^(?P<amount>\d+(\.\d{1,2})?)\s+(?P<what>.+?)\s+#(?P<category>\w+)$")
+
+
+def parse(line):
+    match = LINE.match(line.strip())
+    return match.groupdict() if match else None
+
+
+print(parse("45 bus ticket #travel"))
+# {'amount': '45', 'what': 'bus ticket', 'category': 'travel'}
+print(parse("lunch"))   # None
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A pattern without the `r` before it | Use raw strings, so backslashes reach `re`. |
+| `match` finds nothing in the middle of a string | `match` starts at the beginning. Use `search`. |
+| `.*` swallows too much | Make it lazy with `.*?` or be more exact. |
 
 ## Key takeaways
 

@@ -2,7 +2,7 @@
 title: "What interface design is"
 description: "What the job covers and how it differs from product design and development."
 order: 1
-minutes: 8
+minutes: 11
 level: "Beginner"
 quiz:
   - question: "What does an interface designer mainly design?"
@@ -41,6 +41,24 @@ A **product designer** also decides what to build and why. A **developer** turns
 ## Your head start
 
 If you write HTML and CSS, you know that text wraps, images resize and forms fail. Many beginners draw screens that break with real content. You can avoid that from day one.
+
+## Worked example
+
+The course follows one job: **order lunch at a canteen in under a minute**. Before drawing, write what each screen must let someone do:
+
+| Screen | The person needs to | So it shows |
+|---|---|---|
+| Menu | Choose quickly | Name, price and whether it is available |
+| Order | Check before paying | Items, total, ready time |
+| Done | Know where to go | Counter number, large |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Starting with colours and pictures | Start with the task. |
+| Designing with perfect sample text | Use real names, long ones too. |
+| Drawing only the screen where all goes well | Plan for errors and empty lists. |
 
 ## Key takeaways
 

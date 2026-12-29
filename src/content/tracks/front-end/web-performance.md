@@ -2,7 +2,7 @@
 title: "Web performance"
 description: "Measure what users feel, then fix the biggest problem."
 order: 15
-minutes: 13
+minutes: 16
 level: "Advanced"
 quiz:
   - question: "What does Largest Contentful Paint measure?"
@@ -51,6 +51,27 @@ Long tasks block clicks. Send less JavaScript, split it by page and load extras 
 ## Measure both ways
 
 **Lab** tools such as Lighthouse and DevTools help you debug. **Field** data from real visitors tells you whether it matters.
+
+## Worked example
+
+One small attribute pair makes a measurable difference. This picture arrives late:
+
+```html
+<style>img { display: block; max-width: 100%; height: auto; }</style>
+<h1>Rooms</h1>
+<img src="room.webp" width="600" height="300" alt="The Atlas room">
+<p>Text below the picture.</p>
+```
+
+In a test with a picture delayed by 800 ms, the layout shift score was **0.21** without `width` and `height`, and **0** with them. Good is 0.1 or less.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Judging speed on your own computer | Test with a slow network and processor. |
+| Lazy loading the top picture | Load it first. |
+| Chasing a perfect score | Fix what visitors feel. |
 
 ## Key takeaways
 

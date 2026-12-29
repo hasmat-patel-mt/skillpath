@@ -3,7 +3,7 @@ title: "Clone and gallery"
 description: "Define a button once and reuse it in two sections, and show a set of images with the Gallery field."
 order: 14
 section: "Phase 2: Repeater, options and flexible content"
-minutes: 11
+minutes: 16
 level: "Intermediate"
 ---
 
@@ -258,6 +258,30 @@ if ( $gallery_ids ) {
 		echo '<li>' . wp_get_attachment_image( $image_id, 'medium_large' ) . '</li>';
 	}
 	echo '</ul>';
+}
+````
+
+</details>
+
+## Debug it
+
+Find the cause before you open the answer.
+
+**What you see:** Where the picture should be, the page shows the word “Array”.
+
+````php
+$photo = get_field( 'photo' );
+echo '<img src="' . $photo . '" alt="">';
+````
+
+<details><summary>Show the fix</summary>
+
+With the “Image Array” return format the field is a list of details. In a theme, `wp_get_attachment_image( $photo['ID'], 'large' )` is better still, because it adds sizes.
+
+````php
+$photo = get_field( 'photo' ); // Return Format: Image Array
+if ( $photo ) {
+	echo '<img src="' . esc_url( $photo['url'] ) . '" alt="' . esc_attr( $photo['alt'] ) . '">';
 }
 ````
 

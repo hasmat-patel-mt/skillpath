@@ -3,7 +3,7 @@ title: "Repeater: the class schedule"
 description: "Store a weekly schedule as rows of sub fields and print it as a sorted table on each class page."
 order: 11
 section: "Phase 2: Repeater, options and flexible content"
-minutes: 14
+minutes: 19
 level: "Intermediate"
 ---
 
@@ -422,6 +422,31 @@ if ( $rows ) {
 	echo '</tbody></table>';
 } else {
 	echo '<p>' . esc_html__( 'No sessions scheduled yet.', 'harbor' ) . '</p>';
+}
+````
+
+</details>
+
+## Debug it
+
+Find the cause before you open the answer.
+
+**What you see:** A warning, “foreach() argument must be of type array|object”, on classes with no schedule.
+
+````php
+foreach ( get_field( 'class_schedule' ) as $row ) {
+	echo esc_html( $row['schedule_day'] );
+}
+````
+
+<details><summary>Show the fix</summary>
+
+An empty repeater is not an empty list. `have_rows()` in a `while` loop handles this too.
+
+````php
+$rows = get_field( 'class_schedule' ) ?: array();
+foreach ( $rows as $row ) {
+	echo esc_html( $row['schedule_day'] );
 }
 ````
 

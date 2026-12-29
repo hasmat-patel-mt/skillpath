@@ -3,7 +3,7 @@ title: "Variants and component properties"
 description: "One component, many states and options."
 order: 10
 section: "Module 3: A small design system"
-minutes: 12
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What are variants for?"
@@ -34,6 +34,27 @@ Select related components and choose **Combine as variants**. Naming them like `
 | Text | the `label` |
 | Instance swap | which icon component |
 | Slot | `<slot />` or children |
+
+## Worked example
+
+A button component written as the CSS a developer would build from it:
+
+```css
+/* Figma: Button with properties Kind (Primary, Secondary), Size (Medium, Large), Disabled */
+.btn { padding: 0.6rem 1rem; border: 2px solid var(--color-action); border-radius: 8px; font-weight: 600; }
+.btn[data-kind='primary'] { background: var(--color-action); color: #fff; }
+.btn[data-kind='secondary'] { background: transparent; color: var(--color-action); }
+.btn[data-size='large'] { padding: 0.9rem 1.5rem; font-size: 1.125rem; }
+.btn:disabled { opacity: 0.5; }
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A variant for each label | Use a text property. |
+| No focus or disabled state | Add them. |
+| Every possible combination | Make the ones you use. |
 
 ## Key takeaways
 

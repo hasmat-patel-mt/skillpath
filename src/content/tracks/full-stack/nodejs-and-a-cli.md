@@ -2,7 +2,7 @@
 title: "Checkpoint 4: Node.js and a command line app"
 description: "Run JavaScript outside the browser and work with files."
 order: 5
-minutes: 11
+minutes: 15
 level: "Beginner"
 quiz:
   - question: "What can Node.js do that a web page cannot?"
@@ -60,6 +60,67 @@ node cli.ts list
 ## Why it matters
 
 You just wrote input, rules and storage. A web server is the same three things, with requests instead of commands.
+
+## Worked example
+
+The same tool with a status for each application. Delete the old `applications.json` first:
+
+```ts
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+
+type Application = { company: string; status: string };
+const STATUSES = ['applied', 'interview', 'offer', 'rejected'];
+
+const file = 'applications.json';
+const list: Application[] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
+const save = () => writeFileSync(file, JSON.stringify(list, null, 2));
+const [command, ...rest] = process.argv.slice(2);
+
+function fail(message: string) {
+  console.error(message);
+  process.exitCode = 1;
+}
+
+if (command === 'add' && rest.length) {
+  list.push({ company: rest.join(' '), status: 'applied' });
+  save();
+  console.log(`Added ${rest.join(' ')}`);
+} else if (command === 'status') {
+  const [number, status] = rest;
+  const item = list[Number(number) - 1];
+  if (!item) fail('No application with that number.');
+  else if (!STATUSES.includes(status)) fail(`Status must be one of: ${STATUSES.join(', ')}`);
+  else {
+    item.status = status;
+    save();
+    console.log(`${item.company}: ${status}`);
+  }
+} else if (command === 'list') {
+  list.forEach((item, i) => console.log(`${i + 1}. ${item.company} (${item.status})`));
+} else {
+  fail('Usage: node cli.ts add <company> | status <number> <status> | list');
+}
+```
+
+```text
+$ node cli.ts add Acme Ltd
+Added Acme Ltd
+$ node cli.ts add Globex
+Added Globex
+$ node cli.ts status 2 interview
+Globex: interview
+$ node cli.ts list
+1. Acme Ltd (applied)
+2. Globex (interview)
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Assuming the file exists | Check first, and start with an empty list. |
+| Errors printed with exit code 0 | Set `process.exitCode = 1`. |
+| Trusting a number typed by the user | Check that the item exists. |
 
 ## Key takeaways
 

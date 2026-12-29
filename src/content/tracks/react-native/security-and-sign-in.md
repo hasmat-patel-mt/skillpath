@@ -2,7 +2,7 @@
 title: "Security and sign-in"
 description: "Protect tokens, traffic and the user's data."
 order: 14
-minutes: 11
+minutes: 14
 level: "Advanced"
 quiz:
   - question: "Can a secret stay hidden inside an app bundle?"
@@ -32,6 +32,36 @@ An app runs on a device you do not control.
 - Do not log personal data.
 
 Stores require a privacy policy and truthful data declarations, and apps with accounts must let users delete them.
+
+## Worked example
+
+Keep the sign-in token in the phone’s secure store, and drop it when the server says it has ended:
+
+`lib/session.ts`:
+
+```ts
+import * as SecureStore from 'expo-secure-store';
+
+export const saveToken = (token: string) => SecureStore.setItemAsync('token', token);
+export const signOut = () => SecureStore.deleteItemAsync('token');
+
+export async function authorisedFetch(url: string, options: RequestInit = {}) {
+  const token = await SecureStore.getItemAsync('token');
+  const response = await fetch(url, { ...options, headers: { ...options.headers, Authorization: `Bearer ${token}` } });
+  if (response.status === 401) await signOut(); // the token has expired or been cancelled
+  return response;
+}
+```
+
+SecureStore is for phones. It is not available when the app runs on the web.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Tokens in AsyncStorage | Use SecureStore. |
+| Hiding a button instead of checking on the server | The server must enforce access. |
+| No way to delete an account | The stores require one. |
 
 ## Key takeaways
 

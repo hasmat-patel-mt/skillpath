@@ -2,7 +2,7 @@
 title: "Testing, formatting and documentation"
 description: "Keep code correct and readable."
 order: 16
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "How does pytest find a test?"
@@ -49,6 +49,37 @@ uv run ruff format .
 ```
 
 You will also meet `unittest`, `doctest`, `tox`, Black and Sphinx for larger documentation.
+
+## Worked example
+
+Test the money rules from lesson 8, including the input you hope never arrives. Save as `test_money.py`:
+
+```python
+import pytest
+
+from money import parse_amount
+
+
+@pytest.mark.parametrize("text, paise", [("149.50", 14950), (" 45 ", 4500), ("0.01", 1)])
+def test_accepts_amounts(text, paise):
+    assert parse_amount(text) == paise
+
+
+@pytest.mark.parametrize("text", ["", "abc", "0", "-5", "1.005", "inf"])
+def test_refuses_bad_amounts(text):
+    with pytest.raises(ValueError):
+        parse_amount(text)
+```
+
+Run `uv run pytest`. Each value in a list is reported as its own test.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Testing only values that work | Add empty, huge, negative and nonsense input. |
+| Tests that depend on your own files | Use pytest’s `tmp_path` folder. |
+| Comparing decimals from `float` maths with `==` | Use `pytest.approx`, or whole numbers. |
 
 ## Key takeaways
 

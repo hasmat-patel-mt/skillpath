@@ -2,7 +2,7 @@
 title: "Checkpoint 2: packages and teamwork"
 description: "Manage libraries with npm and changes with Git and GitHub."
 order: 3
-minutes: 11
+minutes: 14
 level: "Beginner"
 quiz:
   - question: "Which file should you commit so installs are repeatable?"
@@ -60,6 +60,44 @@ dist
 Push your work, then use a branch and a pull request for every change, even when you work alone. Read your own diff before you merge it.
 
 The [version control lesson](/courses/software-engineering/version-control/) goes further, including conflicts.
+
+## Worked example
+
+One change on its own branch, from start to merge:
+
+```bash
+git init -b main
+git add .
+git commit -m "Add the first page"
+
+git switch -c show-status
+# edit a file
+git commit -am "Show the status"
+
+git switch main
+git merge --no-ff show-status -m "Merge show-status"
+git branch -d show-status
+```
+
+`git log --graph --format=%s` then draws the branch joining back:
+
+```text
+*   Merge show-status
+|\
+| * Show the status
+|/
+* Add the first page
+```
+
+On GitHub, push the branch and open a pull request instead of merging on your own machine.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Committing `node_modules` or `.env` | Add `.gitignore` before the first commit. |
+| One huge commit | Commit each small change that works. |
+| Deleting a secret in a later commit | It stays in the history. Change the secret. |
 
 ## Key takeaways
 

@@ -2,7 +2,7 @@
 title: "Getting hired: from HTML developer to product designer"
 description: "Use your build skills and show your thinking."
 order: 19
-minutes: 14
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "What do reviewers look for in a portfolio?"
@@ -40,6 +40,22 @@ solution: |
 ## Your position
 
 A **design engineer** or a product designer who can build is a good fit for someone coming from HTML. Show two strong case studies and one working prototype.
+
+## Worked example
+
+“Tell me about a decision that research changed.” An answer from the practice case:
+
+> I expected people to stop because uploading was hard. In interviews, three of five did not know which document was missing. So I put the checklist ahead of the photo feature. I would check the choice by watching completion for a month.
+
+Use only what happened to you, and say when a project was practice.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Describing screens instead of decisions | Say what you chose, why and what you gave up. |
+| No measure in the story | Say how you would know it worked. |
+| One case study for every job | Lead with the one closest to the role. |
 
 ## Key takeaways
 

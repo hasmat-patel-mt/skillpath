@@ -435,7 +435,7 @@ theme.json
 parts/header.html
 
 
-````php
+````html
 <!-- wp:group {"tagName":"div","style":{"spacing":{"padding":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|30"}}},"layout":{"type":"constrained","contentSize":"1140px"}} -->
 <div class="wp-block-group" style="padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)">
 	<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between"}} -->
@@ -498,7 +498,7 @@ patterns/cta-band.php
 patterns/services-teaser.php (core of the pattern)
 
 
-````php
+````html
 <!-- wp:query {"queryId":1,"query":{"perPage":3,"pages":0,"offset":0,"postType":"service","order":"asc","orderBy":"menu_order","inherit":false},"layout":{"type":"constrained"}} -->
 <div class="wp-block-query">
 	<!-- wp:post-template {"layout":{"type":"grid","columnCount":3}} -->
@@ -521,7 +521,7 @@ patterns/services-teaser.php (core of the pattern)
 templates/front-page.html
 
 
-````php
+````html
 <!-- wp:template-part {"slug":"header","area":"header","tagName":"header"} /-->
 
 <!-- wp:group {"tagName":"main","layout":{"type":"default"}} -->

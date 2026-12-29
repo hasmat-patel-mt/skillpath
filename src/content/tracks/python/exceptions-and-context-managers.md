@@ -2,7 +2,7 @@
 title: "Errors and context managers"
 description: "Handle problems and always clean up."
 order: 6
-minutes: 12
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "Which is better practice?"
@@ -60,6 +60,43 @@ def timed(label):
 with timed("work"):
     sum(range(100_000))
 ```
+
+## Worked example
+
+Save the expenses to a file without losing them if something goes wrong:
+
+```python
+import json
+from pathlib import Path
+
+FILE = Path("expenses.json")
+
+
+def load():
+    try:
+        with FILE.open(encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return []                      # first run: nothing saved yet
+    except json.JSONDecodeError as error:
+        raise SystemExit(f"{FILE} is damaged: {error}")
+
+
+def save(expenses):
+    temporary = FILE.with_suffix(".tmp")
+    temporary.write_text(json.dumps(expenses, indent=2), encoding="utf-8")
+    temporary.replace(FILE)            # swaps in the finished file
+```
+
+Writing to a second file first means a crash half way leaves the old one whole.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A bare `except:` | Name the errors you can handle. |
+| Hiding an error with `pass` | Log it or raise it, so you find out. |
+| Strange characters on Windows | Pass `encoding="utf-8"` when you open text files. |
 
 ## Key takeaways
 

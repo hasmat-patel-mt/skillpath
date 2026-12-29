@@ -2,7 +2,7 @@
 title: "Checkpoint 12: automate the server"
 description: "Create the infrastructure and set it up from files."
 order: 13
-minutes: 12
+minutes: 14
 level: "Advanced"
 quiz:
   - question: "How do Terraform and Ansible usually divide the work?"
@@ -68,6 +68,26 @@ Ansible connects over SSH and brings a server to the state you describe. It runs
 ## Start small
 
 Automate the step you repeat most or forget most often. Add more when that one works.
+
+## Worked example
+
+See what would change before changing it:
+
+```bash
+ansible-playbook -i inventory.ini site.yml --check --diff
+ansible-playbook -i inventory.ini site.yml
+ansible-playbook -i inventory.ini site.yml   # again: it should report changed=0
+```
+
+The third run is the test: if something changes every time, that task is not safe to repeat. With Terraform, read the output of `terraform plan` before `terraform apply`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Fixing the server by hand afterwards | Change the file and run it again. |
+| Keys or passwords in Git | Use Ansible Vault or the host’s secret store. |
+| `shell` for everything | Use the module made for the job, which can tell if it is needed. |
 
 ## Key takeaways
 

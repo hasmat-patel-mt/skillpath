@@ -2,7 +2,7 @@
 title: "Choosing and using imagery"
 description: "Pick pictures that help, and handle them well."
 order: 4.5
-minutes: 10
+minutes: 11
 level: "Beginner"
 quiz:
   - question: "What is the first question to ask about an image?"
@@ -36,6 +36,26 @@ Give the subject space, keep the important part where crops will not cut it, and
 ## Deliver
 
 Right size, compressed, with `width`, `height` and alt text. Decorative pictures get empty alt text.
+
+## Worked example
+
+A food photo and a decoration, written correctly:
+
+```html
+<img src="paneer-wrap.jpg" width="640" height="480"
+     alt="Paneer wrap cut in half, showing peppers and green chutney">
+<img src="leaf-divider.svg" width="200" height="12" alt="">
+```
+
+The first says what a buyer wants to know. The second is decoration, so its `alt` is empty and screen readers skip it.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Stock photos of different food | Show what people will get. |
+| `alt="image"` | Say what it shows, or leave it empty. |
+| A 4000 pixel file for a small box | Resize and compress it. |
 
 ## Key takeaways
 

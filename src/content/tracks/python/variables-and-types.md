@@ -2,7 +2,7 @@
 title: "Variables and data types"
 description: "Store values and convert between types."
 order: 2
-minutes: 10
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "What is the type of 7 / 2?"
@@ -46,6 +46,31 @@ flag = bool("")     # False: empty values are false
 ```
 
 `int("four")` raises `ValueError`. You will handle errors in lesson 6.
+
+## Worked example
+
+Money is where types matter first. Typed input arrives as text, and decimals are not exact:
+
+```python
+text = "149.50"              # what input() gives you
+amount = float(text)
+print(amount * 2)             # 299.0
+
+print(0.1 + 0.2)              # 0.30000000000000004
+print(0.1 + 0.2 == 0.3)       # False
+
+paise = round(amount * 100)   # count money in whole paise
+print(paise)                  # 14950
+print(f"₹{paise / 100:.2f}")  # ₹149.50
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Keeping money in `float` | Count whole paise in an `int`, or use `Decimal`. |
+| `int("12.5")` raises `ValueError` | Convert with `float` or `Decimal` first. |
+| Doing maths on what `input()` returned | It is text. Convert it. |
 
 ## Key takeaways
 

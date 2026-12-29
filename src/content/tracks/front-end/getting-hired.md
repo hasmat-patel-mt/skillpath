@@ -44,6 +44,24 @@ Pure page-building work is under pressure from AI tools. Front-end developers wh
 
 [React](/courses/react/) for component work, then [Full stack](/courses/full-stack/) if you want the server side too.
 
+## Answer with your own site
+
+| Question | Show |
+|---|---|
+| What happens after you type an address? | `status.mjs`, step by step |
+| How do you make a form accessible? | `booking.html` and `errors.js` |
+| Grid or Flexbox? | The room cards |
+| What causes XSS? | `xss.html` |
+| How would you speed a page up? | Your layout shift numbers |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Listing tools | Show a problem you solved. |
+| Guessing | Say how you would check. |
+| A portfolio that is slow itself | Measure it first. |
+
 ## Key takeaways
 
 - Your eye for detail is a selling point.

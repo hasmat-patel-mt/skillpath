@@ -2,7 +2,7 @@
 title: "Figma essentials"
 description: "Frames, auto layout, components and variables."
 order: 9
-minutes: 12
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "What is auto layout similar to in CSS?"
@@ -35,6 +35,27 @@ Figma is the tool most interface design jobs ask for.
 5. **Prototype** links
 
 Name layers and components clearly. Developers will read them.
+
+## Worked example
+
+Build the order card from the layout lesson in Figma:
+
+| Layer | Settings |
+|---|---|
+| Card | Auto layout, vertical, padding 24, gap 16 |
+| Each item row | Auto layout, horizontal, gap set to Auto, width Fill |
+| Total row | The same component, larger text style |
+| Button | Width Fill, height Hug |
+
+Then drag the card narrower and wider. Nothing should break.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Placing everything by hand | Use auto layout. |
+| Layers called “Frame 27” | Name them by what they are. |
+| A copy for every change | Make a component. |
 
 ## Key takeaways
 

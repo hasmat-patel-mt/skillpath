@@ -2,7 +2,7 @@
 title: "What full stack means"
 description: "See the parts of a web app and plan the one you will build."
 order: 1
-minutes: 9
+minutes: 11
 level: "Beginner"
 quiz:
   - question: "Which part should decide whether a user may see some data?"
@@ -44,6 +44,29 @@ Each stage is a checkpoint. Do not move on until it works.
 ## How this course fits the others
 
 It shows how the pieces join. Where another course already teaches a piece well, you will find a link to it. If JavaScript is new to you, start with [the JavaScript course](/courses/from-html/).
+
+## Worked example
+
+Follow one click, “Add application”, through the whole app:
+
+| Step | What happens | Checkpoint |
+|---|---|---|
+| Browser | Reads the form and sends the company name | 1, 3 |
+| API | Checks who is asking and what was sent | 5, 7 |
+| Database | Saves a row owned by that person | 6 |
+| Cache | Forgets the old list | 8 |
+| API | Replies with the new application | 5 |
+| Browser | Adds it to the list | 1, 3 |
+
+When something breaks, ask which step it was.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Learning every tool before building | Build the small version, then add one part at a time. |
+| Trusting what the browser sends | Check it again on the server. |
+| Skipping a checkpoint that almost works | The next one depends on it. |
 
 ## Key takeaways
 

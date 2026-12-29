@@ -2,7 +2,7 @@
 title: "Capstone: one case study"
 description: "Take a real problem from research to a tested design."
 order: 18
-minutes: 30
+minutes: 34
 level: "Intermediate"
 quiz:
   - question: "What makes a case study convincing?"
@@ -44,6 +44,29 @@ Solve a small real problem, such as booking at a local clinic or tracking orders
 ## Stretch
 
 Build the key screen in HTML and CSS. It shows a skill many designers do not have.
+
+## Worked example
+
+The case as a one page outline. Write yours the same way, then add pictures:
+
+```text
+Title:    Showing tenants what is still missing
+My part:  research, design and a coded prototype (practice project)
+Problem:  many applications never finished
+Learned:  people did not know what had arrived
+Options:  checklist, one step at a time, progress bar
+Changed:  after testing, the whole row became the button
+Result:   what you measured, or what you would measure
+Next:     phone photos, once staff confirm they can read them
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Showing only final screens | Show what you tried and why you changed it. |
+| Claiming results you did not measure | Say what you would measure. |
+| Hiding that it was practice | Say so. Clear thinking still shows. |
 
 ## Key takeaways
 

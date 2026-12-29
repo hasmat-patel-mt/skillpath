@@ -2,7 +2,7 @@
 title: "How the web works"
 description: "Follow a page from its address to your screen."
 order: 1
-minutes: 10
+minutes: 14
 level: "Beginner"
 quiz:
   - question: "What does DNS do?"
@@ -57,6 +57,57 @@ Cache-Control: max-age=3600
 ## Domains and hosting
 
 A **domain** is the name you rent. **Hosting** is where the files or application run. A **CDN** keeps copies close to visitors so pages load sooner.
+
+## Worked example
+
+See four status codes for yourself. Save as `status.mjs` and run `node status.mjs`:
+
+```js
+import { createServer } from 'node:http';
+
+const server = createServer((request, response) => {
+  if (request.url === '/old-rooms') return response.writeHead(301, { location: '/rooms' }).end();
+  if (request.url !== '/rooms') return response.writeHead(404).end('Not found');
+
+  const version = '"v1"'; // an ETag: the label of this copy of the page
+  if (request.headers['if-none-match'] === version) return response.writeHead(304).end();
+  response.writeHead(200, { 'content-type': 'text/html', etag: version }).end('<h1>Rooms</h1>');
+});
+
+await new Promise((resolve) => server.listen(0, resolve));
+const base = `http://localhost:${server.address().port}`;
+
+async function ask(path, headers = {}) {
+  const response = await fetch(base + path, { headers, redirect: 'manual' });
+  console.log(path.padEnd(11), response.status, response.headers.get('location') ?? '');
+}
+
+await ask('/rooms');
+await ask('/rooms', { 'if-none-match': '"v1"' }); // "I already have this copy"
+await ask('/old-rooms');
+await ask('/nothing');
+server.close();
+server.closeAllConnections();
+```
+
+You should see:
+
+```text
+/rooms      200 
+/rooms      304 
+/old-rooms  301 /rooms
+/nothing    404
+```
+
+The second request says “I already have version 1”, so the server answers 304 and sends nothing again.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Refreshing and thinking nothing changed | Check the Network tab: the file may come from the cache. |
+| Treating every error as a browser problem | 4xx points at the request, 5xx at the server. |
+| Using 302 for a permanent move | Use 301, so links and search engines follow. |
 
 ## Key takeaways
 
