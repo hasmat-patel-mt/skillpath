@@ -175,6 +175,7 @@ a.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .prose-lesson ol > li + li { margin-top: 0.9rem; }
 .prose-lesson li::marker { color: var(--brand); }
 .prose-lesson :not(pre) > code {
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 0.88em;
   background: var(--bg-soft);

@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import { getSortedLessons } from '../lib/lessons';
 import { SITE_NAME } from '../data/site';
+import { AI_COURSES } from '../data/ai-courses';
 
 const lessons = await getSortedLessons();
 const path = Astro.url.pathname;
@@ -12,6 +13,7 @@ const [first, ...others] = word.split(/(?=[A-Z])/);
 const links = [
   { href: '/', label: 'Home' },
   { href: '/courses/', label: 'Courses' },
+  { href: '/ai-courses/', label: 'AI Courses' },
 ];
 // The Astro course's own menu, shown under the header on its pages.
 const astroLinks = [
@@ -22,7 +24,11 @@ const astroLinks = [
 ];
 const inAstro = astroLinks.some((l) => path.startsWith(l.href));
 // Astro and English are courses, so their pages count as part of Courses.
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href) || (href === '/courses/' && (inAstro || path.startsWith('/english/'))));
+const inAi = path.startsWith('/ai-courses/') || AI_COURSES.some((id) => path.startsWith(`/courses/${id}/`));
+const isActive = (href: string) =>
+  href === '/' ? path === '/'
+  : href === '/ai-courses/' ? inAi
+  : (path.startsWith(href) && !inAi) || inAstro || path.startsWith('/english/');
 ---
 
 <header class="sticky top-0 z-50 border-b border-line bg-bg" data-lesson-ids={lessons.map((l) => l.id).join(',')}>
@@ -35,14 +41,14 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       </span>
     </a>
 
-    <nav aria-label="Main" class="flex items-center max-sm:ml-auto sm:absolute sm:left-1/2 sm:-translate-x-1/2 sm:gap-1">
+    <nav aria-label="Main" class="flex items-center max-sm:ml-auto sm:gap-1 md:absolute md:left-1/2 md:-translate-x-1/2">
       {
         links.map((l) => (
           <a
             href={l.href}
             aria-current={isActive(l.href) ? 'page' : undefined}
             class:list={[
-              'whitespace-nowrap rounded-md px-1.5 py-1.5 text-[0.8125rem] font-semibold no-underline transition-colors hover:text-brand sm:px-2.5 sm:text-[0.9rem]',
+              'whitespace-nowrap rounded-md px-1.5 py-1.5 text-[0.8125rem] font-semibold no-underline transition-colors hover:text-brand pointer-coarse:py-3 sm:px-2.5 sm:text-[0.9rem]',
               // The logo already links home, so drop this on phones to keep the bar from overflowing.
               l.href === '/' && 'hidden sm:block',
               isActive(l.href) ? 'text-brand' : 'text-ink',

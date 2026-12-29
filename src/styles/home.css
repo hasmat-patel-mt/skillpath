@@ -9,7 +9,7 @@ body:has(.v) header[data-lesson-ids] nav a { color: #fff; border-radius: 0.4rem;
 body:has(.v) header[data-lesson-ids] nav a[aria-current='page'] { background: #fff; color: #0a0f2e; }
 body:has(.v) header[data-lesson-ids] .header-cta { background: #fff; color: #0a0f2e; }
 
-.v { color: #fff; overflow: hidden; }
+.v { color: #fff; overflow: clip; }
 .v :is(h1, h2, h3) { margin: 0; font-family: var(--font-onest), sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 1.06; }
 .v p { margin: 0; }
 .v section.v-hero { position: relative; display: flex; flex-direction: column; align-items: center; padding: clamp(3.5rem, 8vw, 7rem) 1rem 0; text-align: center; }

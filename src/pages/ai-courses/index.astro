@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CourseList from '../../components/CourseList.astro';
+---
+
+<BaseLayout title="AI Courses" description="Courses on building with AI: AI engineering, AI engineering with JavaScript, AI-assisted web design and Webflow with AI.">
+  <header class="course-hero">
+    <div class="container-page">
+      <h1>AI Courses</h1>
+      <p class="course-hero__text">Build apps and websites with AI. Pick by what you want to make: AI features in software, or sites designed and built with AI tools.</p>
+    </div>
+  </header>
+
+  <div class="panels">
+    <div class="container-page pb-12">
+      <CourseList kind="ai" />
+      <p class="mt-8 text-ink-soft">New to programming or web work? Start with the <a class="text-link" href="/courses/">other courses</a>.</p>
+    </div>
+  </div>
+</BaseLayout>

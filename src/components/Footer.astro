@@ -8,7 +8,7 @@ const year = new Date().getFullYear();
 const modules = await getModules();
 
 const columns = [
-  { title: 'Courses', links: [['All courses', '/courses/'], ['Astro', '/astro/'], ['English practice', '/english/'], ...TRACKS.map((t) => [t.title, `/courses/${t.id}/`])] },
+  { title: 'Courses', links: [['All courses', '/courses/'], ['AI Courses', '/ai-courses/'], ['Astro', '/astro/'], ['English practice', '/english/'], ...TRACKS.map((t) => [t.title, `/courses/${t.id}/`])] },
   { title: 'Astro course', links: [['All lessons', '/lessons/'], ['Cheat sheet', '/cheatsheet/'], ['Questions & answers', '/qa/'], ...modules.filter((m) => m.lessons.length).map((m) => [m.title, `/lessons/${m.lessons[0].id}/`])] },
   { title: 'Documentation', links: [['Astro', 'https://docs.astro.build'], ['Sanity', 'https://www.sanity.io/docs'], ['Tailwind CSS', 'https://tailwindcss.com/docs']] },
 ];

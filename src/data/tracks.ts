@@ -2,7 +2,7 @@
 // Lessons live in src/content/tracks/<course id>/.
 
 export interface Track {
-  id: 'from-html' | 'typescript' | 'front-end' | 'react' | 'nextjs' | 'react-native' | 'python' | 'full-stack' | 'ai-engineering' | 'fde-engineering' | 'software-engineering' | 'system-design' | 'product-design' | 'ui-design' | 'ai-javascript' | 'wordpress' | 'wordpress-acf';
+  id: 'from-html' | 'typescript' | 'front-end' | 'react' | 'nextjs' | 'react-native' | 'python' | 'full-stack' | 'ai-engineering' | 'fde-engineering' | 'software-engineering' | 'system-design' | 'product-design' | 'ui-design' | 'ai-javascript' | 'ai-web-design' | 'figma-web' | 'brand-design' | 'threejs' | 'shopify-store' | 'webflow' | 'wordpress' | 'wordpress-acf';
   /** A preparation course, not one of the three roles. */
   bridge?: boolean;
   title: string;
@@ -209,6 +209,84 @@ export const TRACKS: Track[] = [
       'Build a streaming chat screen and route',
       'Let a model use tools, with limits and approvals',
       'Test answers and control cost before launch',
+    ],
+  },
+  {
+    id: 'ai-web-design',
+    hours: [50, 70],
+    title: 'AI-assisted web design',
+    summary: 'Take a site from brief to live with Claude Design, Claude Code and Figma, with AI imagery and video, three worked projects and client handover.',
+    before: 'You know HTML and CSS. If layout and type are new to you, take the interface design course first.',
+    outcomes: [
+      'Turn a brief into content and a clear visual direction',
+      'Build a site from a design with Claude Code in small, checked steps',
+      'Use AI imagery honestly and within its licence',
+      'Publish on a domain and hand the site to a client',
+    ],
+  },
+  {
+    id: 'figma-web',
+    hours: [35, 50],
+    title: 'Figma for web developers',
+    summary: 'Auto layout, grid, variables, components, prototypes and handoff in Figma, then turn the design into HTML and CSS.',
+    before: 'You know HTML and CSS. No Figma experience needed. A free account is enough for most lessons.',
+    outcomes: [
+      'Lay out responsive screens with auto layout and grid',
+      'Build components with variants and variables',
+      'Read a design file and hand off your own',
+      'Turn a design into accessible HTML and CSS',
+    ],
+  },
+  {
+    id: 'brand-design',
+    hours: [40, 60],
+    title: 'Brand design',
+    summary: 'Strategy, naming, creative direction, logo, colour and type, guidelines and client projects.',
+    before: 'No design experience needed. The interface design course helps with type and colour.',
+    outcomes: [
+      'Turn client conversations into a short brand strategy',
+      'Design and test a logo and visual identity',
+      'Write guidelines and deliver usable files',
+      'Run and finish a brand project with a client',
+    ],
+  },
+  {
+    id: 'threejs',
+    hours: [40, 60],
+    title: '3D on the web with Three.js',
+    summary: 'Scenes, lights, models, animation and interaction, then make it fast, accessible and ready to publish.',
+    before: 'You are comfortable with JavaScript. Take the JavaScript course first if you are not.',
+    outcomes: [
+      'Build and light a 3D scene that fits any screen',
+      'Load models and let people explore them',
+      'Keep it fast, with a fallback for everyone',
+      'Publish a 3D product page',
+    ],
+  },
+  {
+    id: 'shopify-store',
+    hours: [40, 60],
+    title: 'Headless online stores with Shopify',
+    summary: 'Build a Next.js storefront on Shopify: products, variants, cart, checkout and launch.',
+    before: 'You know React and some Next.js. Take those courses first if you do not.',
+    outcomes: [
+      'Query products with the Storefront API and keep tokens secret',
+      'Build product pages and a working cart',
+      'Send shoppers to Shopify checkout and test the whole path',
+      'Launch and hand a store to its owner',
+    ],
+  },
+  {
+    id: 'webflow',
+    hours: [30, 45],
+    title: 'Webflow with AI',
+    summary: 'Layout, classes, CMS and publishing in Webflow, plus its AI site builder, code components and AI search.',
+    before: 'You know basic HTML and CSS.',
+    outcomes: [
+      'Build responsive pages with clean classes and a CMS',
+      'Use AI tools and check what they produce',
+      'Add code components where the canvas is not enough',
+      'Publish a site a client can edit',
     ],
   },
   {

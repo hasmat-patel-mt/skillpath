@@ -95,6 +95,38 @@ export const ROLES_BY_COURSE: Record<string, Role[]> = {
     r('Solutions engineer', 'Shows and adapts a product for customers.', 'Communication and demos.'),
     r('Implementation engineer', 'Integrates and configures software.', 'APIs and data handling.'),
   ],
+  'ai-web-design': [
+    r('Web designer and builder', 'Takes small sites from brief to live.', 'A portfolio of live sites.'),
+    r('Design engineer', 'Works across design and front-end code.', 'Strong code and design examples.'),
+    r('UI developer', 'Turns designs into working pages.', 'CSS, JavaScript and accessibility.'),
+    r('Freelance website specialist', 'Delivers and maintains sites for businesses.', 'Client communication and clear scopes.'),
+  ],
+  'figma-web': [
+    r('UI developer', 'Builds interfaces from design files.', 'HTML, CSS, JavaScript and accessibility.'),
+    r('Design engineer', 'Works in both the design file and the code.', 'Examples of each side.'),
+    r('Design system developer', 'Keeps components matched in Figma and code.', 'A component library you built.'),
+    r('Front-end developer', 'Works closely with designers.', 'A framework and a portfolio.'),
+  ],
+  'brand-design': [
+    r('Brand designer', 'Creates identities and their rules.', 'A portfolio of identity case studies.'),
+    r('Visual designer', 'Designs campaigns, pages and graphics.', 'Strong type, colour and layout.'),
+    r('Web and brand freelancer', 'Delivers identity and website together.', 'Client communication and clear scopes.'),
+  ],
+  threejs: [
+    r('Creative developer', 'Builds interactive and animated sites.', 'Published demos that load fast.'),
+    r('Front-end developer (3D)', 'Adds product viewers and 3D sections.', 'Strong JavaScript and performance work.'),
+    r('WebGL developer', 'Builds 3D tools and experiences.', 'Shader and maths skills beyond this course.'),
+  ],
+  'shopify-store': [
+    r('Shopify developer', 'Builds and maintains online stores.', 'Theme knowledge as well as headless.'),
+    r('Front-end developer (e-commerce)', 'Improves product and cart pages.', 'React and a working store to show.'),
+    r('Headless commerce developer', 'Builds custom storefronts on commerce APIs.', 'Next.js, GraphQL and testing.'),
+  ],
+  webflow: [
+    r('Webflow developer', 'Builds marketing and content sites.', 'Live sites with clean classes and a CMS.'),
+    r('Web designer', 'Designs and builds sites for clients.', 'Design skill and a portfolio.'),
+    r('Website specialist', 'Keeps a company site current and fast.', 'Content, SEO and accessibility habits.'),
+  ],
   'ui-design': [
     r('Web and digital interface designer', 'Designs screens and interactions.', 'A portfolio with case studies.'),
     r('UI designer', 'Designs visuals and components.', 'Figma and accessibility.'),
@@ -128,6 +160,12 @@ export const KEYWORDS: Record<string, string[]> = {
   'ai-javascript': k('AI Engineer, Full Stack AI Engineer, Generative AI Developer, LLM Engineer, Applied AI Engineer, AI Agent Developer, AI Front End Engineer, TypeScript AI Engineer'),
   'ai-engineering': k('AI Engineer, Applied AI Engineer, Generative AI Engineer, LLM Engineer, RAG Engineer, AI Agent Engineer, AI Software Engineer, AI Evaluation Engineer'),
   'fde-engineering': k('Forward Deployed Engineer, Forward Deployed AI Engineer, AI Solutions Engineer, Solutions Engineer, Deployment Engineer, Customer Engineer, AI Technical Consultant, Field Engineer'),
+  'ai-web-design': k('Web Designer, Website Designer, Web Designer/Developer, Design Engineer, UI Developer, Front End Developer, Landing Page Designer, AI Web Designer'),
+  'figma-web': k('UI Developer, UI Engineer, Design Engineer, UX Engineer, Design System Developer, Front End Developer, Web Developer'),
+  'brand-design': k('Brand Designer, Visual Designer, Graphic Designer, Identity Designer, Logo Designer, Junior Brand Designer, Web and Brand Designer'),
+  threejs: k('Creative Developer, Three.js Developer, WebGL Developer, Front End Developer (Three.js), Interactive Developer, Creative Technologist'),
+  'shopify-store': k('Shopify Developer, Shopify Theme Developer, Headless Commerce Developer, E-commerce Developer, Front End Developer (E-commerce), Next.js Developer'),
+  webflow: k('Webflow Developer, Webflow Designer, No-Code Developer, Web Designer, Marketing Web Developer, Website Specialist'),
   'ui-design': k('UI Designer, Web Designer, Interface Designer, UI/UX Designer, Visual Designer, Interaction Designer, Design System Designer, UX Engineer, UI Developer'),
   'product-design': k('Product Designer, Senior Product Designer, UX Designer, UI/UX Designer, UX Researcher, Interaction Designer, UX Engineer'),
 };

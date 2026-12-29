@@ -30,6 +30,12 @@ export const OUTLOOK: Record<string, Outlook> = {
   'ai-engineering': { y2027: 5, y2028: 5, why: 'Demand for building with AI models is high and rising. The tools change quickly, so keep learning.' },
   'fde-engineering': { y2027: 4, y2028: 3, why: 'US job postings rose very fast in 2026, from a small base. It is too early to say whether that lasts.', source: { label: 'Dexity: FDE hiring report 2026', url: 'https://dexity.com/intel/fde-hiring-report-2026' } },
   'ai-javascript': { y2027: 4, y2028: 4, why: 'AI features are being added to web apps, and TypeScript ranked first by contributors on GitHub in 2026. Python still leads in AI roles, so learn to read it too.', source: octoverse },
+  'ai-web-design': { y2027: 4, y2028: 3, why: 'Teams want sites made faster now. The same tools make simple sites cheaper, so taste, accessibility and code skills are what keep the work valuable.', source: blsWeb },
+  'figma-web': { y2027: 3, y2028: 3, why: 'Figma is widely used for interface design, but it is a tool skill. It counts for more next to code or design judgment.', source: blsWeb },
+  'brand-design': { y2027: 3, y2028: 3, why: 'Businesses keep needing an identity, but AI makes generic logos cheap. Strategy and judgment are what people pay for.' },
+  threejs: { y2027: 3, y2028: 3, why: 'A specialist skill with a smaller job market than general front-end work. It helps you stand out where sites compete on experience.' },
+  'shopify-store': { y2027: 3, y2028: 3, why: 'Online stores keep needing developers, but headless builds are a smaller slice of that work than themes, so learn themes too.' },
+  webflow: { y2027: 3, y2028: 3, why: 'Used by marketing teams and agencies. AI builders make simple sites cheaper, so clean structure and code skills matter.' },
   'ui-design': { y2027: 3, y2028: 3, why: 'Web and digital interface designer jobs are projected to grow 6% over 2025–35, faster than average. AI speeds up drawing screens, so accessibility, systems and code knowledge set you apart.', source: blsWeb },
   'product-design': { y2027: 3, y2028: 3, why: 'Web and digital interface designer jobs are projected to grow 6% over 2025–35. AI speeds up screen work, so research and judgement count most.', source: blsWeb },
 };

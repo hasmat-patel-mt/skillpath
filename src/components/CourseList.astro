@@ -1,27 +1,35 @@
 ---
-/** One card per course. Used by the home page and /courses/. */
+/**
+ * The course browser: optional Courses / AI Courses tabs, search, group filters,
+ * then one card per course. Used by the home page, /courses/ and /ai-courses/.
+ */
 import { Icon } from 'astro-icon/components';
 import ProgressBar from './ProgressBar.astro';
 import Rating from './Rating.astro';
 import { OUTLOOK } from '../data/outlook';
+import { AI_COURSES } from '../data/ai-courses';
 import { getTracks } from '../lib/tracks';
 import { approxMinutes, getSortedLessons } from '../lib/lessons';
 
 interface Props {
   /** Include the preparation course (/courses/ shows it in its own banner). */
   bridge?: boolean;
-  /** Sort the courses under headings, each group in a suggested learning order. */
+  /** Sort the courses under headings, with search and group filters above. */
   grouped?: boolean;
+  /** Which courses to show: everything, only the AI ones, or the rest. */
+  kind?: 'all' | 'ai' | 'other';
+  /** Hold both lists and switch between them with Courses / AI Courses tabs. */
+  tabs?: boolean;
 }
-const { bridge = false, grouped = false } = Astro.props;
+const { bridge = false, grouped = false, kind = 'all', tabs = false } = Astro.props;
 
 // Courses are named by the last part of their address.
 const GROUPS = [
-  { id: 'web', title: 'Web development', text: 'Pages and apps people use in a browser or on a phone.', courses: ['from-html', 'wordpress', 'wordpress-acf', 'front-end', 'typescript', 'react', 'nextjs', 'astro', 'react-native'] },
-  { id: 'back-end', title: 'Programming and back end', text: 'Servers, data and the systems behind the screen.', courses: ['python', 'full-stack', 'system-design'] },
-  { id: 'roles', title: 'Engineering roles', text: 'Courses that lead to a job title.', courses: ['software-engineering', 'ai-javascript', 'ai-engineering', 'fde-engineering'] },
-  { id: 'design', title: 'Design', text: 'Deciding what to build and how it should work.', courses: ['ui-design', 'product-design'] },
-  { id: 'english', title: 'Language', text: 'Practise the English you need for work and interviews.', courses: ['english'] },
+  { id: 'web', chip: 'Web', title: 'Web development', text: 'Pages and apps people use in a browser or on a phone.', courses: ['from-html', 'wordpress', 'wordpress-acf', 'front-end', 'typescript', 'react', 'nextjs', 'astro', 'react-native', 'threejs', 'shopify-store', 'webflow'] },
+  { id: 'back-end', chip: 'Back end', title: 'Programming and back end', text: 'Servers, data and the systems behind the screen.', courses: ['python', 'full-stack', 'system-design'] },
+  { id: 'roles', chip: 'Engineering', title: 'Engineering roles', text: 'Courses that lead to a job title.', courses: ['software-engineering', 'ai-javascript', 'ai-engineering', 'fde-engineering'] },
+  { id: 'design', chip: 'Design', title: 'Design', text: 'Deciding what to build and how it should work.', courses: ['ui-design', 'figma-web', 'ai-web-design', 'brand-design', 'product-design'] },
+  { id: 'english', chip: 'Language', title: 'Language', text: 'Practise the English you need for work and interviews.', courses: ['english'] },
 ];
 
 const lessons = await getSortedLessons();
@@ -29,108 +37,221 @@ const tracks = (await getTracks()).filter((t) => bridge || !t.bridge);
 const meta = (list: typeof lessons | Awaited<ReturnType<typeof getTracks>>[number]['lessons']) =>
   `${list.length} lessons · about ${approxMinutes(list)} minutes`;
 
-const courses = [
+const all = [
   { title: 'Astro', summary: 'Build fast websites: components, routing, content collections, islands and deployment.', meta: meta(lessons), href: '/astro/', ids: lessons.map((l) => l.id) },
   { title: 'English practice', summary: 'Daily practice in speaking, writing, listening, grammar, reading, words, interviews and IELTS.', meta: '13 practice sections · a 1-year plan', href: '/english/', ids: undefined },
   ...tracks.map((t) => ({ title: t.title, summary: t.summary, meta: meta(t.lessons), href: `/courses/${t.id}/`, ids: t.lessons.map((l) => l.id) })),
 ];
+type Course = (typeof all)[number];
 
 const slug = (href: string) => href.split('/').filter(Boolean).pop()!;
-const groups = grouped
-  ? GROUPS.map((g) => ({ ...g, list: g.courses.map((id) => courses.find((c) => slug(c.href) === id)).filter((c) => c !== undefined) }))
-  : [{ id: 'all', title: '', text: '', list: courses }];
-// A course added later and not yet put in a group still shows.
-const rest = grouped ? courses.filter((c) => !GROUPS.some((g) => g.courses.includes(slug(c.href)))) : [];
-if (rest.length) groups.push({ id: 'more', title: 'More courses', text: '', courses: [], list: rest });
-const Title = grouped ? 'h3' : 'h2';
+const pick = (which: 'all' | 'ai' | 'other'): Course[] =>
+  which === 'ai' ? AI_COURSES.map((id) => all.find((c) => slug(c.href) === id)).filter((c) => c !== undefined)
+  : which === 'other' ? all.filter((c) => !AI_COURSES.includes(slug(c.href)))
+  : all;
+
+const flat = (list: Course[]) => [{ id: 'all', chip: '', title: '', text: '', list }];
+const byGroup = (courses: Course[]) => {
+  const groups = GROUPS.map((g) => ({ ...g, list: g.courses.map((id) => courses.find((c) => slug(c.href) === id)).filter((c) => c !== undefined) })).filter((g) => g.list.length > 0);
+  // A course added later and not yet put in a group still shows.
+  const rest = courses.filter((c) => !GROUPS.some((g) => g.courses.includes(slug(c.href))));
+  if (rest.length) groups.push({ id: 'more', chip: 'More', title: 'More courses', text: '', courses: [], list: rest });
+  return groups;
+};
+
+const emptyHint = (other: string) => `No course matches. Try a shorter word, or look under ${other}.`;
+const first = tabs ? pick('other') : pick(kind);
+const panels = [
+  { id: 'courses', label: 'Courses', empty: kind === 'all' && !tabs ? 'No course matches. Try a shorter word.' : emptyHint('AI Courses'), groups: grouped ? byGroup(first) : flat(first) },
+  ...(tabs ? [{ id: 'ai', label: 'AI Courses', empty: emptyHint('Courses'), groups: flat(pick('ai')) }] : []),
+];
+const chips = grouped ? panels[0].groups : [];
 ---
 
-{grouped && (
-  <div class="courses__search">
-    <label for="course-search">Find a course</label>
-    <input id="course-search" type="search" placeholder="Try WordPress, React or English" autocomplete="off" />
-    <p id="course-found" role="status"></p>
-  </div>
-)}
+<div class="browser" data-browser>
+  {grouped && (
+    <div class="browser__bar">
+      <div class="browser__row">
+        {tabs && (
+          <div class="browser__tabs" role="tablist" aria-label="Course type">
+            {panels.map((p, i) => (
+              <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? undefined : -1}>{p.label}</button>
+            ))}
+          </div>
+        )}
+        <input type="search" class="browser__search" aria-label="Find a course" placeholder="Find a course" autocomplete="off" />
+      </div>
+      <div class="browser__row browser__filters">
+        <div class="browser__chips" role="group" aria-label="Filter by group">
+          <button type="button" data-group="all" aria-pressed="true">All</button>
+          {chips.map((g) => <button type="button" data-group={g.id} aria-pressed="false">{g.chip}</button>)}
+        </div>
+        <p class="browser__count" aria-live="polite">{first.length} courses</p>
+      </div>
+    </div>
+  )}
 
-{grouped && <p class="courses__note">Demand outlook is our own estimate of how much each skill will be wanted, from 1 (low) to 5 (high). It is not a promise. Each course page gives the reason.</p>}
+  {panels.map((p, i) => (
+    <div data-panel={p.id} data-empty={p.empty} id={`panel-${p.id}`} role={tabs ? 'tabpanel' : undefined} aria-labelledby={tabs ? `tab-${p.id}` : undefined} hidden={i > 0}>
+      {p.groups.map((g) => {
+        const Title = g.title ? 'h3' : 'h2';
+        return (
+          <section data-group={g.id} aria-labelledby={g.title ? g.id : undefined}>
+            {g.title && (
+              <header class="courses__group">
+                <h2 id={g.id}>{g.title}</h2>
+                {g.text && <p>{g.text}</p>}
+              </header>
+            )}
+            <ul class="courses">
+              {g.list.map((c) => (
+                <li class="card courses__card">
+                  <Title>{c.title}</Title>
+                  <p>{c.summary}</p>
+                  <p class="courses__meta">{c.meta}</p>
+                  {OUTLOOK[slug(c.href)] && (
+                    <div class="courses__outlook">
+                      <span>Demand outlook</span>
+                      <Rating year={2027} score={OUTLOOK[slug(c.href)].y2027} />
+                      <Rating year={2028} score={OUTLOOK[slug(c.href)].y2028} />
+                    </div>
+                  )}
+                  {c.ids && <ProgressBar total={c.ids.length} ids={c.ids} label="Your progress" unit=" complete" />}
+                  <a href={c.href} class="text-link">Open the course<span class="sr-only">: {c.title}</span> <Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  ))}
 
-{grouped && (
-  <nav aria-label="Course groups" class="courses__jump">
-    {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
-  </nav>
-)}
-
-{groups.map((g) => (
-  <section aria-labelledby={grouped ? g.id : undefined}>
-    {grouped && (
-      <header class="courses__group">
-        <h2 id={g.id}>{g.title}</h2>
-        {g.text && <p>{g.text}</p>}
-      </header>
-    )}
-    <ul class="courses">
-      {g.list.map((c) => (
-        <li class="card courses__card">
-          <Title>{c.title}</Title>
-          <p>{c.summary}</p>
-          <p class="courses__meta">{c.meta}</p>
-          {OUTLOOK[slug(c.href)] && (
-            <div class="courses__outlook">
-              <span>Demand outlook</span>
-              <Rating year={2027} score={OUTLOOK[slug(c.href)].y2027} />
-              <Rating year={2028} score={OUTLOOK[slug(c.href)].y2028} />
-            </div>
-          )}
-          {c.ids && <ProgressBar total={c.ids.length} ids={c.ids} label="Your progress" unit=" complete" />}
-          <a href={c.href} class="text-link">Open the course<span class="sr-only">: {c.title}</span> <Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
-        </li>
-      ))}
-    </ul>
-  </section>
-))}
+  {(grouped || kind === 'ai') && <p class="browser__note">Demand ratings are our own estimate, not a promise. Each course page gives the reason.</p>}
+</div>
 
 <script>
-  const search = document.querySelector<HTMLInputElement>('#course-search');
-  search?.addEventListener('input', () => {
-    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    let found = 0;
-    document.querySelectorAll<HTMLElement>('.courses__card').forEach((card) => {
-      const text = (card.textContent ?? '').toLowerCase();
-      card.hidden = !words.every((w) => text.includes(w));
-      if (!card.hidden) found++;
+  const root = document.querySelector<HTMLElement>('[data-browser]');
+  const search = root?.querySelector<HTMLInputElement>('.browser__search');
+  if (root && search) {
+    const count = root.querySelector<HTMLElement>('.browser__count')!;
+    const chipBar = root.querySelector<HTMLElement>('.browser__chips')!;
+    const chips = [...chipBar.querySelectorAll<HTMLButtonElement>('button')];
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    let group = 'all';
+
+    // Show the cards that match the search and the chosen group, in the open tab.
+    const update = () => {
+      const panel = panels.find((p) => !p.hidden)!;
+      const filtering = panel === panels[0];
+      const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let found = 0;
+      panel.querySelectorAll<HTMLElement>('section').forEach((section) => {
+        const inGroup = !filtering || group === 'all' || section.dataset.group === group;
+        let shown = 0;
+        section.querySelectorAll<HTMLElement>('.courses__card').forEach((card) => {
+          const text = (card.textContent ?? '').toLowerCase();
+          card.hidden = !words.every((w) => text.includes(w));
+          if (!card.hidden) shown++;
+        });
+        section.hidden = !inGroup || shown === 0;
+        if (inGroup) found += shown;
+      });
+      chipBar.hidden = !filtering;
+      count.toggleAttribute('data-none', found === 0);
+      count.textContent = found ? `${found} ${found === 1 ? 'course' : 'courses'}`
+        : filtering && group !== 'all' ? 'No match here. Try “All”.'
+        : panel.dataset.empty!;
+    };
+
+    // After the list gets shorter, do not leave the reader below it.
+    const keepInView = () => {
+      if (root.getBoundingClientRect().top < 0) root.scrollIntoView();
+    };
+
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+      group = chip.dataset.group!;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      update();
+      keepInView();
+    }));
+
+    const select = (tab: HTMLButtonElement) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+      update();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => { select(tab); keepInView(); });
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        select(next);
+        next.focus();
+      });
     });
-    document.querySelectorAll('.courses').forEach((list) => {
-      const section = list.closest('section');
-      if (section) section.hidden = !list.querySelector('.courses__card:not([hidden])');
-    });
-    document.querySelector('#course-found')!.textContent = words.length ? (found ? `${found} found` : 'No course matches. Try a shorter word.') : '';
-  });
+
+    search.addEventListener('input', () => { update(); keepInView(); });
+    // #ai-courses opens the second tab; a restored search box filters straight away.
+    if (location.hash === '#ai-courses' && tabs[1]) select(tabs[1]);
+    else if (search.value) update();
+  }
 </script>
 
 <style>
-  .courses__search { margin-top: var(--space-4); max-width: 26rem; }
-  .courses__search label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-1); }
-  .courses__search input { width: 100%; padding: 0.6rem 0.9rem; border: 1px solid var(--line-input); border-radius: var(--radius-full); background: var(--bg); color: var(--ink); }
-  .courses__search p { margin: var(--space-1) 0 0; font-size: 0.875rem; color: var(--ink-faint); }
-  .courses__card[hidden], section[hidden] { display: none; }
-  @media (max-width: 640px) {
-    .courses__card { gap: var(--space-2); padding: var(--space-3); }
-    .courses__card p:not(.courses__meta) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  }
-  .courses { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+  .browser__bar { position: sticky; top: 4rem; z-index: 30; padding-block: 0.75rem; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .browser__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .browser__filters { margin-top: 0.75rem; }
+  .browser__tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--line); border-radius: var(--radius-full); background: var(--bg-elev); }
+  .browser__tabs button { min-height: 2.5rem; padding: 0.4rem 1.1rem; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--ink); font-weight: 700; cursor: pointer; }
+  .browser__tabs button[aria-selected='true'] { background: var(--brand); color: #fff; }
+  .browser__search { flex: 1 1 12rem; max-width: 22rem; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--line-input); border-radius: var(--radius-full); background: var(--bg); color: var(--ink); }
+  .browser__tabs + .browser__search { margin-left: auto; }
+  .browser__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .browser__chips[hidden] { display: none; }
+  .browser__chips button { min-height: 2.25rem; padding: 0.35rem 0.9rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: var(--bg); color: var(--ink); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+  .browser__chips button:hover { border-color: var(--brand); }
+  .browser__chips button[aria-pressed='true'] { border-color: var(--brand); background: var(--brand); color: #fff; }
+  .browser button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .browser__count { margin: 0 0 0 auto; font-size: 0.875rem; color: var(--ink-faint); }
+  .browser__note { margin: var(--space-4) 0 0; font-size: 0.875rem; color: var(--ink-faint); }
+
+  [data-panel] section { margin-top: var(--space-4); }
+  section[hidden], .courses__card[hidden] { display: none; }
+  .courses { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
   .courses__card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
   .courses__card :is(h2, h3) { margin: 0; font-size: 1.4rem; font-weight: 700; line-height: 1.25; }
-  .courses__jump { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
-  .courses__jump a { padding: 0.35rem 0.9rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); font-size: 0.875rem; font-weight: 600; color: var(--ink); text-decoration: none; }
-  .courses__jump a:hover { border-color: var(--brand); color: var(--brand); }
-  .courses__group { margin-top: var(--space-5); }
-  .courses__group h2 { margin: 0; font-size: 1.6rem; }
+  .courses__group { margin-top: 0; }
+  .courses__group h2 { margin: 0; font-size: 1.6rem; scroll-margin-top: 8rem; }
   .courses__group p { margin: var(--space-1) 0 0; color: var(--ink-soft); }
   .courses__group + .courses { margin-top: var(--space-3); }
   .courses__card p { margin: 0; color: var(--ink-soft); }
   .courses__card .courses__meta { margin-top: auto; font-size: 0.85rem; font-weight: 600; color: var(--ink-faint); }
   .courses__outlook { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.8rem; }
   .courses__outlook > span:first-child { flex-basis: 100%; font-weight: 700; color: var(--ink-soft); }
-  .courses__note { max-width: 42rem; margin: var(--space-3) 0 0; font-size: 0.875rem; color: var(--ink-faint); }
+
+  @media (max-width: 640px) {
+    .courses__card { gap: var(--space-2); padding: var(--space-3); }
+    .courses__card p:not(.courses__meta) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  }
+
+  /* Fingers need bigger targets. */
+  @media (pointer: coarse) {
+    .browser__tabs button, .browser__chips button { min-height: 2.75rem; }
+  }
+
+  /* Narrow or short screens: only the filters stay on screen, in one row you can swipe. */
+  @media (max-width: 640px), (max-height: 500px) {
+    .browser__bar { display: contents; }
+    .browser__filters { position: sticky; top: 4rem; z-index: 30; margin: 0; padding-block: 0.5rem; gap: 0.25rem; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .browser__row:first-child { padding-block: 0.5rem; }
+    .browser__chips { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; padding: 0.25rem; }
+    .browser__chips button { flex: none; }
+    .browser__count:not([data-none]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
 </style>

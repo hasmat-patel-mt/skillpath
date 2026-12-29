@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CourseLayout from '../../../components/CourseLayout.astro';
 import TrackList from '../../../components/TrackList.astro';
 import { KEYWORDS, ROLES_BY_COURSE } from '../../../data/roles';
+import { AI_COURSES } from '../../../data/ai-courses';
 import { TOOLS } from '../../../data/tools';
 import { OUTLOOK } from '../../../data/outlook';
 import { getTracks } from '../../../lib/tracks';
@@ -20,6 +21,7 @@ const modules = new Set(track.lessons.map((l) => l.data.section).filter(Boolean)
   <CourseLayout
     crumb={{ href: '/courses/switching-from-html/', label: 'Roadmap from HTML' }}
     title={track.title}
+    list={AI_COURSES.includes(track.id) ? { href: '/ai-courses/', label: 'AI Courses' } : undefined}
     summary={track.summary}
     before={track.before}
     outcomes={track.outcomes}

@@ -52,6 +52,9 @@ const { lessonId, quiz } = Astro.props;
 }
 
 <style is:global>
+  /* long code words must not push the page sideways on phones */
+  fieldset { min-width: 0; }
+  .quiz-option span:last-child { min-width: 0; overflow-wrap: anywhere; }
   .quiz-option {
     display: flex;
     align-items: center;
