@@ -2,7 +2,7 @@
 title: "Terminal, Node and npm"
 description: "Run JavaScript outside the browser and use other people's code."
 order: 7
-minutes: 11
+minutes: 13
 quiz:
   - question: "What is Node?"
     options: ["A way to run JavaScript outside a browser", "A type of HTML tag for loading scripts", "A company that hosts static websites"]
@@ -66,6 +66,38 @@ console.log(Email.safeParse('a@b.com').success); // true
 ## Save your history
 
 `git add` chooses what to save and `git commit` saves it. The software engineering course covers Git with a team.
+
+## Worked example
+
+A first tool that reads a file you name. Save as `words.js`, and put a sentence in `notes.txt`:
+
+```js
+import { readFileSync } from 'node:fs';
+
+const file = process.argv[2];
+if (!file) {
+  console.log('Usage: node words.js <file>');
+  process.exit(1);
+}
+
+const words = readFileSync(file, 'utf8').split(/\s+/).filter(Boolean);
+console.log(`${words.length} words`);
+```
+
+```bash
+node words.js notes.txt
+node words.js
+```
+
+The first counts the words. The second prints how to use it and ends with exit code 1.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Running the command in the wrong folder | Check with `pwd`. |
+| No message when an argument is missing | Say how to use it. |
+| Committing `node_modules` | List it in `.gitignore`. |
 
 ## Key takeaways
 

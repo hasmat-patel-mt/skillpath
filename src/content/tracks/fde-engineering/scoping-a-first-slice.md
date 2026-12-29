@@ -2,7 +2,7 @@
 title: "Scoping a first slice"
 description: "Pick something small that is real, useful and finished."
 order: 3
-minutes: 8
+minutes: 11
 quiz:
   - question: "What makes a good first release?"
     options: ["One narrow path that works end to end", "Every screen, with no data behind them", "The hardest part, finished on its own"]
@@ -50,6 +50,27 @@ Do the thing most likely to kill the project first. If nobody knows whether thei
 ## Changing the plan
 
 Requests will arrive. Add them to the list, say what they would push out, and let the customer choose. "Yes, and here is what moves" keeps trust better than a silent yes.
+
+## Worked example
+
+The one-page scope, filled in:
+
+```text
+Problem:        staff spend 20 minutes a claim finding policy wording
+First path:     home policies only, two clerks, a person checks each answer
+Out of scope:   other policy types, sending letters
+Success:        under 10 minutes a claim, checked after four weeks
+Risks:          we may not be able to read the old documents
+Needed:         50 sample policies and a test login, by Friday week
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| No “out of scope” line | Write what you will not do. |
+| Screens first, data later | Test the riskiest part first. |
+| Success with no number | Agree one. |
 
 ## Key takeaways
 

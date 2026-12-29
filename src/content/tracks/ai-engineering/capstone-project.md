@@ -2,7 +2,7 @@
 title: "Capstone: an assistant that answers from documents"
 description: "A complete AI feature with sources, evals, limits and a measured cost."
 order: 16
-minutes: 25
+minutes: 31
 level: "Intermediate"
 quiz:
   - question: "What should the assistant do when the documents do not cover a question?"
@@ -62,6 +62,51 @@ For each, record which document should be found. Then you can tell a search fail
 | What does one question cost? | You know, from your logs |
 | What can a malicious document make it do? | Nothing without a person's approval |
 | What did you try that did not help? | You have an example |
+
+## Worked example
+
+Tell a search failure from an answering failure. Save as `run-evals.ts`, and replace `app` with your own:
+
+```ts
+const cases = [
+  { question: 'How many leave days do I get?', doc: 'leave.md', answer: '20' },
+  { question: 'Where do broken laptops go?', doc: 'it.md', answer: 'floor two' },
+  { question: 'Is there a gym?', doc: null, answer: 'do not say' },
+];
+
+// stands for your app: it returns what it found and what it said
+async function app(question: string): Promise<{ found: string[]; text: string }> {
+  if (/leave/i.test(question)) return { found: ['leave.md'], text: 'You get 20 days.' };
+  if (/laptop/i.test(question)) return { found: ['leave.md'], text: 'The documents do not say.' };
+  return { found: [], text: 'The documents do not say.' };
+}
+
+for (const c of cases) {
+  const { found, text } = await app(c.question);
+  const searchOk = c.doc === null || found.includes(c.doc);
+  const answerOk = text.toLowerCase().includes(c.answer);
+  const result = !searchOk ? 'search failed' : !answerOk ? 'answer failed' : 'ok';
+  console.log(result.padEnd(14), c.question);
+}
+```
+
+It prints:
+
+```text
+ok             How many leave days do I get?
+search failed  Where do broken laptops go?
+ok             Is there a gym?
+```
+
+The laptop question failed because the wrong document was found. Changing the prompt would not fix that.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Building the screen before the eval set | Write ten cases first. |
+| No “not in the documents” cases | Add them. |
+| Private documents | Use only what you may share. |
 
 ## Key takeaways
 

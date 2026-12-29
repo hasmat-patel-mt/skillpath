@@ -3,7 +3,7 @@ title: "Worked project: a lifestyle brand site"
 description: "Let the mood carry the page without hiding the shop."
 order: 16.2
 section: "Module 5: Projects"
-minutes: 12
+minutes: 17
 level: "Intermediate"
 quiz:
   - question: "Images are large and beautiful but the page is slow. What now?"
@@ -33,6 +33,36 @@ Mood comes from photography, type, space and rhythm more than effects. Alternate
 ## Build
 
 A strong first image with real text over a calm area, a four item collection, the maker's story, and a footer with delivery and returns.
+
+## Worked example
+
+Four products as one, two or four columns, never three and a lonely one. Save as `shop.html`:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  .collection { display: grid; gap: 1.5rem; grid-template-columns: 1fr; list-style: none; padding: 0; }
+  @media (min-width: 36em) { .collection { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64em) { .collection { grid-template-columns: repeat(4, 1fr); } }
+</style>
+
+<ul class="collection">
+  <li><h3>Vanilla</h3><p>$12</p></li>
+  <li><h3>Cedar</h3><p>$14</p></li>
+  <li><h3>Orange</h3><p>$12</p></li>
+  <li><h3>Winter spice</h3><p>$18</p></li>
+</ul>
+```
+
+Chrome shows 1, 2 and 4 columns at 360, 768 and 1200px.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Text over a busy part of a photo | Choose a calm area. |
+| Prices hidden until hover | Show them. |
+| Effects instead of good photos | Fix the photos first. |
 
 ## Key takeaways
 

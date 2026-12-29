@@ -2,7 +2,7 @@
 title: "Forms and validation"
 description: "Collect input, explain mistakes and send it safely."
 order: 10
-minutes: 13
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "Why check form data again on the server?"
@@ -82,6 +82,50 @@ export default function Profile() {
   );
 }
 ```
+
+## Worked example
+
+An action that checks the value and hands it back when it is wrong:
+
+`src/App.tsx`:
+
+```tsx
+import { useActionState } from 'react';
+
+type State = { saved: string[]; error: string; typed: string };
+
+async function save(previous: State, data: FormData): Promise<State> {
+  const typed = String(data.get('company'));
+  const company = typed.trim();
+  if (company.length < 2) return { ...previous, error: 'Enter the company name.', typed };
+  return { saved: [...previous.saved, company], error: '', typed: '' };
+}
+
+export default function App() {
+  const [state, action, pending] = useActionState(save, { saved: [], error: '', typed: '' });
+
+  return (
+    <form action={action} noValidate>
+      <label>
+        Company <input name="company" defaultValue={state.typed} aria-invalid={Boolean(state.error)} />
+      </label>
+      {state.error && <p role="alert">{state.error}</p>}
+      <button disabled={pending}>{pending ? 'Saving…' : 'Save'}</button>
+      <p>Saved: {state.saved.join(', ') || 'nothing yet'}</p>
+    </form>
+  );
+}
+```
+
+React clears a form after its action, so the typed text is returned and used as `defaultValue`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Losing what the person typed | Return it with the error. |
+| Checking only in the browser | The server must check too. |
+| A button that can be pressed twice | Disable it while `pending`. |
 
 ## Key takeaways
 

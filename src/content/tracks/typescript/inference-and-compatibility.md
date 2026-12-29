@@ -2,7 +2,7 @@
 title: "Inference and compatibility"
 description: "Let TypeScript work out types, and know when two match."
 order: 3
-minutes: 9
+minutes: 12
 level: "Beginner"
 quiz:
   - question: "Do you need to write a type on const n = 5?"
@@ -48,6 +48,39 @@ length(pin); // fine: it has x and y
 ```
 
 An object written directly in the call is checked for extra properties, which catches spelling mistakes.
+
+## Worked example
+
+An object written straight into a call is checked for extra properties:
+
+```ts
+interface Application {
+  company: string;
+  status: string;
+}
+
+function describe(application: Application) {
+  return `${application.company}: ${application.status}`;
+}
+
+describe({ company: 'Acme', status: 'applied', salry: 10 });
+```
+
+The compiler says:
+
+```text
+inference.ts(10,48): error TS2353: Object literal may only specify known properties, and 'salry' does not exist in type 'Application'.
+```
+
+It caught a spelling mistake: `salry`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Expecting extra properties to be refused everywhere | Only object literals are checked this way. |
+| Annotating every variable | Annotate parameters and public results. |
+| Two types with the same shape treated as different | TypeScript compares shapes, not names. |
 
 ## Key takeaways
 

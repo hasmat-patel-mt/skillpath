@@ -2,7 +2,7 @@
 title: "What you already know"
 description: "Your HTML skills count. Here is what carries over and what is new."
 order: 2
-minutes: 6
+minutes: 8
 quiz:
   - question: "What is the biggest new idea when moving from HTML to JavaScript?"
     options: ["Telling the computer what to do, step by step", "Writing tags that have longer names", "Choosing colours and fonts for a page"]
@@ -47,6 +47,31 @@ You are not starting from zero. You already work with files, a browser, develope
 ## How to learn it
 
 Type the examples instead of copying them. Predict what will happen, run it, and find out why you were wrong. That last step is where most learning happens.
+
+## Worked example
+
+HTML you know, plus five lines of behaviour. Save as `password.html`:
+
+```html
+<label for="password">Password</label>
+<input id="password" type="password">
+<label><input id="show" type="checkbox"> Show password</label>
+
+<script>
+  const password = document.querySelector('#password');
+  document.querySelector('#show').addEventListener('change', (event) => {
+    password.type = event.target.checked ? 'text' : 'password';
+  });
+</script>
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Thinking you start from nothing | You know forms, labels and the browser. |
+| A `div` made clickable | The checkbox already works with a keyboard. |
+| Waiting to feel ready | Build something small today. |
 
 ## Key takeaways
 

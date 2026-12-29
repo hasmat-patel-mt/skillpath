@@ -2,7 +2,7 @@
 title: "Lists and objects"
 description: "Hold real data and work through it."
 order: 4
-minutes: 12
+minutes: 14
 quiz:
   - question: "Which would you use to describe one product with a name and a price?"
     options: ["An object", "A list", "A boolean"]
@@ -63,6 +63,42 @@ const cheap = products.find((p) => p.price < 10);      // first match
 ## Why this matters
 
 The data you get from a server or an AI model arrives as lists and objects, usually written as **JSON**, which looks almost the same.
+
+## Worked example
+
+A shopping cart with `filter`, `map` and `reduce`. Save as `cart.js`:
+
+```js
+const cart = [
+  { name: 'Mug', price: 9, quantity: 2 },
+  { name: 'Poster', price: 15, quantity: 1 },
+  { name: 'Sticker', price: 2, quantity: 0 },
+];
+
+const bought = cart.filter((item) => item.quantity > 0);
+const lines = bought.map((item) => `${item.quantity} x ${item.name}`);
+const total = bought.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+console.log(lines.join(', '));
+console.log('total', total);
+console.log(JSON.stringify(bought[0]));
+```
+
+It prints:
+
+```text
+2 x Mug, 1 x Poster
+total 33
+{"name":"Mug","price":9,"quantity":2}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Changing the list while looping | Make a new list. |
+| `map` when nothing is kept | Use `for...of`. |
+| Reading a property of nothing | Check that `find` found something. |
 
 ## Key takeaways
 

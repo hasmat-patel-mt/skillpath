@@ -3,7 +3,7 @@ title: "Capstone: a CMS marketing site"
 description: "Design, build and publish with AI as a helper."
 order: 13
 section: "Module 4: Launch"
-minutes: 10
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What should the case study say about AI?"
@@ -24,6 +24,26 @@ solution: |
 ---
 
 Use a practice business and label it so.
+
+## Worked example
+
+Give yourself a test for each part:
+
+| Part | Passes when |
+|---|---|
+| Layout | No sideways scroll on a phone |
+| CMS | An editor adds an item without your help |
+| Form | A test message arrives |
+| Access | You can use it with the keyboard |
+| Label | The site says it is a practice business |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Too many pages | Finish a few well. |
+| A real company’s name and logo | Invent a business. |
+| No notes on your choices | Write why. |
 
 ## Key takeaways
 

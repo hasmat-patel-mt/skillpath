@@ -3,7 +3,7 @@ title: "What AI changes in web design"
 description: "What the tools can do for you, and what stays your job."
 order: 1
 section: "Module 1: Plan the site"
-minutes: 8
+minutes: 10
 level: "Beginner"
 quiz:
   - question: "What stays your job when AI writes the layout and code?"
@@ -36,6 +36,26 @@ Brief, content, direction, design, build, check, publish, hand over. The tools s
 - Give clear direction
 - Check facts, access and behaviour
 - Say no to work that is not good enough
+
+## Worked example
+
+The same request, vague and clear:
+
+```text
+Vague:  Make me a website for a bakery.
+
+Clear:  One page for Rose Lane Bakery. Visitors are neighbours on their phones.
+        The main action is ordering bread for tomorrow. Use only the facts and
+        photos I give you. If something is missing, ask. Do not invent it.
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Publishing the first draft | Check facts, access and behaviour. |
+| Letting AI write reviews or numbers | Use only true ones. |
+| Judging only by how it looks | Try the main action yourself. |
 
 ## Key takeaways
 

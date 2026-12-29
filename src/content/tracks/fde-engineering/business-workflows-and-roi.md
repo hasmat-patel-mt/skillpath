@@ -2,7 +2,7 @@
 title: "Business workflows and return on investment"
 description: "Understand how the work flows and what a change is worth."
 order: 10
-minutes: 10
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "Why map the current workflow before building?"
@@ -59,6 +59,37 @@ Fewer errors, faster replies and lower risk matter too. Pick a measure for each,
 ## Be honest about AI
 
 If a model is right nine times in ten, someone still has to find the tenth. Include that checking time. Sometimes a form, a rule or a small script is the better answer, and saying so builds trust.
+
+## Worked example
+
+The estimate as code, so you can change the guesses. Save as `roi.mjs`:
+
+```js
+function estimate({ perDay, minutesSaved, hourly, running, build, days = 21 }) {
+  const hours = (perDay * minutesSaved * days) / 60;
+  const net = hours * hourly - running;
+  return `${hours} hours, net $${net} a month, pays back in ${net > 0 ? `${(build / net).toFixed(1)} months` : 'never'}`;
+}
+
+const order = { perDay: 80, hourly: 20, running: 300, build: 8000 };
+for (const minutesSaved of [4, 2, 0.5]) console.log(`${minutesSaved} min saved:`, estimate({ ...order, minutesSaved }));
+```
+
+```text
+4 min saved: 112 hours, net $1940 a month, pays back in 4.1 months
+2 min saved: 56 hours, net $820 a month, pays back in 9.8 months
+0.5 min saved: 14 hours, net $-20 a month, pays back in never
+```
+
+The answer depends most on the minutes saved. At half a minute it never pays back. Measure before you promise.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| One hopeful estimate | Show a low case too. |
+| Forgetting checking time | Subtract it from the saving. |
+| Counting saved minutes as saved money | Ask what the people will do with the time. |
 
 ## Key takeaways
 

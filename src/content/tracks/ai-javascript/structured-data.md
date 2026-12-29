@@ -2,7 +2,7 @@
 title: "Getting structured data"
 description: "Turn free text into objects your code can trust."
 order: 6
-minutes: 10
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "Why use a schema?"
@@ -40,6 +40,40 @@ const response = await client.messages.parse({
 if (response.stop_reason !== 'end_turn') throw new Error('No usable output');
 console.log(response.parsed_output);
 ```
+
+## Worked example
+
+See what a schema says, and what failing it looks like. Save as `task.ts`:
+
+```ts
+import { z } from 'zod';
+
+const Task = z.object({ title: z.string(), urgent: z.boolean() });
+
+// roughly what the model is told about the shape
+console.log(JSON.stringify(z.toJSONSchema(Task).properties));
+
+const result = Task.safeParse({ title: 'Fix checkout', urgent: 'yes' });
+if (!result.success) console.log(z.prettifyError(result.error));
+```
+
+It prints:
+
+```text
+{"title":{"type":"string"},"urgent":{"type":"boolean"}}
+✖ Invalid input: expected boolean, received string
+  → at urgent
+```
+
+`"yes"` is a string, not a boolean.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `as Task` to silence TypeScript | Validate at run time. |
+| Vague field names such as `flag` | Name what it means. |
+| No handling of a failed reply | Catch it and tell the person. |
 
 ## Key takeaways
 

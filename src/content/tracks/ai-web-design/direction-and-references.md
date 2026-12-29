@@ -3,7 +3,7 @@ title: "Choosing a visual direction"
 description: "Give the tools something specific to follow."
 order: 5
 section: "Module 2: Design it"
-minutes: 10
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "Which request gives better results?"
@@ -30,6 +30,27 @@ solution: |
 ## Write a direction
 
 Mood, type, colour, space, imagery, motion, and **what to avoid**. Keep it to a few lines and paste it into your requests.
+
+## Worked example
+
+A direction that fits in a few lines:
+
+```text
+Mood:     warm, early morning, calm
+Type:     a serif for headings, a plain sans for text
+Colour:   cream paper, dark brown, one berry accent
+Space:    generous
+Imagery:  our own photos, natural light
+Avoid:    gradients, stock smiles, glass effects
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| “Modern and clean” | Name type, colour and space. |
+| Copying one reference | Take a single idea from each. |
+| No “avoid” line | It stops the usual defaults. |
 
 ## Key takeaways
 

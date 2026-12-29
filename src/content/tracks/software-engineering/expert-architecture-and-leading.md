@@ -2,7 +2,7 @@
 title: "Expert: architecture and technical leadership"
 description: "Decisions that last, and helping a team make them."
 order: 15
-minutes: 11
+minutes: 14
 level: "Advanced"
 quiz:
   - question: "Which decisions deserve the most care?"
@@ -44,6 +44,26 @@ Put a stable interface in front of the old part, move one path at a time, compar
 - Review to teach, not to win.
 - Say no with a reason and an alternative.
 - Leave room for others to decide.
+
+## Worked example
+
+A decision record that fits on a screen:
+
+```text
+Decision:  keep one application and one database
+Context:   4 developers, 40 users, one release a week
+Options:   split the email sending into its own service
+Why not:   one more thing to run; a queue in the app is enough
+Revisit:   if sending slows saving, or a second team joins
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Recording only the choice | Keep the reasons and the other options. |
+| Rewriting everything at once | Move one path at a time. |
+| Deciding alone in private | Share early and ask. |
 
 ## Key takeaways
 

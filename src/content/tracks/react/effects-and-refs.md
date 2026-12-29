@@ -2,7 +2,7 @@
 title: "Effects and refs"
 description: "Work with things outside React, and clean up after yourself."
 order: 5
-minutes: 12
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What are effects for?"
@@ -80,6 +80,49 @@ In development, React runs effects twice to check your clean-up. If that breaks 
 ## Refs
 
 A ref holds a value that does not affect the screen, or points to a real element so you can focus or measure it.
+
+## Worked example
+
+An effect for something outside React, and a ref for focus:
+
+`src/App.tsx`:
+
+```tsx
+import { useEffect, useRef, useState } from 'react';
+
+export default function App() {
+  const [companies, setCompanies] = useState<string[]>([]);
+  const input = useRef<HTMLInputElement>(null);
+
+  // the tab title is outside React, so this needs an effect
+  useEffect(() => {
+    document.title = `${companies.length} applications`;
+  }, [companies.length]);
+
+  function add(data: FormData) {
+    const company = String(data.get('company')).trim();
+    if (company) setCompanies((all) => [...all, company]);
+    input.current?.focus(); // ready for the next one
+  }
+
+  return (
+    <form action={add}>
+      <label>
+        Company <input ref={input} name="company" />
+      </label>
+      <button>Add</button>
+    </form>
+  );
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| An effect to work out a value | Calculate it in the component. |
+| A missing item in the dependency list | List what the effect reads. |
+| Reading a ref while drawing | Read it in handlers and effects. |
 
 ## Key takeaways
 

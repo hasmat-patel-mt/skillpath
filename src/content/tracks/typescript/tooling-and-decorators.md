@@ -2,7 +2,7 @@
 title: "Linting, formatting and decorators"
 description: "Fit TypeScript into a real project."
 order: 15
-minutes: 9
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What does a linter find that the type checker may not?"
@@ -47,6 +47,43 @@ class Report {
 ```
 
 Decorators need a compile step today. Frameworks such as Angular and NestJS rely on them, and some use an older form switched on in the settings.
+
+## Worked example
+
+A decorator needs a compile step. Save as `decorators.ts`:
+
+```ts
+function logged<T extends (...args: never[]) => unknown>(method: T, context: ClassMethodDecoratorContext) {
+  return function (this: unknown, ...args: Parameters<T>) {
+    console.log('calling', String(context.name));
+    return method.apply(this, args);
+  } as T;
+}
+
+class Report {
+  @logged
+  summary() {
+    return '3 applications';
+  }
+}
+
+console.log(new Report().summary());
+```
+
+Compile and run it with `npx tsc --target es2022 --module nodenext decorators.ts` and `node decorators.js`, in a project with `"type": "module"`:
+
+```text
+calling summary
+3 applications
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Running decorators with `node file.ts` | Type stripping cannot do it. Compile. |
+| Assuming the build tool checks types | Run `tsc` too. |
+| Mixing the old and new decorator forms | Follow your framework’s setting. |
 
 ## Key takeaways
 

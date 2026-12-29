@@ -2,7 +2,7 @@
 title: "Advanced: performance and reliability"
 description: "Measure first, then fix what actually limits you."
 order: 14
-minutes: 11
+minutes: 14
 level: "Advanced"
 quiz:
   - question: "A page is slow. What do you do first?"
@@ -48,6 +48,47 @@ const [user, orders] = await Promise.all([getUser(id), getOrders(id)]);
 - Retry only safe operations, with growing delays.
 - Show a reduced page instead of an error where you can.
 - Limit how much one user can ask for.
+
+## Worked example
+
+Two measurements worth making. Save as `slow.mjs`:
+
+```js
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const getUser = () => wait(200);
+const getOrders = () => wait(200);
+
+let start = performance.now();
+await getUser();
+await getOrders();
+console.log('one after another:', Math.round((performance.now() - start) / 100) * 100, 'ms');
+
+start = performance.now();
+await Promise.all([getUser(), getOrders()]);
+console.log('together:         ', Math.round((performance.now() - start) / 100) * 100, 'ms');
+
+// the slowest 5%: what an average hides
+const times = [...Array(94).fill(80), ...Array(6).fill(1200)].sort((a, b) => a - b);
+console.log('average', times.reduce((a, b) => a + b) / times.length, 'ms');
+console.log('95th percentile', times[Math.ceil(times.length * 0.95) - 1], 'ms');
+```
+
+```text
+one after another: 400 ms
+together:          200 ms
+average 147.2 ms
+95th percentile 1200 ms
+```
+
+Running the two calls together halves the wait. And the average of 147 ms hides that one request in twenty takes 1.2 seconds.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Watching only the average | Look at the 95th and 99th percentile. |
+| Running together calls that depend on each other | Only independent ones. |
+| Adding a cache before measuring | Find the cost first. |
 
 ## Key takeaways
 

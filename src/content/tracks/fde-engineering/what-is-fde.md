@@ -2,7 +2,7 @@
 title: "What a forward deployed engineer does"
 description: "Engineering inside a customer's world, from first meeting to running system."
 order: 1
-minutes: 6
+minutes: 8
 quiz:
   - question: "How does an FDE's focus differ from a product engineer's?"
     options: ["One customer's problem, across whatever it takes", "One feature, shipped to every user at once", "One team's servers, kept running around the clock"]
@@ -47,6 +47,26 @@ Companies use the title differently: some mean mostly coding, others mostly cust
 ## Is it for you?
 
 You will change tools, domains and plans often, and you will say "I don't know yet" to people who expect an answer. If that sounds energising, keep going.
+
+## Worked example
+
+A first week with a new customer might look like this:
+
+```text
+Mon   watch two clerks work, and write down the steps
+Tue   agree one measure with the manager
+Wed   ask IT for a read-only test database
+Thu   build one path from input to result
+Fri   show it, note the changes, send the update
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Building before watching | See the work first. |
+| Yes to every request | Say what it would push out. |
+| Guessing to look expert | Say you will find out, and do. |
 
 ## Key takeaways
 

@@ -2,7 +2,7 @@
 title: "Assertions, as const and satisfies"
 description: "Tell TypeScript what you know, carefully."
 order: 8
-minutes: 10
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What does as User do at run time?"
@@ -47,6 +47,36 @@ function focusName() {
   if (element instanceof HTMLInputElement) element.focus(); // better than asserting
 }
 ```
+
+## Worked example
+
+`satisfies` checks an object without widening its type:
+
+```ts
+type Status = 'applied' | 'interview' | 'offer';
+
+const labels = {
+  applied: 'Applied',
+  interview: 'Interview',
+  ofer: 'Offer',
+} satisfies Record<Status, string>;
+```
+
+The compiler says:
+
+```text
+assertions.ts(6,3): error TS2561: Object literal may only specify known properties, but 'ofer' does not exist in type 'Record<Status, string>'. Did you mean to write 'offer'?
+```
+
+With `as Record<Status, string>` instead, you would be overriding the compiler, not asking it to check.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `as` to make an error go away | Fix the type, or check the value. |
+| `!` on something that can be null | Handle the null. |
+| `as unknown as X` | Treat it as a warning sign. |
 
 ## Key takeaways
 

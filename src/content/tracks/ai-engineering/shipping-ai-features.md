@@ -2,7 +2,7 @@
 title: "Shipping: errors, safety and monitoring"
 description: "What separates a demo from a feature people can rely on."
 order: 14
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What does the SDK already do when you are rate limited?"
@@ -69,6 +69,56 @@ Track errors, latency, cost per task and how often people correct or abandon the
 ## Where to go next
 
 Build one small tool for yourself and take it through every lesson: a tool, retrieval, twenty eval cases, then a limit on what it can cost in a day.
+
+## Worked example
+
+A daily spending cap. Save as `budget.ts`:
+
+```ts
+class DailyBudget {
+  limit: number;
+  spent = 0;
+  day = '';
+
+  constructor(limit: number) {
+    this.limit = limit;
+  }
+
+  allow(estimate: number, now = new Date()): boolean {
+    const today = now.toISOString().slice(0, 10);
+    if (today !== this.day) [this.day, this.spent] = [today, 0];
+    if (this.spent + estimate > this.limit) return false;
+    this.spent += estimate;
+    return true;
+  }
+}
+
+const budget = new DailyBudget(0.05); // dollars a day
+const monday = new Date('2026-12-28T10:00:00Z');
+
+for (let i = 1; i <= 4; i++) console.log('request', i, budget.allow(0.018, monday) ? 'sent' : 'blocked');
+console.log('next day', budget.allow(0.018, new Date('2026-12-29T10:00:00Z')) ? 'sent' : 'blocked');
+```
+
+It prints:
+
+```text
+request 1 sent
+request 2 sent
+request 3 blocked
+request 4 blocked
+next day sent
+```
+
+This keeps the total in memory. With more than one server, or after a restart, you need a shared store.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| No limit on spending | Set one before launch. |
+| Showing the raw error to users | Show a plain message, and log the detail. |
+| Writing model output into the page as HTML | Escape it. |
 
 ## Key takeaways
 

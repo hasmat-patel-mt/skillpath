@@ -2,7 +2,7 @@
 title: "What AI engineering is"
 description: "What the job covers, and how it differs from training models."
 order: 1
-minutes: 6
+minutes: 9
 quiz:
   - question: "What does an AI engineer mostly work with?"
     options: ["Models that already exist, through an API", "New neural networks trained from scratch", "The chips and servers that models run on"]
@@ -49,6 +49,56 @@ A function returns the same result every time. A model may not. That one fact sh
 ## When not to use a model
 
 If a rule can be written exactly, write the rule. It is faster, cheaper and easier to test. Use a model where the input is messy language, or where writing the rules by hand would never end.
+
+## Worked example
+
+Use rules where they work, and a model only for the rest. Save as `router.ts` and run `node router.ts` (Node 22.18 or newer). If your `package.json` says "type": "commonjs", change it to "module":
+
+```ts
+type Label = 'billing' | 'bug' | 'question';
+
+// rules first: fast, free and the same every time
+function byRule(text: string): Label | null {
+  if (/\b(refund|invoice|charged)\b/i.test(text)) return 'billing';
+  if (/\b(crash(es|ed)?|error)\b/i.test(text)) return 'bug';
+  return null;
+}
+
+// stands for a model call: only unclear messages reach it
+async function askModel(text: string): Promise<Label> {
+  return 'question';
+}
+
+let modelCalls = 0;
+for (const text of ['I was charged twice', 'The app crashed', 'It feels odd lately']) {
+  let label = byRule(text);
+  if (!label) {
+    modelCalls++;
+    label = await askModel(text);
+  }
+  console.log(label.padEnd(9), text);
+}
+console.log('model calls:', modelCalls);
+```
+
+It prints:
+
+```text
+billing   I was charged twice
+bug       The app crashed
+question  It feels odd lately
+model calls: 1
+```
+
+Two of the three messages never reach the model. `askModel` stands for the real call.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A model for an exact rule | Write the rule. |
+| Judging from one good answer | Try many examples. |
+| No plan for a wrong answer | Decide who or what checks it. |
 
 ## Key takeaways
 

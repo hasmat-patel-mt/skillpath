@@ -2,7 +2,7 @@
 title: "Routing"
 description: "Give each screen its own address."
 order: 8
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "Why should screens have their own addresses?"
@@ -77,6 +77,68 @@ A **loader** fetches what a screen needs before it is shown.
 ## Or use a framework
 
 Next.js, React Router in framework mode and Astro can handle routing for you, and can render pages on the server.
+
+## Worked example
+
+What a router does underneath: it shows a view that matches the address. `use-hash.ts`:
+
+`src/use-hash.ts`:
+
+```ts
+import { useSyncExternalStore } from 'react';
+
+const subscribe = (changed: () => void) => {
+  addEventListener('hashchange', changed);
+  return () => removeEventListener('hashchange', changed);
+};
+
+// the part of the address after #, kept up to date
+export const useHash = () => useSyncExternalStore(subscribe, () => location.hash.slice(1) || '/');
+```
+
+`src/App.tsx`:
+
+```tsx
+import { useHash } from './use-hash.ts';
+
+const ALL = [
+  { company: 'Acme', status: 'applied' },
+  { company: 'Globex', status: 'interview' },
+];
+
+export default function App() {
+  const path = useHash(); // "/", "/applied" or "/interview"
+  const status = path.slice(1);
+  const known = ['', 'applied', 'interview'].includes(status);
+
+  return (
+    <>
+      <nav>
+        <a href="#/">All</a> <a href="#/applied">Applied</a> <a href="#/interview">Interview</a>
+      </nav>
+      {known ? (
+        <ul>
+          {ALL.filter((a) => !status || a.status === status).map((a) => (
+            <li key={a.company}>{a.company}</li>
+          ))}
+        </ul>
+      ) : (
+        <p>Page not found.</p>
+      )}
+    </>
+  );
+}
+```
+
+Use React Router for real apps. It adds nested screens, loaders and clean addresses.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A `<button>` that changes the page | Use a link, so it can be opened in a new tab. |
+| No view for an unknown address | Show “Page not found”. |
+| A filter kept only in state | Put it in the address, so it can be shared. |
 
 ## Key takeaways
 

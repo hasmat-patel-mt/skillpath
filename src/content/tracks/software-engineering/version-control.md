@@ -2,7 +2,7 @@
 title: "Git and code review"
 description: "Keep a history you can trust and work alongside others."
 order: 2
-minutes: 10
+minutes: 14
 quiz:
   - question: "What makes a good commit?"
     options: ["One logical change with a clear message", "A whole week of work saved at once", "Every file, whether or not it changed"]
@@ -59,6 +59,37 @@ As the reviewer:
 ## Never commit secrets
 
 List `.env` files in `.gitignore` before your first commit.
+
+## Worked example
+
+Two branches change the same line, and Git asks you to choose. After `git merge rename`:
+
+```text
+CONFLICT (content): Merge conflict in config.txt
+
+<<<<<<< HEAD
+title = "My tracker"
+=======
+title = "Job tracker"
+>>>>>>> rename
+```
+
+Edit the file to the text you want, remove the three marker lines, then:
+
+```bash
+git add config.txt
+git commit
+```
+
+The top part is the branch you are on. The bottom part is the one coming in.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Committing the conflict markers | Search for `<<<<<<<` first. |
+| A branch that lives for weeks | Merge small changes often. |
+| `git push --force` on a shared branch | It erases others’ work. |
 
 ## Key takeaways
 

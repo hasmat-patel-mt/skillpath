@@ -3,7 +3,7 @@ title: "The brief: find out what is needed"
 description: "Questions to ask before any design or prompt."
 order: 3
 section: "Module 1: Plan the site"
-minutes: 10
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "What should a brief state first?"
@@ -37,6 +37,34 @@ solution: |
 6. How will we know it worked?
 
 Let Claude turn your notes into a tidy brief, then ask it what is still unknown. Send those questions to the client.
+
+## Worked example
+
+A brief that is small and enough:
+
+```text
+Goal:       30 bread pre-orders a week
+Visitors:   neighbours, mostly on phones
+Must have:  today's bread, order form, address, hours
+We have:    logo, 12 photos, price list
+Updates:    the owner, once a week
+It worked:  orders arrive through the site
+```
+
+Then ask:
+
+```text
+Here is my brief. List what is still unknown, as questions for the owner,
+most important first. Do not guess the answers.
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Treating a guess as a fact | Ask the client. |
+| Asking only about looks | Ask what the site must do. |
+| No way to tell if it worked | Agree one number. |
 
 ## Key takeaways
 

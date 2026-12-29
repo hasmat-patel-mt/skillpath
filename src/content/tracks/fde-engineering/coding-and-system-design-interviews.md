@@ -2,7 +2,7 @@
 title: "Coding and system design interviews"
 description: "Prepare for the rounds that often come before anything else."
 order: 14
-minutes: 15
+minutes: 19
 level: "Intermediate"
 quiz:
   - question: "What should you do before writing code in an interview?"
@@ -71,6 +71,31 @@ You may be asked to design something like a document search for a customer.
 | Trade-offs | What did you choose not to do? |
 
 As an FDE, add the customer's limits: their cloud, their security rules and who will run it later. The [system design lesson](/courses/software-engineering/system-design/) goes further.
+
+## Worked example
+
+Test the edge cases you would say aloud. Add `export` in front of `function pairFor`, save it as `pair.ts`, and add `pair.test.ts`:
+
+```ts
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { pairFor } from './pair.ts';
+
+test('finds the two positions', () => assert.deepEqual(pairFor([5, 20, 15], 35), [1, 2]));
+test('one price cannot be used twice', () => assert.equal(pairFor([10], 20), null));
+test('two equal prices', () => assert.deepEqual(pairFor([10, 10], 20), [0, 1]));
+test('an empty list', () => assert.equal(pairFor([], 5), null));
+```
+
+`node --test` passes all four.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Coding before asking about the input | Ask first. |
+| Silence while you think | Say what you are trying. |
+| Stopping when it compiles | Walk through an example. |
 
 ## Key takeaways
 

@@ -2,7 +2,7 @@
 title: "Getting hired: from HTML developer to React developer"
 description: "Use what you already know, and prepare for the usual rounds."
 order: 16
-minutes: 15
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "Which of your HTML skills is a strength in React work?"
@@ -58,6 +58,24 @@ Look for front-end, React, or design engineer openings. Roles that mix design an
 ## Keep current
 
 React and its tools change. Read the official docs at [react.dev](https://react.dev/) when a tutorial and your editor disagree.
+
+## Answer with your own code
+
+| Question | Point to |
+|---|---|
+| Props or state? | The form and its parent |
+| Why keys? | The list with stable IDs |
+| When an effect? | The title example, and why the filter needs none |
+| Loading and errors? | `use-applications.ts` |
+| Where should state live? | The reducer, and why |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Reciting definitions | Show the code. |
+| Claiming libraries you only read about | Say what you have used. |
+| Silence during a task | Say what you are trying. |
 
 ## Key takeaways
 

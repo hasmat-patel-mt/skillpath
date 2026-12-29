@@ -2,7 +2,7 @@
 title: "Classes"
 description: "Group data with the functions that use it."
 order: 9
-minutes: 12
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What does private prevent in TypeScript?"
@@ -54,6 +54,43 @@ const output = queue.map((n) => n.send());
 ## Composition often wins
 
 Deep inheritance is hard to change. Functions and objects that use other objects are often simpler.
+
+## Worked example
+
+Three mistakes with one abstract class:
+
+```ts
+abstract class Reminder {
+  constructor(protected company: string) {}
+  abstract text(): string;
+}
+
+class Email extends Reminder {
+  override txt() {
+    return `Write to ${this.company}`;
+  }
+}
+
+new Reminder('Acme');
+```
+
+The compiler says:
+
+```text
+classes.ts(6,7): error TS2515: Non-abstract class 'Email' does not implement inherited abstract member text from class 'Reminder'.
+classes.ts(7,12): error TS4117: This member cannot have an 'override' modifier because it is not declared in the base class 'Reminder'. Did you mean 'text'?
+classes.ts(12,1): error TS2511: Cannot create an instance of an abstract class.
+```
+
+Rename `txt` to `text`, and create an `Email`, not a `Reminder`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Leaving out `override` | Turn on `noImplicitOverride`. |
+| A class for plain data | An interface is enough. |
+| Deep chains of subclasses | Compose functions or objects. |
 
 ## Key takeaways
 

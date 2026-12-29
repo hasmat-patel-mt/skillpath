@@ -2,7 +2,7 @@
 title: "Capstone: a job application tracker"
 description: "Build a complete app that you can show and explain."
 order: 15
-minutes: 30
+minutes: 32
 level: "Intermediate"
 quiz:
   - question: "What should you build first?"
@@ -56,6 +56,35 @@ Build a small app that tracks job applications: company, role, status, date and 
 | You can explain every file | |
 | Nothing breaks with very long text | |
 | The readme says why, not only how | |
+
+## Worked example
+
+Start from the pieces you have:
+
+```text
+reducer.ts          add, move, remove (tested)
+use-stored.ts       keeps the list after a reload
+AddForm             with the checks from the forms lesson
+Filter + list       from the lists lesson
+use-hash.ts         one address for each status
+Boundary            around anything that loads
+```
+
+## It is done when
+
+1. A reload keeps the list
+2. Each filter has its own address
+3. A blank entry shows a message
+4. It works with a keyboard and on a phone
+5. The tests pass, and you have seen each one fail once
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Adding libraries before it works | Finish with plain React first. |
+| One component of 300 lines | Split by job. |
+| No empty or error state | Design them. |
 
 ## Key takeaways
 

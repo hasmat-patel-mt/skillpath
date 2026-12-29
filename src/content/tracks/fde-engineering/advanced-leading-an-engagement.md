@@ -2,7 +2,7 @@
 title: "Advanced: leading an engagement"
 description: "Run a whole customer project, including when it goes wrong."
 order: 16
-minutes: 11
+minutes: 14
 level: "Advanced"
 quiz:
   - question: "Your sponsor leaves mid project. What matters most?"
@@ -46,6 +46,26 @@ Know who decides, who is affected and who can block you. Keep the sponsor inform
 ## When it goes wrong
 
 State what happened, what it affects, what you will do and when you will update. Then do that.
+
+## Worked example
+
+A note for a phase decision, with invented figures:
+
+```text
+Gate:        pilot to rollout
+Measured:    20 minutes a claim before, 12 in the pilot, same method
+Open:        two policy types not covered
+Their team:  one person can restart it and read the logs
+Decision:    one more team, review in four weeks
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Sliding into the next phase | Decide it out loud. |
+| A quiet sponsor left uninformed | Keep writing. |
+| No owner after rollout | Name one. |
 
 ## Key takeaways
 

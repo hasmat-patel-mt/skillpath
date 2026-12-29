@@ -2,7 +2,7 @@
 title: "Shared state and state libraries"
 description: "Decide where data lives before you add a tool."
 order: 12
-minutes: 10
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "Where should data from your API usually live?"
@@ -69,6 +69,71 @@ There is no provider to add, and any component can call `useCart`.
 ## Others you may meet
 
 Jotai builds state from small atoms. MobX tracks changes automatically. Redux Toolkit is common in older and larger codebases, so learn to read it if your team uses it.
+
+## Worked example
+
+A small store outside React, read by two components. It is the idea behind Zustand:
+
+`src/store.ts`:
+
+```ts
+import { useSyncExternalStore } from 'react';
+
+// state that lives outside any component
+let saved: string[] = [];
+const listeners = new Set<() => void>();
+
+export function save(company: string) {
+  saved = [...saved, company]; // a new array, so React sees the change
+  listeners.forEach((changed) => changed());
+}
+
+export const useSaved = () =>
+  useSyncExternalStore(
+    (changed) => {
+      listeners.add(changed);
+      return () => listeners.delete(changed);
+    },
+    () => saved,
+  );
+```
+
+`src/App.tsx`:
+
+```tsx
+import { save, useSaved } from './store.ts';
+
+function Header() {
+  return <p>Saved jobs: {useSaved().length}</p>;
+}
+
+function Job({ company }: { company: string }) {
+  const saved = useSaved().includes(company);
+  return (
+    <button type="button" disabled={saved} onClick={() => save(company)}>
+      {saved ? 'Saved' : `Save ${company}`}
+    </button>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Header />
+      <Job company="Acme" />
+      <Job company="Globex" />
+    </>
+  );
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Changing the stored array in place | React will not notice. Make a new one. |
+| Server data copied into a store | Let a data library own it. |
+| A global store for one form | Local state is enough. |
 
 ## Key takeaways
 

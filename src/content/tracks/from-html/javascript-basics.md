@@ -70,6 +70,41 @@ const total = addTax(100, 0.2); // 120
 
 A red message names the problem and the line. Read it before changing anything: it is the most useful thing on the screen.
 
+## Worked example
+
+Split a bill, and refuse input that makes no sense. Save as `bill.js`:
+
+```js
+function splitBill(amount, people, tip = 0.1) {
+  if (!Number.isFinite(amount) || amount < 0) return 'Enter the bill amount.';
+  if (!Number.isInteger(people) || people < 1) return 'Enter how many people.';
+  const each = (amount * (1 + tip)) / people;
+  return `Each pays ${each.toFixed(2)}`;
+}
+
+console.log(splitBill(1200, 4));
+console.log(splitBill(1200, 0));
+console.log(splitBill(Number('abc'), 2));
+```
+
+It prints:
+
+```text
+Each pays 330.00
+Enter how many people.
+Enter the bill amount.
+```
+
+The checks come first, so the sum only runs with good values.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `=` where you meant `===` | `=` stores; `===` compares. |
+| Text added to a number | Convert with `Number()`. |
+| Forgetting `return` | The function gives `undefined`. |
+
 ## Key takeaways
 
 - `const` first, `let` when the value changes.

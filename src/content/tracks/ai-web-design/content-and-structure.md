@@ -3,7 +3,7 @@ title: "Content and page structure"
 description: "Words and sitemap before layout."
 order: 4
 section: "Module 1: Plan the site"
-minutes: 10
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "Why draft content before layout?"
@@ -34,6 +34,32 @@ Ask Claude for a sitemap and a draft from your brief. Then edit it: cut filler, 
 3. Proof that is true
 4. Details
 5. The action again
+
+## Worked example
+
+A sitemap for the bakery:
+
+```text
+Home    what we bake, order button, hours
+Order   the form
+Visit   address, map link, hours
+```
+
+And a check of the draft text:
+
+| Draft says | What to do |
+|---|---|
+| “The best bread in Pune” | You cannot prove it: remove it |
+| “Baked every morning” | Ask the owner |
+| “2,000 happy customers” | Keep only with a real count |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Long welcome text | Say what and for whom in one line. |
+| Words your client never uses | Use theirs. |
+| A page for everything | Start with fewer pages. |
 
 ## Key takeaways
 

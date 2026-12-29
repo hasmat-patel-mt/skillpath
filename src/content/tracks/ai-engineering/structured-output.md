@@ -2,7 +2,7 @@
 title: "Getting data back, not prose"
 description: "Ask for a shape your code can rely on."
 order: 5
-minutes: 8
+minutes: 11
 level: "Intermediate"
 quiz:
   - question: "Why use a schema instead of asking for JSON in the prompt?"
@@ -62,6 +62,56 @@ console.log(response.parsed_output!.category);
 - Name fields the way you would explain them.
 - Use `.describe()` for formats and units.
 - Allow `null` or `unknown` when the answer may not be there.
+
+## Worked example
+
+Check a reply against the same kind of schema, and handle the ones that fail. It needs `npm install zod`. Save as `ticket.ts`:
+
+```ts
+import { z } from 'zod';
+
+const Ticket = z.object({
+  category: z.enum(['billing', 'bug', 'question', 'unknown']),
+  summary: z.string().min(1),
+  orderId: z.string().nullable(),
+});
+
+const replies = [
+  '{"category":"billing","summary":"Charged twice","orderId":"A-1042"}',
+  '{"category":"complaint","summary":"Charged twice","orderId":null}',
+  'Sure! Here is the ticket:',
+];
+
+for (const reply of replies) {
+  let data: unknown;
+  try {
+    data = JSON.parse(reply);
+  } catch {
+    console.log('not JSON: send to a person');
+    continue;
+  }
+  const result = Ticket.safeParse(data);
+  console.log(result.success ? `ok: ${result.data.category}` : `wrong field: ${result.error.issues[0]?.path.join('.')}`);
+}
+```
+
+It prints:
+
+```text
+ok: billing
+wrong field: category
+not JSON: send to a person
+```
+
+Structured outputs make the last two replies very unlikely. Keep a path for failure anyway.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Parsing prose with string searches | Ask for a schema. |
+| A required field with no answer in the text | Allow `null`. |
+| Using output after a cut-off reply | Check `stop_reason` first. |
 
 ## Key takeaways
 

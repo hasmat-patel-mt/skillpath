@@ -2,7 +2,7 @@
 title: "Safety: bias, privacy and moderation"
 description: "Protect the people your feature affects, not only your servers."
 order: 15
-minutes: 11
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "How can you test for bias in a screening feature?"
@@ -71,6 +71,35 @@ The setup is the same as in the structured output lesson. If the request is decl
 - Give users a way to report a problem.
 - Write down who reads those reports, and how fast.
 - Try to break your own feature, and add what you find to the evals.
+
+## Worked example
+
+Try the `redact` function on real-looking text. Save as `redact.ts`:
+
+```ts
+const redact = (text: string) =>
+  text
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]')
+    .replace(/\+?\d[\d\s-]{8,}\d/g, '[phone]');
+
+console.log(redact('Asha Patel, asha@example.com, +91 98765 43210, joined 2026-12-29'));
+```
+
+It prints:
+
+```text
+Asha Patel, [email], [phone], joined [phone]
+```
+
+Two things to notice. The name stays. And the joining date was taken for a phone number. A pattern can miss what you meant and catch what you did not, so test it on your own kind of data.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Believing redaction is complete | Send less in the first place. |
+| Testing bias with one example | Compare pairs that differ in one detail. |
+| Allowing content when moderation fails | Send it to a person. |
 
 ## Key takeaways
 

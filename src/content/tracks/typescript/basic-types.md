@@ -2,7 +2,7 @@
 title: "Basic types"
 description: "Name the simple kinds of value."
 order: 2
-minutes: 11
+minutes: 12
 level: "Beginner"
 quiz:
   - question: "Which type is the safest for a value you know nothing about?"
@@ -66,6 +66,36 @@ const status: Status = 'open';
 ```
 
 An `enum` also produces JavaScript, so Node cannot run it by only removing types.
+
+## Worked example
+
+`unknown` makes you look before you use a value:
+
+```ts
+function shout(raw: unknown): string {
+  return raw.toUpperCase();
+}
+
+function shoutSafely(raw: unknown): string {
+  return typeof raw === 'string' ? raw.toUpperCase() : 'APPLIED';
+}
+```
+
+The compiler says:
+
+```text
+basic.ts(2,10): error TS18046: 'raw' is of type 'unknown'.
+```
+
+The second function checks first, so it compiles.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `String` with a capital S | Write `string`. |
+| `any` for data you do not know | Use `unknown` and check it. |
+| Typing what is obvious | Let inference do it. |
 
 ## Key takeaways
 

@@ -2,7 +2,7 @@
 title: "Code other people can change"
 description: "Clear names, small pieces and no surprises."
 order: 3
-minutes: 9
+minutes: 12
 quiz:
   - question: "When is a comment most useful?"
     options: ["To explain why the code does this", "To repeat what each line is doing", "To keep old code in case you need it"]
@@ -64,6 +64,45 @@ The name says what it answers, the types say what it needs and the nesting is go
 ## Don't build for imagined futures
 
 Extra layers for needs that may never come make every real change harder. Add them when the need appears.
+
+## Worked example
+
+A rewrite is only safe if you can show it behaves the same. `age.ts`:
+
+```ts
+export function isAdult(account?: { user?: { age?: number } }): boolean {
+  const age = account?.user?.age;
+  return age !== undefined && age >= 18;
+}
+```
+
+`age.test.mjs`, then `node --test`:
+
+```js
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { isAdult } from './age.ts';
+
+for (const [name, account, expected] of [
+  ['18 counts', { user: { age: 18 } }, true],
+  ['17 does not', { user: { age: 17 } }, false],
+  ['no age', { user: {} }, false],
+  ['no user', {}, false],
+  ['nothing at all', undefined, false],
+]) {
+  test(name, () => assert.equal(isAdult(account), expected));
+}
+```
+
+Five tests pass, including the edge at exactly 18.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Rewriting with no tests | Write them first. |
+| Clever one-liners | Write what a tired reader can follow. |
+| A rename and a behaviour change together | Make two commits. |
 
 ## Key takeaways
 

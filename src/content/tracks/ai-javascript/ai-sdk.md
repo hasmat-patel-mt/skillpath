@@ -2,7 +2,7 @@
 title: "The AI SDK"
 description: "One TypeScript interface for many model providers."
 order: 9
-minutes: 10
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What is the AI SDK mainly for?"
@@ -53,6 +53,39 @@ This library changes between major versions, so check [ai-sdk.dev](https://ai-sd
 ## When to use which
 
 The provider's own SDK gives you every feature first. The AI SDK is handy for chat interfaces and for switching providers. **Mastra** and **LangChain.js** add workflows and memory for larger agents.
+
+## Worked example
+
+Keep `execute` as a plain function, so you can run it without the library. Save as `weather.ts`:
+
+```ts
+const temperatures: Record<string, number> = { Pune: 29, London: 6 };
+
+export async function weather({ city }: { city: string }) {
+  const temperature = temperatures[city];
+  return temperature === undefined ? { error: `No data for ${city}` } : { city, temperature };
+}
+
+console.log(await weather({ city: 'Pune' }));
+console.log(await weather({ city: 'Atlantis' }));
+```
+
+It prints:
+
+```text
+{ city: 'Pune', temperature: 29 }
+{ error: 'No data for Atlantis' }
+```
+
+Then write `execute: weather` in the tool.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Copying code from an older major version | Check your installed version. |
+| Logic written inside the route | Put it in functions. |
+| No limit on steps | Keep `stopWhen`. |
 
 ## Key takeaways
 

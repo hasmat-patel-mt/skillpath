@@ -2,7 +2,7 @@
 title: "Props, state and events"
 description: "Pass data down, remember changes and respond to the user."
 order: 3
-minutes: 12
+minutes: 15
 level: "Beginner"
 quiz:
   - question: "What is the difference between props and state?"
@@ -79,6 +79,60 @@ Data goes **down** as props. Events come **up** by calling a function the parent
 ## Where state belongs
 
 If two components need the same data, move the state to the closest parent they share. This is called **lifting state up**.
+
+## Worked example
+
+The form reports what was typed; the parent owns the list:
+
+`src/App.tsx`:
+
+```tsx
+import { useState } from 'react';
+
+function AddForm({ onAdd }: { onAdd: (company: string) => void }) {
+  const [company, setCompany] = useState('');
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!company.trim()) return;
+        onAdd(company.trim());
+        setCompany('');
+      }}
+    >
+      <label>
+        Company <input value={company} onChange={(e) => setCompany(e.target.value)} />
+      </label>
+      <button>Add</button>
+    </form>
+  );
+}
+
+export default function App() {
+  const [companies, setCompanies] = useState<string[]>(['Acme']); // the parent owns the list
+
+  return (
+    <>
+      <AddForm onAdd={(company) => setCompanies((all) => [...all, company])} />
+      <p>{companies.length} applications</p>
+      <ul>
+        {companies.map((company) => (
+          <li key={company}>{company}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `list.push(item)` then setting it | React sees the same array. Make a new one. |
+| Copying a prop into state | Use the prop. |
+| The page reloads on submit | Call `event.preventDefault()`. |
 
 ## Key takeaways
 

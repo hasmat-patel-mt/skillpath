@@ -3,7 +3,7 @@ title: "Build the site in small steps"
 description: "Plan, build one part, check, commit."
 order: 9
 section: "Module 3: Build it"
-minutes: 12
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What is the safest way to build?"
@@ -38,6 +38,34 @@ solution: |
 Say what is wrong precisely: *the button wraps at 360px* works better than *fix the hero*.
 
 Before you commit, check that no password or `.env` file is included.
+
+## Worked example
+
+Compare two requests:
+
+```text
+Weak:    Fix the header.
+
+Better:  At 360px the menu button covers the logo. Keep the logo size,
+         and show me the change before you commit.
+```
+
+Then read what changed before you save it:
+
+```bash
+git status        # which files changed
+git diff          # what changed inside them
+git add index.html styles.css
+git commit -m "Stop the menu button covering the logo"
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `git add .` without looking | Read `git status` first. |
+| Many changes, one commit | Commit each finished part. |
+| Believing “done” | Look in the browser. |
 
 ## Key takeaways
 

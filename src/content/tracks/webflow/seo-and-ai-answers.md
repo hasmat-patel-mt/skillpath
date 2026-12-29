@@ -3,7 +3,7 @@ title: "SEO and AI answers"
 description: "Clear pages for people, search and assistants."
 order: 11
 section: "Module 4: Launch"
-minutes: 10
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What does AEO aim at?"
@@ -24,6 +24,32 @@ solution: |
 ---
 
 Give each page a title, description and real text. Webflow offers audits and recommendations on some plans. Use them as a checklist, not as orders.
+
+## Worked example
+
+Check a published page from the browser console:
+
+```js
+(() => {
+  const description = document.querySelector('meta[name=description]')?.content ?? '';
+  return {
+    title: `${document.title.length} characters: ${document.title || 'MISSING'}`,
+    description: description ? `${description.length} characters` : 'MISSING',
+    h1: document.querySelectorAll('h1').length,
+    imagesWithoutAlt: document.querySelectorAll('img:not([alt])').length,
+  };
+})();
+```
+
+It returns the title and description lengths, the number of `h1` headings and images without `alt`. Aim for one `h1`, and a title and description that are different on every page.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Default titles | Write one for each page. |
+| Facts only inside images | Write them as text. |
+| Following every recommendation | Judge each one. |
 
 ## Key takeaways
 

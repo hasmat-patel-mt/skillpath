@@ -2,7 +2,7 @@
 title: "Expert: designing AI systems you can run"
 description: "Architecture, risk and judgement at team scale."
 order: 19
-minutes: 12
+minutes: 16
 level: "Advanced"
 quiz:
   - question: "A new model is released. What lets a team adopt it safely?"
@@ -46,6 +46,52 @@ Write down decisions and the options you rejected. Teach the team to read transc
 ## How you know you are there
 
 People bring you unclear problems, and you can say what to build, what not to build and how you will know.
+
+## Worked example
+
+Give a new version to 10 in 100 people, and decide what happens when the model is down. Save as `rollout.ts`:
+
+```ts
+import { createHash } from 'node:crypto';
+
+// the same person always lands in the same group
+const inGroup = (userId: string, percent: number) =>
+  createHash('sha256').update(userId).digest().readUInt32BE(0) % 100 < percent;
+
+type Model = (question: string) => Promise<string>;
+
+async function answer(userId: string, question: string, models: { current: Model; next: Model }) {
+  const model = inGroup(userId, 10) ? models.next : models.current;
+  try {
+    return await model(question);
+  } catch {
+    return 'The assistant is not available. Search the help pages instead.';
+  }
+}
+
+const users = Array.from({ length: 1000 }, (_, i) => `user-${i}`);
+console.log(users.filter((u) => inGroup(u, 10)).length, 'of 1000 get the new version');
+
+const down: Model = async () => {
+  throw new Error('service down');
+};
+console.log(await answer('user-1', 'Where is my order?', { current: down, next: down }));
+```
+
+It prints:
+
+```text
+100 of 1000 get the new version
+The assistant is not available. Search the help pages instead.
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Switching everyone at once | Start with a small share. |
+| A random group on each request | Keep each person in one group. |
+| No answer when the service is down | Plan the reduced page. |
 
 ## Key takeaways
 

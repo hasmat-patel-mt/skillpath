@@ -3,7 +3,7 @@ title: "AI imagery you can use for clients"
 description: "Consistent pictures, honest use and licence checks."
 order: 11
 section: "Module 3: Build it"
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "For client work, what should you check first?"
@@ -34,6 +34,43 @@ Tools such as **Magnific** can generate and improve pictures.
 - Do not copy a brand, a living artist's style or a real person.
 
 Compress images and write honest alt text.
+
+## Worked example
+
+Find the pictures that are too heavy. Save as `big-images.mjs`:
+
+```js
+import { readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const folder = process.argv[2] ?? '.';
+const limit = 200 * 1024; // 200 KB, adjust for your site
+
+const big = readdirSync(folder, { recursive: true })
+  .filter((name) => /\.(jpe?g|png|webp|avif|gif)$/i.test(name))
+  .map((name) => ({ name, size: statSync(join(folder, name)).size }))
+  .filter((file) => file.size > limit)
+  .sort((a, b) => b.size - a.size);
+
+for (const { name, size } of big) console.log(`${Math.round(size / 1024)} KB  ${name}`);
+console.log(`${big.length} image(s) over ${limit / 1024} KB`);
+```
+
+Run it on your images folder, such as `node big-images.mjs public`. On a practice folder it printed:
+
+```text
+900 KB  hero.png
+350 KB  team.jpg
+2 image(s) over 200 KB
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Publishing the generator’s full size file | Resize and compress. |
+| A made-up picture of the real team | Use a photograph. |
+| No record of licences | Note where each image came from. |
 
 ## Key takeaways
 

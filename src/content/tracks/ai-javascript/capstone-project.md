@@ -2,7 +2,7 @@
 title: "Capstone: a document assistant"
 description: "Put the parts together and deploy it."
 order: 15
-minutes: 10
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What makes a project convincing?"
@@ -36,6 +36,26 @@ Choose a set of public documents, such as the docs of a tool you know.
 3. Retrieval and sources
 4. Tests
 5. Limits and deployment
+
+## Worked example
+
+Give each step a way to know it is finished:
+
+| Step | Done when |
+|---|---|
+| One model call | It answers, and a refusal shows a message |
+| Chat screen | Words stream, and it works with a keyboard |
+| Retrieval | Every answer names its source |
+| Tests | Ten questions run with one command |
+| Limits and deploy | A stranger can use it, and cannot overspend |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Building all features at once | Finish one step. |
+| Deploying with no limit | Add the guard first. |
+| No README | Say what it does and how to run it. |
 
 ## Key takeaways
 

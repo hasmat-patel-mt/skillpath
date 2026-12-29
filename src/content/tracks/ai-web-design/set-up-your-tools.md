@@ -3,7 +3,7 @@ title: "Set up your tools"
 description: "Claude, Claude Code, Figma, Node.js and Git."
 order: 2
 section: "Module 1: Plan the site"
-minutes: 10
+minutes: 12
 level: "Beginner"
 quiz:
   - question: "How do you check that Claude Code is installed?"
@@ -49,6 +49,26 @@ irm https://claude.ai/install.ps1 | iex
 On Windows, installing Git for Windows is recommended. Check with `claude --version`, then run `claude` inside your project folder and sign in.
 
 Install commands change, so compare with the official [quickstart](https://code.claude.com/docs/en/quickstart) before you run them.
+
+## Worked example
+
+Check each tool before you start. Each command should print a version number:
+
+```bash
+node --version
+git --version
+claude --version
+```
+
+If one is not found, install it, then close the terminal and open a new one.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Running `claude` in your home folder | Open your project folder first. |
+| An install command from a random page | Use the official one. |
+| Changing files with no Git | Run `git init` and commit first. |
 
 ## Key takeaways
 

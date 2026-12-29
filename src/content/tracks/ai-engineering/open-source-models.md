@@ -2,7 +2,7 @@
 title: "Open models: Hugging Face and Ollama"
 description: "Run a model yourself, and know when it is worth it."
 order: 12
-minutes: 11
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What must you check before using an open model in a product?"
@@ -73,6 +73,43 @@ Transformers.js runs smaller models in Node or in the browser, for work such as 
 | Works offline | Usually the stronger models |
 
 Let your eval set decide. Try the smallest model that passes.
+
+## Worked example
+
+Small models often answer in a sentence. Turn the reply into a label your code can use. Save as `label.ts`:
+
+```ts
+const labels = ['billing', 'bug', 'question'] as const;
+
+// small models often add words: accept only when exactly one label appears
+function toLabel(reply: string) {
+  const found = labels.filter((label) => new RegExp(`\\b${label}\\b`, 'i').test(reply));
+  return found.length === 1 ? found[0] : 'unknown';
+}
+
+for (const reply of ['billing', 'Label: **Bug**.', 'This could be billing or a question.', 'I am not sure.']) {
+  console.log(JSON.stringify(reply), '->', toLabel(reply));
+}
+```
+
+It prints:
+
+```text
+"billing" -> billing
+"Label: **Bug**." -> bug
+"This could be billing or a question." -> unknown
+"I am not sure." -> unknown
+```
+
+An honest `unknown` is better than a guess. Count how often it happens when you compare models.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Expecting exactly one word | Parse the reply and allow `unknown`. |
+| Choosing a model by its download count | Run your eval set. |
+| Ignoring the licence | Read it before you ship. |
 
 ## Key takeaways
 

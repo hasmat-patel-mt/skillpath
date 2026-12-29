@@ -3,7 +3,7 @@ title: "Publish and connect a domain"
 description: "From your computer to a live address."
 order: 14
 section: "Module 4: Launch and hand over"
-minutes: 10
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What should never be in your repository?"
@@ -32,6 +32,31 @@ solution: |
 5. Add the domain and set the DNS records the host shows
 
 Check each host's free plan terms, especially for commercial sites.
+
+## Worked example
+
+Before you push:
+
+```bash
+npm run build
+npm run preview
+```
+
+After the host has built it, on the preview address:
+
+| Check | How |
+|---|---|
+| Every page opens | Click through, and try a wrong address |
+| The form arrives | Send one real test |
+| Phone width | Use your own phone |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Changing DNS before testing | Test the preview address first. |
+| A secret key in front-end code | Keep it on a server. |
+| Forgetting old addresses | Redirect them. |
 
 ## Key takeaways
 

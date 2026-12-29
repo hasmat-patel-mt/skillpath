@@ -2,7 +2,7 @@
 title: "Styling and component libraries"
 description: "Keep styles manageable and do not rebuild hard widgets."
 order: 11
-minutes: 10
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What do CSS Modules give you?"
@@ -54,6 +54,44 @@ Name your colours, spacing and type sizes once and reuse them. It keeps screens 
 ## Motion
 
 Use CSS transitions first. Libraries such as Motion or GSAP help with complex sequences. Respect `prefers-reduced-motion`.
+
+## Worked example
+
+A CSS Module keeps class names local. `status.module.css`:
+
+`src/status.module.css`:
+
+```css
+.badge { padding: 0.2rem 0.6rem; border-radius: 999px; font-weight: 700; }
+.applied { background: #e0e7ff; color: #1e3a8a; }
+.interview { background: #fef3c7; color: #78350f; }
+```
+
+`src/App.tsx`:
+
+```tsx
+import styles from './status.module.css';
+
+function Status({ value }: { value: 'applied' | 'interview' }) {
+  return <span className={`${styles.badge} ${styles[value]}`}>{value}</span>;
+}
+
+export default function App() {
+  return (
+    <>
+      <Status value="applied" /> <Status value="interview" />
+    </>
+  );
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A global class that clashes | Use a module. |
+| Building class names from free text | Map known values. |
+| A large library for one button | Write the button. |
 
 ## Key takeaways
 

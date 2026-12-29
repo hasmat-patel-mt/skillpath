@@ -2,7 +2,7 @@
 title: "Suspense, error boundaries and the server"
 description: "Keep a screen useful while parts load or fail."
 order: 14
-minutes: 13
+minutes: 16
 level: "Advanced"
 quiz:
   - question: "What does Suspense show while its content is not ready?"
@@ -68,6 +68,65 @@ In a real app you would write `lazy(() => import('./Chart'))`, so its code loads
 ## Server rendering
 
 Frameworks such as Next.js can render on the server. **Server Components** run only there and send no JavaScript. **Client Components** handle state and events. **Server Actions** let a form call server code; treat each one as a public API and check the user every time.
+
+## Worked example
+
+A part that fails once, then loads when you try again, plus a message drawn outside the root:
+
+`src/App.tsx`:
+
+```tsx
+import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+
+class Boundary extends Component<{ children: ReactNode; onRetry: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <p role="alert">
+        The chart failed. <button type="button" onClick={this.props.onRetry}>Try again</button>
+      </p>
+    );
+  }
+}
+
+// fails the first time it loads, to show the retry
+let tries = 0;
+const load = () =>
+  lazy(async () => {
+    if (++tries === 1) throw new Error('network');
+    return { default: () => <p>Chart: 3 applications this week</p> };
+  });
+
+export default function App() {
+  const [{ attempt, Chart }, setChart] = useState(() => ({ attempt: 0, Chart: load() }));
+
+  return (
+    <>
+      <Boundary key={attempt} onRetry={() => setChart({ attempt: attempt + 1, Chart: load() })}>
+        <Suspense fallback={<p role="status">Loading chart…</p>}>
+          <Chart />
+        </Suspense>
+      </Boundary>
+      {createPortal(<div role="status">Saved</div>, document.body)}
+    </>
+  );
+}
+```
+
+A new `key` makes a fresh boundary, and a new `lazy` call makes React try the load again.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Expecting a boundary to catch a click handler | Use `try` there. |
+| A retry that reuses the failed `lazy` | React remembers the failure. Make a new one. |
+| One boundary for the whole app | Put one around each risky part. |
 
 ## Key takeaways
 

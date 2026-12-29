@@ -3,7 +3,7 @@ title: "Webflow's AI site builder"
 description: "Generate a start, then make it yours."
 order: 7
 section: "Module 3: Webflow AI"
-minutes: 10
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What is a generated site best treated as?"
@@ -26,6 +26,27 @@ solution: |
 Give it a clear brief: business, visitor, goal, pages and style. Then edit structure, words and design.
 
 Availability and limits change, so check [Webflow's help centre](https://help.webflow.com/) for your plan.
+
+## Worked example
+
+A brief to paste in:
+
+```text
+Business:  a small accounting firm
+Visitor:   owners of shops, usually on a phone
+Goal:      book a first call
+Pages:     home, services, about, contact
+Style:     calm, dark blue and white, large text
+Do not invent: reviews, client names or numbers
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Keeping the generated text | Replace it with true text. |
+| Accepting the structure | Check headings and classes. |
+| Publishing stock claims | Remove what you cannot prove. |
 
 ## Key takeaways
 

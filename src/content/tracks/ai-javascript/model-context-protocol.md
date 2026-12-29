@@ -2,7 +2,7 @@
 title: "Model Context Protocol (MCP)"
 description: "A standard way to connect models to tools and data."
 order: 8
-minutes: 9
+minutes: 12
 level: "Intermediate"
 quiz:
   - question: "What problem does MCP solve?"
@@ -37,6 +37,32 @@ const list = mcpTools(tools, mcpClient as never);
 ```
 
 Pass `list` as `tools` to `toolRunner`, as in the last lesson. See [modelcontextprotocol.io](https://modelcontextprotocol.io/) to build your own server.
+
+## Worked example
+
+What travels between an app and an MCP server is JSON. The app asks the server to run a tool:
+
+```json
+{ "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+  "params": { "name": "get_price", "arguments": { "plan": "pro" } } }
+```
+
+and the server answers with the same `id`:
+
+```json
+{ "jsonrpc": "2.0", "id": 2,
+  "result": { "content": [{ "type": "text", "text": "15 USD a month" }] } }
+```
+
+There is also a start-up exchange before this. The official package does all of it for you.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Adding servers you have not checked | A server can read what you send it. |
+| One server with every permission | Give it the least it needs. |
+| MCP for a function only you use | A plain tool is simpler. |
 
 ## Key takeaways
 

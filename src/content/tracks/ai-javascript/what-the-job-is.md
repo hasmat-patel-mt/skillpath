@@ -2,7 +2,7 @@
 title: "What AI engineering with JavaScript is"
 description: "Building apps that use AI models, with the web skills you already have."
 order: 1
-minutes: 8
+minutes: 10
 quiz:
   - question: "What does an AI engineer mostly do?"
     options: ["Builds products around existing models","Trains large models from nothing","Designs computer chips"]
@@ -32,6 +32,25 @@ The whole path can be JavaScript or TypeScript: the screen, the server, the mode
 ## What you need first
 
 Basic JavaScript. If you are not there yet, take the JavaScript and TypeScript courses. React, Next.js and Astro have their own courses too.
+
+## Worked example
+
+One feature, “summarise a support email”, split into its parts:
+
+| Part | What you write |
+|---|---|
+| Screen | A box to paste into and a place for the summary |
+| Server | An address that accepts the email and keeps the key |
+| Model call | A prompt and a check of the reply |
+| Tests | Ten real emails and what each summary must mention |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Thinking the model call is the whole app | Most of the code is around it. |
+| Starting with a framework | Start with one call. |
+| No way to judge the result | Decide what good means first. |
 
 ## Key takeaways
 

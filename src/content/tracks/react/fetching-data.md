@@ -2,7 +2,7 @@
 title: "Fetching data"
 description: "Load from an API and handle waiting, failure and stale data."
 order: 9
-minutes: 13
+minutes: 17
 level: "Intermediate"
 quiz:
   - question: "Which states should a data screen handle?"
@@ -76,6 +76,74 @@ SWR is a smaller library. GraphQL apps often use Apollo or urql. A framework may
 ## Trust nothing from outside
 
 `response.json()` can return anything, whatever your TypeScript type says. Check important data with a schema such as Zod.
+
+## Worked example
+
+What a data library saves you from writing: loading, failure and dropping old requests.
+
+`src/use-applications.ts`:
+
+```ts
+import { useEffect, useState } from 'react';
+
+type State = { status: 'loading' } | { status: 'done'; companies: string[] } | { status: 'failed' };
+
+export function useApplications(search: string) {
+  const [state, setState] = useState<State>({ status: 'loading' });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ status: 'loading' });
+
+    fetch(`/api/applications?q=${encodeURIComponent(search)}`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+        return response.json() as Promise<string[]>;
+      })
+      .then((companies) => setState({ status: 'done', companies }))
+      .catch((error) => {
+        if (error.name !== 'AbortError') setState({ status: 'failed' });
+      });
+
+    return () => controller.abort(); // a newer search cancels the older one
+  }, [search]);
+
+  return state;
+}
+```
+
+`src/App.tsx`:
+
+```tsx
+import { useState } from 'react';
+import { useApplications } from './use-applications.ts';
+
+export default function App() {
+  const [search, setSearch] = useState('');
+  const result = useApplications(search);
+
+  return (
+    <>
+      <label>
+        Search <input value={search} onChange={(e) => setSearch(e.target.value)} />
+      </label>
+      {result.status === 'loading' && <p role="status">Loading…</p>}
+      {result.status === 'failed' && <p role="alert">Could not load. Try again.</p>}
+      {result.status === 'done' && <p>{result.companies.join(', ') || 'No matches.'}</p>}
+    </>
+  );
+}
+```
+
+It expects `/api/applications?q=` to return a list of names. TanStack Query adds caching and retries to this.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| No clean-up | An old reply can overwrite a new one. |
+| Forgetting `response.ok` | A 500 does not throw by itself. |
+| A blank screen while waiting | Show a loading state. |
 
 ## Key takeaways
 

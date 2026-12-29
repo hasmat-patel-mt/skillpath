@@ -2,7 +2,7 @@
 title: "Their data, their systems, their rules"
 description: "Working safely where you are a guest."
 order: 4
-minutes: 9
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What access should you ask for?"
@@ -53,6 +53,42 @@ In production, use their secret store. Remove your own access when the work ends
 ## When the answer is no
 
 A blocked request is information. Ask what risk it protects against and propose another route: a nightly export, a masked copy, or running inside their network. Do not work around a control.
+
+## Worked example
+
+Make a copy that is safer to practise with. Save as `mask.mjs`:
+
+```js
+import { createHmac } from 'node:crypto';
+
+const key = process.env.MASK_KEY ?? 'practice-only';
+const code = (value) => createHmac('sha256', key).update(value.toLowerCase()).digest('hex').slice(0, 8);
+
+const rows = [
+  { name: 'Asha Patel', email: 'asha@example.com', amount: 120, note: 'Call Asha on Monday' },
+  { name: 'Ravi Shah', email: 'ravi@example.com', amount: 80, note: '' },
+  { name: 'Asha Patel', email: 'Asha@example.com', amount: 45, note: '' },
+];
+
+// name the fields you keep, so a new personal field is never copied by accident
+for (const { email, amount } of rows) console.log(JSON.stringify({ customer: code(email), amount }));
+```
+
+```text
+{"customer":"e1f568bd","amount":120}
+{"customer":"9ba34b48","amount":80}
+{"customer":"e1f568bd","amount":45}
+```
+
+The same person gets the same code, so you can still count and join. This is not anonymous: treat it as personal data, keep `MASK_KEY` secret and run it inside their environment.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Removing only the names | Keep a short list of allowed fields. |
+| Copying real data to your laptop | Keep it where their policy says. |
+| Free-text notes left in | They often hold names. |
 
 ## Key takeaways
 

@@ -2,7 +2,7 @@
 title: "TypeScript: catching mistakes early"
 description: "Say what shape your data has and let the editor check it."
 order: 8
-minutes: 10
+minutes: 12
 level: "Intermediate"
 quiz:
   - question: "When does TypeScript report a type mistake?"
@@ -60,6 +60,43 @@ npx tsc --noEmit --strict shop.ts
 ## Let the editor help
 
 Hover over a name to see its type. Autocomplete works because the types say what exists.
+
+## Worked example
+
+Node runs this file without checking it. Save as `shop.ts`:
+
+```ts
+interface Product {
+  name: string;
+  price: number;
+}
+
+const fromForm = { name: 'Mug', price: '9' }; // a form gives text
+
+function label(product: Product): string {
+  return `${product.name}: ${product.price.toFixed(2)}`;
+}
+
+console.log(label(fromForm));
+```
+
+`npx tsc --noEmit --strict shop.ts` reports the mistake before anyone meets it:
+
+```text
+shop.ts(12,19): error TS2345: Argument of type '{ name: string; price: string; }' is not assignable to parameter of type 'Product'.
+  Types of property 'price' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+```
+
+Running it with `node shop.ts` instead crashes: `product.price.toFixed is not a function`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Believing `node file.ts` checks types | It only removes them. |
+| `any` to silence errors | Fix the value. |
+| Types on everything | Start with what functions receive. |
 
 ## Key takeaways
 

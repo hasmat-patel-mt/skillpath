@@ -2,7 +2,7 @@
 title: "The JavaScript and TypeScript you need"
 description: "Async code, errors, environment variables and types."
 order: 2
-minutes: 10
+minutes: 14
 quiz:
   - question: "Why do model calls use await?"
     options: ["The reply arrives later","It makes the model smarter","It hides the key"]
@@ -44,6 +44,50 @@ type Ticket = z.infer<typeof Ticket>;
 ```
 
 Use Node.js to run your code. Add `.env` to `.gitignore`.
+
+## Worked example
+
+All four in one file. It needs `npm install zod` and `"type": "module"` in `package.json`. Save as `ticket.ts`:
+
+```ts
+import { z } from 'zod';
+
+const Ticket = z.object({ title: z.string().min(1), priority: z.enum(['low', 'high']) });
+
+async function load(raw: string) {
+  await new Promise((resolve) => setTimeout(resolve, 10)); // stands for a network wait
+  return Ticket.parse(JSON.parse(raw));
+}
+
+console.log('key set:', Boolean(process.env.ANTHROPIC_API_KEY)); // never print the key itself
+
+for (const raw of ['{"title":"Site down","priority":"high"}', '{"title":"","priority":"urgent"}']) {
+  try {
+    console.log('saved:', (await load(raw)).title);
+  } catch (error) {
+    if (!(error instanceof z.ZodError)) throw error;
+    console.log('rejected:', error.issues.map((issue) => issue.path.join('.')).join(', '));
+  }
+}
+```
+
+It prints:
+
+```text
+key set: false
+saved: Site down
+rejected: title, priority
+```
+
+With your key set, the first line says `true`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Forgetting `await` | You get a promise instead of the value. |
+| An empty `catch` | Handle what you expect and throw the rest. |
+| Printing the key to check it | Print only whether it is set. |
 
 ## Key takeaways
 

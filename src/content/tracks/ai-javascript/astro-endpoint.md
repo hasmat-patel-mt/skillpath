@@ -2,7 +2,7 @@
 title: "An AI endpoint in Astro"
 description: "Add one AI feature to a content site."
 order: 12
-minutes: 9
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What lets an endpoint run on each request in a static Astro site?"
@@ -53,6 +53,55 @@ export const POST: APIRoute = async ({ request }) => {
   return Response.json({ summary });
 };
 ```
+
+## Worked example
+
+In the endpoint above, a body that is not JSON throws, and the visitor gets a 500. Read it safely instead.
+
+`read-text.ts`:
+
+```ts
+export async function readText(request: Request): Promise<string | null> {
+  try {
+    const { text } = await request.json();
+    return typeof text === 'string' && text.length > 0 && text.length <= 20000 ? text : null;
+  } catch {
+    return null; // not JSON, or JSON that is not an object
+  }
+}
+```
+
+`read-text.test.ts`:
+
+```ts
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readText } from './read-text.ts';
+
+const request = (body: string) => new Request('http://localhost/api/summary', { method: 'POST', body });
+
+test('good input', async () => assert.equal(await readText(request('{"text":"Hello"}')), 'Hello'));
+
+for (const [name, body] of [
+  ['not JSON', 'oops'],
+  ['the word null', 'null'],
+  ['no text', '{}'],
+  ['empty text', '{"text":""}'],
+  ['too long', JSON.stringify({ text: 'x'.repeat(20001) })],
+]) {
+  test(`refuses ${name}`, async () => assert.equal(await readText(request(body!)), null));
+}
+```
+
+Six tests pass. In the endpoint: `const text = await readText(request);` then answer 400 when it is `null`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Forgetting `prerender = false` | Without it the page is built once. |
+| A 500 for bad input | Answer 400. |
+| No adapter | Run `npx astro add node`, or your host’s one. |
 
 ## Key takeaways
 

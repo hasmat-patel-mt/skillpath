@@ -3,7 +3,7 @@ title: "Boxes, layout and classes"
 description: "Build clean structure you can maintain."
 order: 2
 section: "Module 1: Foundations"
-minutes: 12
+minutes: 15
 level: "Beginner"
 quiz:
   - question: "What is a class in Webflow?"
@@ -24,6 +24,31 @@ solution: |
 ---
 
 The **Navigator** is your DOM tree and the **Style panel** is your CSS. Name classes by purpose and reuse them. Set colours and spacing as variables where you can.
+
+## Worked example
+
+Names that still make sense next month:
+
+| Weak name | Better |
+|---|---|
+| `Div Block 14` | `card` |
+| `blue-big-text` | `section-title` |
+| `Button 3` | `button` with a combo class `is-secondary` |
+
+In CSS, a combo class is two classes together:
+
+```css
+.button { padding: 0.75rem 1.5rem; border-radius: 0.5rem; }
+.button.is-secondary { background: transparent; border: 1px solid; }
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Default names | Rename as you build. |
+| Styling the same thing twice | Reuse the class. |
+| Deep nesting of blocks | Remove boxes that do nothing. |
 
 ## Key takeaways
 

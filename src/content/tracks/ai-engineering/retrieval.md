@@ -2,7 +2,7 @@
 title: "Retrieval: answering from your documents"
 description: "Find the right passages first, then ask the question."
 order: 7
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "Your answers are wrong. What should you check first?"
@@ -72,6 +72,55 @@ Answer only from the documents and name the source. If they do not say, tell me 
 ```
 
 Filter by what the user is allowed to read **before** searching.
+
+## Worked example
+
+Keyword search with the permission filter first. Save as `search.ts`:
+
+```ts
+const passages = [
+  { source: 'handbook.md#leave', team: 'all', text: 'Staff get 20 days of paid leave each year.' },
+  { source: 'handbook.md#laptops', team: 'all', text: 'Broken laptops go to the IT desk on floor two.' },
+  { source: 'salaries.md#bands', team: 'hr', text: 'Salary bands are reviewed each April.' },
+];
+
+const words = (text: string) => new Set(text.toLowerCase().match(/[a-z]{3,}/g) ?? []);
+
+function search(question: string, teams: string[]) {
+  const asked = words(question);
+  return passages
+    .filter((p) => teams.includes(p.team)) // permissions come first
+    .map((p) => ({ ...p, score: [...words(p.text)].filter((w) => asked.has(w)).length }))
+    .filter((p) => p.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+}
+
+const show = (question: string, teams: string[]) =>
+  console.log(`${teams}:`, search(question, teams).map((p) => `${p.source} (${p.score})`).join(', ') || 'nothing found, so say so');
+
+show('How many days of paid leave do I get?', ['all']);
+show('When are salary bands reviewed?', ['all']);
+show('When are salary bands reviewed?', ['all', 'hr']);
+```
+
+It prints:
+
+```text
+all: handbook.md#leave (4)
+all: nothing found, so say so
+all,hr: salaries.md#bands (4)
+```
+
+The salary passage never enters the request for someone outside HR. Matching words is crude: “holiday” would not find “leave”. Embeddings, in the next lesson, help with that.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Filtering after the model has answered | Filter before searching. |
+| Passages with no source | Keep the file and heading with each one. |
+| Blaming the model for a bad answer | First look at what the search returned. |
 
 ## Key takeaways
 

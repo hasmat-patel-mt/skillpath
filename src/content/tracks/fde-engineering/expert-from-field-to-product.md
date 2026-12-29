@@ -2,7 +2,7 @@
 title: "Expert: from field work to product"
 description: "Turn many customer engagements into something reusable."
 order: 17
-minutes: 10
+minutes: 13
 level: "Advanced"
 quiz:
   - question: "When should custom work become a product feature?"
@@ -38,6 +38,24 @@ Product teams decide with limited time. Say how many customers, what it cost eac
 ## Raise the floor
 
 Make checklists, starter projects and example evals so a new FDE can deliver in weeks what took you months. Coach them in discovery, not only code.
+
+## Worked example
+
+Evidence a product team can act on. The figures are invented:
+
+| Rebuilt each time | Customers | Days each | Proposal |
+|---|---|---|---|
+| Importing files with bad dates | 4 | 3 | A built-in checker |
+| Sign-in with their provider | 3 | 2 | A setting |
+| A special approval rule | 1 | 4 | Keep it custom |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| One loud customer as proof | Count how many need it. |
+| A wish list | Give the cost of each. |
+| Keeping the knowledge in your head | Write checklists and examples. |
 
 ## Key takeaways
 

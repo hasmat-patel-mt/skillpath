@@ -2,7 +2,7 @@
 title: "Finding the real problem"
 description: "What people ask for is rarely the whole story."
 order: 2
-minutes: 9
+minutes: 13
 quiz:
   - question: "A manager asks for a chatbot. What do you do first?"
     options: ["Ask what is going wrong today", "Compare the chatbot frameworks", "Build a demo to show by Friday"]
@@ -50,6 +50,54 @@ Send this to the customer and ask what is wrong with it. Their corrections are t
 ## Look for the number
 
 Agree one measure now: minutes per claim, errors per week, days to reply. Measure it **before** you build, or you can never show that anything changed.
+
+## Worked example
+
+Turn stopwatch notes into a starting number. `timings.csv`:
+
+```text
+claim,minutes
+C-101,18
+C-102,22
+C-103,19
+C-104,55
+C-105,17
+C-106,21
+C-107,20
+```
+
+`baseline.mjs`:
+
+```js
+import { readFileSync } from 'node:fs';
+
+const times = readFileSync('timings.csv', 'utf8')
+  .trim()
+  .split('\n')
+  .slice(1) // skip the header
+  .map((line) => Number(line.split(',')[1]))
+  .sort((a, b) => a - b);
+
+const half = times.length / 2;
+const median = times.length % 2 ? times[Math.floor(half)] : (times[half - 1] + times[half]) / 2;
+const average = times.reduce((a, b) => a + b, 0) / times.length;
+
+console.log(`${times.length} claims, middle one ${median} min, average ${average.toFixed(1)} min, slowest ${times.at(-1)} min`);
+```
+
+```text
+7 claims, middle one 20 min, average 24.6 min, slowest 55 min
+```
+
+One slow claim pulls the average up. Report the middle value, and ask what happened in the slow one.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Using the manager’s guess as the number | Measure it. |
+| Only an average | Look at the slow cases too. |
+| Measuring differently afterwards | Use the same method. |
 
 ## Key takeaways
 

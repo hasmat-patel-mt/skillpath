@@ -3,7 +3,7 @@ title: "Worked project: redesign a local business"
 description: "Improve a real kind of old site without losing what works."
 order: 16.3
 section: "Module 5: Projects"
-minutes: 12
+minutes: 18
 level: "Intermediate"
 quiz:
   - question: "What do you do first in a redesign?"
@@ -33,6 +33,41 @@ List what people come for: hours, menu, booking, address. Keep what regulars rec
 ## Build
 
 Hours and booking at the top, the menu as real text, a tap to call link, a map link, then redirects for old addresses.
+
+## Worked example
+
+The things people come for, as real text. Save as `restaurant.html`:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<h1>Rose Lane Kitchen</h1>
+<p><a href="tel:+910000000000">Call to book: +91 00000 00000</a></p>
+<table>
+  <caption>Opening hours</caption>
+  <tr><th scope="row">Tuesday to Friday</th><td>12:00 to 22:00</td></tr>
+  <tr><th scope="row">Saturday and Sunday</th><td>10:00 to 23:00</td></tr>
+  <tr><th scope="row">Monday</th><td>Closed</td></tr>
+</table>
+```
+
+And send old addresses to new ones. On Vercel, save as `vercel.json`:
+
+```json
+{
+  "redirects": [
+    { "source": "/menu.html", "destination": "/menu", "permanent": true },
+    { "source": "/book-a-table.php", "destination": "/booking", "permanent": true }
+  ]
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Hours as a picture | Use text. |
+| A phone number you cannot tap | Use a `tel:` link. |
+| Old links that now fail | Redirect them. |
 
 ## Key takeaways
 

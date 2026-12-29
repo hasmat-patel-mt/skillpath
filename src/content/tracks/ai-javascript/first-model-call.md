@@ -2,7 +2,7 @@
 title: "Your first model call"
 description: "Send a message from TypeScript and read the reply."
 order: 3
-minutes: 10
+minutes: 14
 quiz:
   - question: "What does the API remember between requests?"
     options: ["Nothing, you send the history","Your last ten chats","Everything from today"]
@@ -54,6 +54,62 @@ if (response.stop_reason === 'refusal') {
 ```
 
 `fallbacks` lets the API retry a declined request on another model. It is a beta feature.
+
+## Worked example
+
+Put the call in a function that receives the client. Then you can test it without a key.
+
+`ask.ts`:
+
+```ts
+export interface Client {
+  beta: { messages: { create(params: object): Promise<{ stop_reason: string | null; content: { type: string; text?: string }[] }> } };
+}
+
+// the client is passed in, so a test can pass a fake one
+export async function ask(client: Client, question: string) {
+  const response = await client.beta.messages.create({
+    model: 'claude-opus-5-6',
+    max_tokens: 16000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    messages: [{ role: 'user', content: question }],
+  });
+  if (response.stop_reason === 'refusal') return 'The model declined this request.';
+  return response.content.map((block) => (block.type === 'text' ? block.text : '')).join('');
+}
+```
+
+`ask.test.ts`:
+
+```ts
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { ask, type Client } from './ask.ts';
+
+const fake = (stop_reason: string, content: { type: string; text?: string }[]): Client => ({
+  beta: { messages: { create: async () => ({ stop_reason, content }) } },
+});
+
+test('joins the text and skips other blocks', async () => {
+  const client = fake('end_turn', [{ type: 'thinking' }, { type: 'text', text: 'An API.' }]);
+  assert.equal(await ask(client, 'What is an API?'), 'An API.');
+});
+
+test('a refusal gets a clear message', async () => {
+  assert.equal(await ask(fake('refusal', []), 'x'), 'The model declined this request.');
+});
+```
+
+`node --test` passes both tests. In your app, call `ask(new Anthropic(), question)`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Creating the client inside every function | Pass it in. |
+| Tests that call the real model | Fake it for code logic; use evals for answer quality. |
+| Reading only the first block | Check each block’s `type`. |
 
 ## Key takeaways
 

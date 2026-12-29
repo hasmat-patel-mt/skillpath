@@ -3,7 +3,7 @@ title: "Product pictures with Magnific"
 description: "Improve real photos without misleading anyone."
 order: 11.1
 section: "Module 3: Build it"
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What must a product picture still show?"
@@ -35,6 +35,36 @@ In Magnific's **Image Editor** you can edit by prompt, retouch, insert objects, 
 5. Export, compress and write alt text
 
 Each step may use credits. Feature names change, so see the [documentation](https://www.magnific.com/ai/docs).
+
+## Worked example
+
+Give the browser three sizes and let it choose. Save as `product.html`, with your own picture saved in three sizes:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  img { display: block; max-width: 100%; height: auto; }
+</style>
+
+<img
+  src="mug-800.jpg"
+  srcset="mug-400.jpg 400w, mug-800.jpg 800w, mug-1600.jpg 1600w"
+  sizes="(max-width: 600px) 100vw, 400px"
+  width="800"
+  height="800"
+  alt="Blue glazed mug with a wide handle, 350 ml"
+>
+```
+
+In Chrome it picked `mug-400.jpg` on a 360px screen, `mug-800.jpg` on a sharp 360px screen and `mug-400.jpg` on a desktop, where the picture is shown 400px wide.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| The edit changed the product | Compare with the real one. |
+| One huge file for every screen | Use `srcset`. |
+| `alt="product image"` | Say what it is. |
 
 ## Key takeaways
 

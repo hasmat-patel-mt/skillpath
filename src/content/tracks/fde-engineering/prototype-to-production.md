@@ -2,7 +2,7 @@
 title: "From prototype to production"
 description: "The demo was the easy part."
 order: 8
-minutes: 9
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "Why say clearly that a demo is a prototype?"
@@ -50,6 +50,44 @@ For features that use a model, run your evals on the customer's own examples at 
 ## Do not leave shortcuts unlisted
 
 Some shortcuts are fine for a pilot. Write each one down with what would force you to fix it.
+
+## Worked example
+
+A shadow run is a comparison. Save as `shadow.mjs`:
+
+```js
+// the same claims, decided by people and by the tool
+const results = [
+  { id: 'C-201', person: 'pay', tool: 'pay' },
+  { id: 'C-202', person: 'refuse', tool: 'refuse' },
+  { id: 'C-203', person: 'refer', tool: 'pay' },
+  { id: 'C-204', person: 'pay', tool: 'pay' },
+  { id: 'C-205', person: 'pay', tool: 'refer' },
+];
+
+const different = results.filter((r) => r.person !== r.tool);
+console.log(`agreed on ${results.length - different.length} of ${results.length}`);
+for (const r of different) {
+  const risk = r.tool === 'pay' ? '  <- the tool would have paid' : '';
+  console.log(`${r.id}  person: ${r.person}, tool: ${r.tool}${risk}`);
+}
+```
+
+```text
+agreed on 3 of 5
+C-203  person: refer, tool: pay  <- the tool would have paid
+C-205  person: pay, tool: refer
+```
+
+Not all errors are equal. Paying a claim that a person would question is worse than asking a person to look. Agree which errors matter before the pilot.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| One accuracy number | List the errors by harm. |
+| No way to switch it off | Keep the old way ready. |
+| Testing on your own examples | Use theirs. |
 
 ## Key takeaways
 

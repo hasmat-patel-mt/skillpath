@@ -2,7 +2,7 @@
 title: "Testing React apps"
 description: "Test what the user does, not how the code is written."
 order: 13
-minutes: 12
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "How should a test find a button?"
@@ -64,6 +64,42 @@ This tests the `App` from lesson 1. Run it with `npx vitest`.
 | End to end | The few journeys that must work | Playwright or Cypress |
 
 Test the sign-in, the payment and the other things that would hurt if they broke. Include error states.
+
+## Worked example
+
+A reducer is plain code, so Node can test it with nothing to install. With `reducer.ts` from the context lesson, save as `reducer.test.mjs` beside it and adjust the import:
+
+```js
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { reducer } from './reducer.ts';
+
+const one = [{ id: 1, company: 'Acme', status: 'applied' }];
+
+test('adds with a new id', () => {
+  assert.equal(reducer(one, { type: 'added', company: 'Globex' })[1].id, 2);
+});
+
+test('moves one to interview without changing the old list', () => {
+  const next = reducer(one, { type: 'moved', id: 1 });
+  assert.equal(next[0].status, 'interview');
+  assert.equal(one[0].status, 'applied');
+});
+
+test('removes by id', () => {
+  assert.deepEqual(reducer(one, { type: 'removed', id: 1 }), []);
+});
+```
+
+Run `node --test`. It reports three passing tests. Then use Testing Library for what people see and click.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Testing state variable names | Test what appears and what happens. |
+| A test that never failed | Break the code once and watch it fail. |
+| One giant test | One behaviour each. |
 
 ## Key takeaways
 

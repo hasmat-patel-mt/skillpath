@@ -2,7 +2,7 @@
 title: "Roles you can apply for"
 description: "Job titles that fit, and how to present yourself."
 order: 16
-minutes: 9
+minutes: 11
 level: "Intermediate"
 quiz:
   - question: "Which role suits a strong front-end developer first?"
@@ -40,6 +40,26 @@ Research scientist and machine learning engineer roles usually need Python, math
 ## Getting hired
 
 Start where you are: add one AI feature at work, or publish your capstone with a short case study.
+
+## Worked example
+
+An example of a case study for your capstone; use your own true facts:
+
+```text
+What:     chat over the docs of a tool I use, with sources
+Stack:    Astro, the Claude API, keyword search
+Checked:  20 questions in a test file
+Weak:     misses questions that use different words
+Next:     add embeddings and compare the same 20
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Applying for research roles with this course | Aim at app and product roles. |
+| A demo that no longer runs | Check the link before you send it. |
+| Claiming skills from a tutorial | Show something you changed yourself. |
 
 ## Key takeaways
 

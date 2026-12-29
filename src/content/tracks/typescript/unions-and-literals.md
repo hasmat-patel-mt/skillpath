@@ -2,7 +2,7 @@
 title: "Unions, intersections and literals"
 description: "Say a value is one of several things, or all of them."
 order: 5
-minutes: 11
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What does A | B mean?"
@@ -48,6 +48,38 @@ type Request =
 ```
 
 This is a **discriminated union**. You cannot read `data` while loading, because that shape has none. It prevents impossible combinations such as both an error and a result.
+
+## Worked example
+
+You cannot read what may not be there:
+
+```ts
+type Load =
+  | { state: 'loading' }
+  | { state: 'done'; items: string[] }
+  | { state: 'failed'; message: string };
+
+function howMany(load: Load) {
+  return load.items.length;
+}
+```
+
+The compiler says:
+
+```text
+unions.ts(7,15): error TS2339: Property 'items' does not exist on type 'Load'.
+  Property 'items' does not exist on type '{ state: "loading"; }'.
+```
+
+Check `load.state === 'done'` first, and `items` becomes available.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| One object with many optional fields | Use one shape for each state. |
+| `string` where only three values are valid | Write a union of literals. |
+| A shared field with different names | Give every case the same tag name. |
 
 ## Key takeaways
 

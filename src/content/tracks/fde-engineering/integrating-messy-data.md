@@ -2,7 +2,7 @@
 title: "Integrating with messy data"
 description: "Expect missing fields, odd formats and surprises."
 order: 5
-minutes: 10
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "A row fails validation during an import. What should happen?"
@@ -65,6 +65,54 @@ Show the rejected count to the customer. It is often the first time they have se
 ## Make jobs repeatable
 
 Jobs fail halfway. Match on a stable ID, so running again updates instead of duplicating, and record what ran and how many rows went each way.
+
+## Worked example
+
+Try the checks on rows with real faults. It needs `npm install zod`. Save as `messy.mjs`:
+
+```js
+import { z } from 'zod';
+
+const rows = [
+  { id: 'O-1', quantity: '3', placedAt: '2026-11-02', status: 'shipped' },
+  { id: 'O-2', quantity: '', placedAt: '2026-11-03', status: 'Shipped ' },
+  { id: 'O-3', quantity: '2', placedAt: null, status: 'HOLD?' },
+  { id: '', quantity: 'two', placedAt: '2026-11-05', status: 'shipped' },
+];
+
+const counts = new Map();
+for (const row of rows) counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
+console.log(JSON.stringify([...counts]));
+
+const Loose = z.object({ id: z.string().min(1), quantity: z.coerce.number().int().positive(), placedAt: z.coerce.date() });
+const Strict = Loose.extend({ placedAt: z.iso.date() });
+
+for (const [name, schema] of [['loose ', Loose], ['strict', Strict]]) {
+  const bad = rows.flatMap((row, i) => {
+    const result = schema.safeParse(row);
+    return result.success ? [] : [`row ${i + 1} (${result.error.issues.map((issue) => issue.path.join('.')).join(', ')})`];
+  });
+  console.log(name, 'rejects:', bad.join('; '));
+}
+console.log('coerce turns null into', z.coerce.date().parse(null).toISOString());
+```
+
+```text
+[["shipped",2],["Shipped ",1],["HOLD?",1]]
+loose  rejects: row 2 (quantity); row 4 (id, quantity)
+strict rejects: row 2 (quantity); row 3 (placedAt); row 4 (id, quantity)
+coerce turns null into 1970-01-01T00:00:00.000Z
+```
+
+Look at the last line. `z.coerce.date()`, used in the code above, accepts `null` and calls it 1 January 1970. For a date that must be there, check the text itself, as `Strict` does.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Silently dropping bad rows | Count them and show the customer. |
+| Turning empty values into zero or 1970 | Reject them. |
+| Fixing “Shipped ” by hand once | Write the rule into the job. |
 
 ## Key takeaways
 

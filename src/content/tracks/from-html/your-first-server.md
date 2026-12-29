@@ -2,7 +2,7 @@
 title: "Your first server"
 description: "Keep secrets and logic somewhere the visitor cannot see."
 order: 9
-minutes: 12
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "Why call a paid API from your server and not the page?"
@@ -62,6 +62,60 @@ Frameworks such as Astro, Express or Fastify do the routing for you, and a datab
 ## You are ready
 
 If you can build a page that sends input to your own server and shows the answer, you can start any of the three role courses.
+
+## Worked example
+
+Let the server accept new tasks, and refuse bad ones. Save as `server.js`:
+
+```js
+import { createServer } from 'node:http';
+
+const tasks = [{ id: 1, title: 'Learn servers' }];
+
+function send(response, status, data) {
+  response.writeHead(status, { 'Content-Type': 'application/json' });
+  response.end(JSON.stringify(data));
+}
+
+createServer(async (request, response) => {
+  if (request.method === 'GET' && request.url === '/tasks') return send(response, 200, tasks);
+
+  if (request.method === 'POST' && request.url === '/tasks') {
+    let body = '';
+    for await (const chunk of request) body += chunk;
+    let title;
+    try {
+      title = String(JSON.parse(body).title ?? '').trim();
+    } catch {
+      return send(response, 400, { error: 'Send JSON' });
+    }
+    if (!title) return send(response, 400, { error: 'title is required' });
+    const task = { id: tasks.length + 1, title };
+    tasks.push(task);
+    return send(response, 201, task);
+  }
+
+  send(response, 404, { error: 'Not found' });
+}).listen(process.env.PORT ?? 3000);
+```
+
+```bash
+curl -X POST http://localhost:3000/tasks -d '{"title":"Add POST"}'
+```
+
+| Sent | Answer |
+|---|---|
+| `{"title":"Add POST"}` | 201 with the new task |
+| `oops` | 400 “Send JSON” |
+| A title of spaces | 400 “title is required” |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| No answer for unknown addresses | Send 404. |
+| Trusting the body | Parse inside `try` and check it. |
+| Expecting tasks to survive a restart | Memory is cleared. Use a database. |
 
 ## Key takeaways
 

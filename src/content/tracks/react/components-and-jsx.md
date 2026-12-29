@@ -2,7 +2,7 @@
 title: "Components and JSX"
 description: "Write markup inside JavaScript and split a screen into parts."
 order: 2
-minutes: 11
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "How do you write the class attribute in JSX?"
@@ -77,6 +77,48 @@ React does not make pages accessible by itself. Use real buttons, labels and hea
 ## When to split
 
 Make a new component when a part repeats, has its own job, or makes the file hard to read. One component per idea is a good start.
+
+## Worked example
+
+A card made of smaller parts:
+
+`src/App.tsx`:
+
+```tsx
+import type { ReactNode } from 'react';
+
+function Badge({ children }: { children: ReactNode }) {
+  return <span className="badge">{children}</span>;
+}
+
+function ApplicationCard({ company, role, status }: { company: string; role: string; status: string }) {
+  return (
+    <article>
+      <h2>{company}</h2>
+      <p>
+        {role} <Badge>{status}</Badge>
+      </p>
+    </article>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <ApplicationCard company="Acme" role="Front-end developer" status="applied" />
+      <ApplicationCard company="Globex" role="React developer" status="interview" />
+    </>
+  );
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A component name in lower case | React treats it as an HTML tag. Start with a capital. |
+| `class` instead of `className` | JSX uses `className`. |
+| Returning two elements | Wrap them in `<>` and `</>`. |
 
 ## Key takeaways
 

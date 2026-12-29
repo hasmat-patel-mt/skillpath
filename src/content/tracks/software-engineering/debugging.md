@@ -2,7 +2,7 @@
 title: "Debugging"
 description: "Find causes by narrowing down, not by guessing."
 order: 5
-minutes: 9
+minutes: 13
 quiz:
   - question: "What should you do before changing any code?"
     options: ["Reproduce the problem reliably", "Upgrade all the dependencies", "Restart the machine a few times"]
@@ -51,6 +51,36 @@ Line 12 of `format.ts` received nothing. The question is why `renderList` passed
 - Compare with a case that works.
 - Explain the problem aloud.
 - Ask for help with what you expected, what happened and what you tried.
+
+## Worked example
+
+Run this and read what it says before looking at the code. `report.mjs`:
+
+```js
+const users = [{ name: 'Asha', address: { city: 'Pune' } }, { name: 'Ravi' }];
+
+function cityOf(user) {
+  return user.address.city.toUpperCase();
+}
+
+for (const user of users) console.log(user.name, cityOf(user));
+```
+
+```text
+Asha PUNE
+TypeError: Cannot read properties of undefined (reading 'city')
+    at cityOf (report.mjs:4:23)
+```
+
+It tells you: the second user, line 4, and something before `.city` is missing. Ravi has no address. Decide what should happen then, for example `user.address?.city ?? "unknown"`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Changing many things at once | One guess, one change. |
+| Hiding the error with `try` and nothing | Fix the cause. |
+| Debugging in your head | Print or pause and look. |
 
 ## Key takeaways
 

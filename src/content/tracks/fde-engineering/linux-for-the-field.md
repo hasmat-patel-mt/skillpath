@@ -2,7 +2,7 @@
 title: "Linux on a customer's server"
 description: "Find your way around and find the fault, without breaking anything."
 order: 6
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "Your service has stopped. What do you look at first?"
@@ -69,6 +69,48 @@ A `permission denied` message is information. Ask why the permission is set that
 - Never paste customer data into a chat or a public tool.
 - Read a command twice if it contains `rm`, `>` or `sudo`.
 - Write down every change for the handover.
+
+## Worked example
+
+Summarise a log without changing anything. `app.log`:
+
+```text
+2026-12-29T09:00:01 INFO  started
+2026-12-29T09:02:10 ERROR database timeout
+2026-12-29T09:02:40 ERROR database timeout
+2026-12-29T09:05:00 WARN  slow request /orders
+2026-12-29T09:06:12 ERROR cannot read /etc/orders/key: permission denied
+2026-12-29T09:07:30 ERROR database timeout
+```
+
+`triage.sh`:
+
+```bash
+#!/bin/sh
+# only reads: safe to run on a server where you are a guest
+log=${1:?usage: sh triage.sh <log file>}
+
+echo "errors: $(grep -c ' ERROR ' "$log")"
+grep ' ERROR ' "$log" | cut -d' ' -f3- | sort | uniq -c | sort -rn
+echo "first one: $(grep -m1 ' ERROR ' "$log" | cut -d' ' -f1)"
+```
+
+`sh triage.sh app.log` prints:
+
+```text
+errors: 4
+      3 database timeout
+      1 cannot read /etc/orders/key: permission denied
+first one: 2026-12-29T09:02:10
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Editing on the server without a copy | Back the file up first. |
+| `sudo` to get past an error | Ask why it is refused. |
+| Pasting logs into a public tool | They may hold customer data. |
 
 ## Key takeaways
 

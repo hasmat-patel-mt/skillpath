@@ -2,7 +2,7 @@
 title: "Tool use and agents"
 description: "Let the model call your functions."
 order: 7
-minutes: 12
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "Who runs a tool?"
@@ -55,6 +55,47 @@ console.log(message.stop_reason, message.content);
 ```
 
 The tool runner is in beta. It runs the loop: the model asks, your function answers, the model continues.
+
+## Worked example
+
+Keep the tool’s work in a plain function and test it.
+
+`price.ts`:
+
+```ts
+import { z } from 'zod';
+
+const Input = z.object({ plan: z.enum(['basic', 'pro']) });
+const prices = { basic: '5 USD a month', pro: '15 USD a month' };
+
+export function getPrice(input: unknown): string {
+  const parsed = Input.safeParse(input);
+  // say what to try next: the model reads this and can correct itself
+  return parsed.success ? prices[parsed.data.plan] : 'Unknown plan. The plans are basic and pro.';
+}
+```
+
+`price.test.ts`:
+
+```ts
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { getPrice } from './price.ts';
+
+test('a known plan', () => assert.equal(getPrice({ plan: 'pro' }), '15 USD a month'));
+test('an unknown plan', () => assert.match(getPrice({ plan: 'gold' }), /basic and pro/));
+test('no arguments at all', () => assert.match(getPrice(undefined), /Unknown plan/));
+```
+
+`node --test` passes three tests. Call `getPrice` from the tool’s `run`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A tool that throws on odd input | Return a message the model can act on. |
+| A vague description | Say when to use it. |
+| A tool that spends money with no approval | Ask a person first. |
 
 ## Key takeaways
 

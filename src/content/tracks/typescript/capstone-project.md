@@ -2,7 +2,7 @@
 title: "Capstone: type a small app"
 description: "Convert a JavaScript project and keep it strict."
 order: 17
-minutes: 25
+minutes: 30
 level: "Intermediate"
 quiz:
   - question: "What should you convert first?"
@@ -39,6 +39,38 @@ A short note with two bugs the types found, one type you simplified and one plac
 ## Next
 
 The [React course](/courses/react/) and the [Full stack course](/courses/full-stack/) both use TypeScript.
+
+## Worked example
+
+Moving to TypeScript turns a crash into a message. This JavaScript function failed when an interview had no date. After typing the states:
+
+```ts
+type Application =
+  | { status: 'applied' }
+  | { status: 'interview'; date: Date };
+
+export function nextStep(application: Application) {
+  if (application.status === 'interview') return `Prepare for ${application.date.toDateString()}`;
+  return 'Follow up';
+}
+
+nextStep({ status: 'interview' }); // the JavaScript version crashed on this
+```
+
+The compiler says:
+
+```text
+migrate.ts(10,10): error TS2345: Argument of type '{ status: "interview"; }' is not assignable to parameter of type 'Application'.
+  Property 'date' is missing in type '{ status: "interview"; }' but required in type '{ status: "interview"; date: Date; }'.
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Renaming every file at once | Move one module at a time. |
+| `any` to finish faster | Count them and remove them. |
+| Trusting saved data | Validate it when you load it. |
 
 ## Key takeaways
 

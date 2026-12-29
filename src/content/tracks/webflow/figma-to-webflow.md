@@ -3,7 +3,7 @@ title: "From Figma to Webflow"
 description: "Rebuild a design with clean structure."
 order: 5
 section: "Module 2: From design to site"
-minutes: 11
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What makes a design easier to rebuild?"
@@ -26,6 +26,25 @@ solution: |
 Set up variables first, then components, then pages. Tools that transfer designs can save time, but you own the result: fix the structure, class names and responsive behaviour.
 
 New to Figma? Take the Figma for web developers course.
+
+## Worked example
+
+Move the system before the pages:
+
+| In Figma | In Webflow |
+|---|---|
+| Colour and number variables | Variables |
+| Text styles | Tag and class styles |
+| Components | Components |
+| Auto layout | Flexbox |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Importing everything and hoping | Check structure and class names. |
+| Absolute positions copied over | Use flex and grid. |
+| New colours during the build | Use the variables. |
 
 ## Key takeaways
 

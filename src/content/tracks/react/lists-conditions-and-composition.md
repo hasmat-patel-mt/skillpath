@@ -2,7 +2,7 @@
 title: "Lists, conditions and composition"
 description: "Show many items, handle empty states and combine components."
 order: 4
-minutes: 11
+minutes: 14
 level: "Beginner"
 quiz:
   - question: "Why does each list item need a key?"
@@ -75,6 +75,53 @@ Use an ID from your data. An array position is only safe if the list never chang
 ## Older patterns you may meet
 
 Existing code sometimes uses **render props** (a function passed as a prop that returns markup) or **higher-order components** (a function that wraps a component). Today, custom hooks often do those jobs more simply. You meet them in lesson 7.
+
+## Worked example
+
+Filter a list without storing a second copy, and say when it is empty:
+
+`src/App.tsx`:
+
+```tsx
+import { useState } from 'react';
+
+const ALL = [
+  { id: 1, company: 'Acme', status: 'applied' },
+  { id: 2, company: 'Globex', status: 'interview' },
+];
+
+export default function App() {
+  const [status, setStatus] = useState('all');
+  const shown = ALL.filter((a) => status === 'all' || a.status === status); // worked out, not stored
+
+  return (
+    <>
+      {['all', 'applied', 'interview', 'offer'].map((s) => (
+        <button key={s} type="button" aria-pressed={s === status} onClick={() => setStatus(s)}>
+          {s}
+        </button>
+      ))}
+      {shown.length === 0 ? (
+        <p>Nothing with this status yet.</p>
+      ) : (
+        <ul>
+          {shown.map((a) => (
+            <li key={a.id}>{a.company}</li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| The position as the key | Use a stable ID. |
+| `{items.length && <List />}` printing `0` | Write `items.length > 0 &&`. |
+| Keeping the filtered list in state | Work it out while drawing. |
 
 ## Key takeaways
 

@@ -2,7 +2,7 @@
 title: "Prompt, retrieval or fine-tuning?"
 description: "Pick the cheapest fix that solves the problem you actually have."
 order: 9
-minutes: 9
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "The model does not know this week's prices. What is the best fix?"
@@ -55,6 +55,62 @@ Keep part of the data back and compare the tuned model with your best prompt on 
 ## Count the whole cost
 
 A tuned model has to be rebuilt when your needs change or the base model is retired. A smaller tuned model can be cheaper to run at high volume, but only measurement will tell you whether the saving pays for the upkeep.
+
+## Worked example
+
+Bad training data makes a bad model, so check the file first. Save as `train.jsonl`, with four deliberate problems:
+
+```text
+{"messages": [{"role": "user", "content": "Where is my order?"}, {"role": "assistant", "content": "I can check. What is the order number?"}]}
+{"messages": [{"role": "user", "content": "Cancel it"}, {"role": "assistant", "content": ""}]}
+{"messages": [{"role": "user", "content": "Where is my order?"}, {"role": "assistant", "content": "It is on the way."}]}
+{"messages": [{"role": "user", "content": "Hello"}
+```
+
+And as `check-data.ts`:
+
+```ts
+import { readFileSync } from 'node:fs';
+
+interface Example {
+  messages: { role: string; content: string }[];
+}
+
+const lines = readFileSync('train.jsonl', 'utf8').split('\n').filter((line) => line.trim());
+const seen = new Set<string>();
+
+lines.forEach((line, i) => {
+  try {
+    const [question, answer] = (JSON.parse(line) as Example).messages;
+    if (question?.role !== 'user' || answer?.role !== 'assistant') throw new Error('needs a user turn, then an assistant turn');
+    if (!answer.content.trim()) throw new Error('empty answer');
+    if (seen.has(question.content)) throw new Error('same question twice');
+    seen.add(question.content);
+  } catch (error) {
+    console.log(`line ${i + 1}: ${(error as Error).message}`);
+  }
+});
+console.log(`${lines.length} lines, ${seen.size} usable`);
+```
+
+It prints:
+
+```text
+line 2: empty answer
+line 3: same question twice
+line 4: Expected ',' or ']' after array element in JSON at position 50 (line 1 column 51)
+4 lines, 1 usable
+```
+
+Fix the file until every line is usable, then have a person read the answers.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Training to teach facts | Use retrieval. |
+| Testing on the training examples | Keep some back. |
+| Uploading customer data without checking | Read the provider’s terms first. |
 
 ## Key takeaways
 

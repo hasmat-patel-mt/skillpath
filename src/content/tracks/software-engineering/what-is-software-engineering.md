@@ -2,7 +2,7 @@
 title: "What software engineering is"
 description: "Programming, plus everything needed to keep it working for years."
 order: 1
-minutes: 6
+minutes: 10
 quiz:
   - question: "What separates software engineering from writing a script?"
     options: ["The code must be changed and run over time", "The code is written in a compiled language", "The code is longer than a thousand lines"]
@@ -44,6 +44,26 @@ Faster to build or easier to change? Cheaper or more reliable? Good engineers sa
 ## With AI tools
 
 Assistants can write much of the code. You still decide what to build, check that it is right and answer for it when it breaks. The skills in this course are how you do that.
+
+## Worked example
+
+The same feature, as programming and as engineering:
+
+| Request | “Let people save tasks” |
+|---|---|
+| Programming | It saves and lists tasks on my machine |
+| Understand | Who saves? Who may read them? |
+| Build and review | Tests, and another pair of eyes |
+| Release | A way back if it fails |
+| Operate | You hear about it when saving breaks |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Starting to code before asking | Write the need in two sentences. |
+| “It works on my machine” | Run it where users will. |
+| No owner after release | Decide who watches it. |
 
 ## Key takeaways
 

@@ -128,6 +128,55 @@ In a real project a framework such as Next.js, or a data library, handles much o
 - Loading, empty and failure states, not only success.
 - Real buttons, labels and keyboard support. This is where you can stand out.
 
+## Worked example
+
+Add a count and a button that clears finished tasks. The count is worked out, not stored:
+
+```tsx
+import { useState } from 'react';
+
+interface Task { id: number; title: string; done: boolean }
+
+export default function App() {
+  const [tasks, setTasks] = useState<Task[]>([
+    { id: 1, title: 'Write the form', done: false },
+    { id: 2, title: 'Test it', done: false },
+  ]);
+  const left = tasks.filter((t) => !t.done).length; // worked out, never stored
+
+  return (
+    <>
+      <p role="status">{left} left</p>
+      <ul>
+        {tasks.map((task) => (
+          <li key={task.id}>
+            <label>
+              <input
+                type="checkbox"
+                checked={task.done}
+                onChange={() => setTasks((all) => all.map((t) => (t.id === task.id ? { ...t, done: !t.done } : t)))}
+              />
+              {task.title}
+            </label>
+          </li>
+        ))}
+      </ul>
+      <button type="button" disabled={left === tasks.length} onClick={() => setTasks((all) => all.filter((t) => !t.done))}>
+        Clear done
+      </button>
+    </>
+  );
+}
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A second piece of state for the count | Calculate it. |
+| `task.done = true` | Make a new object. |
+| Checkboxes with no label | Wrap the input in one. |
+
 ## Key takeaways
 
 - The page is drawn from state.

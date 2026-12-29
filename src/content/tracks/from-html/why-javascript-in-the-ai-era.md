@@ -2,7 +2,7 @@
 title: "Why learn JavaScript in the AI era"
 description: "AI can write code. You still need to judge it, fix it and take responsibility for it."
 order: 1
-minutes: 8
+minutes: 10
 level: "Beginner"
 quiz:
   - question: "Who is responsible for AI-written code that you publish?"
@@ -67,6 +67,35 @@ Skipping a bad value hides it. In a real shop, report the problem too.
 3. Run the code with normal, empty and wrong input.
 4. Explain each line in your own words.
 5. Never paste passwords or client data into a prompt.
+
+## Worked example
+
+Turn the three checks into tests. Save as `total.test.js` in a project with `"type": "module"`, and run `node --test`:
+
+```js
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+const total = (items) =>
+  items.reduce((sum, item) => {
+    const price = Number(item.price);
+    return Number.isFinite(price) ? sum + price : sum;
+  }, 0);
+
+test('normal input', () => assert.equal(total([{ price: 100 }, { price: 50 }]), 150));
+test('empty list', () => assert.equal(total([]), 0));
+test('wrong input', () => assert.equal(total([{ price: '100' }, { price: 'free' }]), 100));
+```
+
+Three tests pass. Ask an assistant for a different `total` and run them again.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Trusting code because it runs once | Try empty and wrong input. |
+| Asking for “a function” with no detail | Say what comes in and what should happen. |
+| Copying what you cannot explain | Ask until you can. |
 
 ## Key takeaways
 

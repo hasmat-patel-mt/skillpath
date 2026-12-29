@@ -2,7 +2,7 @@
 title: "Getting hired: from HTML developer to forward deployed engineer"
 description: "Prepare for case, coding and customer rounds, honestly placed."
 order: 15
-minutes: 18
+minutes: 21
 level: "Intermediate"
 quiz:
   - question: "A case interview gives a vague problem. What comes first?"
@@ -59,6 +59,25 @@ Names and order differ between companies. Ask the recruiter what each round invo
 - What happens to what you build after you leave?
 
 The answers vary widely, and they tell you what the job really is.
+
+## Worked example
+
+A short answer to “use AI to speed up our claims”:
+
+```text
+Ask:      which step is slow, who does it, how often?
+Slice:    one policy type, two users, a person checks every answer
+Measure:  minutes per claim, before and after
+Risk:     can we read the policy documents at all? Test that first.
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Naming a technology first | Ask about the work. |
+| A large first release | Cut to one path. |
+| No story with a number | Prepare one. |
 
 ## Key takeaways
 

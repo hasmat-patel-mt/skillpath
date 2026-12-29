@@ -2,7 +2,7 @@
 title: "Shipping and running it"
 description: "Release safely, notice problems and learn from them."
 order: 11
-minutes: 10
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "Why release small changes often?"
@@ -58,6 +58,36 @@ Alert on what users feel, such as errors and slow pages. An alert nobody acts on
 ## After a failure
 
 Restore service first. Then write down what happened, why it was possible and what will change.
+
+## Worked example
+
+A check to run straight after a release. Save as `smoke.mjs`:
+
+```js
+// Run straight after a release: node smoke.mjs https://your-site.example
+const base = process.argv[2] ?? 'http://localhost:3000';
+let failed = 0;
+
+for (const [path, expected] of [['/health', 200], ['/no-such-page', 404]]) {
+  const response = await fetch(base + path, { signal: AbortSignal.timeout(5000) }).catch(() => null);
+  const status = response?.status ?? 'no answer';
+  const ok = status === expected;
+  if (!ok) failed++;
+  console.log(ok ? 'ok  ' : 'FAIL', path, status);
+}
+
+process.exitCode = failed ? 1 : 0; // a failing exit code stops the pipeline
+```
+
+Run `node smoke.mjs https://your-site.example`. It needs a `/health` address that answers 200.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Releasing and walking away | Check, and watch for a while. |
+| A database change the old version cannot read | Change in two steps. |
+| No tested way back | Practise it. |
 
 ## Key takeaways
 

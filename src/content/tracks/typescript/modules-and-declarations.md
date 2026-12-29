@@ -2,7 +2,7 @@
 title: "Modules and declaration files"
 description: "Share code and describe code you did not write."
 order: 13
-minutes: 11
+minutes: 12
 level: "Advanced"
 quiz:
   - question: "What does import type bring in?"
@@ -53,6 +53,40 @@ export {};
 ## Namespaces
 
 `namespace` is an older way to group code. Use ES modules in new code.
+
+## Worked example
+
+With `verbatimModuleSyntax` on, an import used only as a type must say so. `types.ts`:
+
+```ts
+export interface Application {
+  company: string;
+}
+```
+
+`modules.ts`:
+
+```ts
+import { Application } from './types.ts';
+
+export const first: Application = { company: 'Acme' };
+```
+
+The compiler says:
+
+```text
+modules.ts(1,10): error TS1484: 'Application' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+```
+
+Write `import type { Application } from './types.ts';`. The project needs `"type": "module"` in `package.json`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A file with no import or export | Its names are global. Add `export {}`. |
+| Declaring a type for a library that has one | Install or use the real one. |
+| Namespaces in new code | Use modules. |
 
 ## Key takeaways
 

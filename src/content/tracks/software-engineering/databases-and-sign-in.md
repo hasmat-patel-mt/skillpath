@@ -2,7 +2,7 @@
 title: "A real database and sign-in"
 description: "Store data that survives a restart and show each person only their own."
 order: 8
-minutes: 20
+minutes: 18
 level: "Intermediate"
 quiz:
   - question: "Why store a different random salt with each password?"
@@ -90,6 +90,30 @@ response.setHeader('Set-Cookie', `session=${token}; HttpOnly; Secure; SameSite=L
 ## Before real users
 
 This shows how sign-in works, and you should be able to explain every line. For a product, use a well-tested sign-in library or service. It also handles limits on repeated attempts, password reset, two-step sign-in and signing out everywhere.
+
+## Worked example
+
+Prove the code above behaves. Save it as `accounts.ts`, and `privacy.test.mjs` from the testing lesson beside it:
+
+```bash
+node --test privacy.test.mjs
+```
+
+```text
+✔ a wrong password gives no session
+✔ a made-up token is nobody
+✔ I cannot read your tasks
+```
+
+Delete `app.db` before running again, or registering the same email fails: the column is `UNIQUE`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Storing the password | Store a salted, slow hash. |
+| “No such email” and “wrong password” | Give one answer. |
+| A task query without the user | Always filter by owner. |
 
 ## Key takeaways
 

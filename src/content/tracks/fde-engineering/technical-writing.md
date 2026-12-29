@@ -2,7 +2,7 @@
 title: "Technical writing that gets read"
 description: "Short documents that let people decide and act without you."
 order: 11
-minutes: 9
+minutes: 11
 level: "Beginner"
 quiz:
   - question: "What should the first lines of an update contain?"
@@ -66,6 +66,26 @@ If orders stop appearing:
 ```
 
 Ask someone who did not write it to follow it. Where they stop, fix the page.
+
+## Worked example
+
+The same message, before and after:
+
+```text
+Before:  We looked into the sync issues and made some improvements.
+         Let us know your thoughts.
+
+After:   Orders now appear within 2 minutes (it was 30). I need a yes by
+         Thursday to switch it on for all clerks. Details are below.
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| History first | Result first. |
+| Your team’s words | The reader’s words. |
+| No date for the reply | Say by when. |
 
 ## Key takeaways
 

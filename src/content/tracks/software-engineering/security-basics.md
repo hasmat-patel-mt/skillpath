@@ -2,7 +2,7 @@
 title: "Security basics"
 description: "The habits that prevent the common, serious mistakes."
 order: 10
-minutes: 9
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "Where must permission checks happen?"
@@ -46,6 +46,28 @@ Give each part only the access it needs. A service that only reads should not be
 ## Fail safely
 
 Show users a plain message. Keep the detail in your logs, and keep passwords and tokens out of them.
+
+## Worked example
+
+The check behind “broken access control”. Wrong and right:
+
+```ts
+// wrong: any signed-in person can read any request
+db.prepare('SELECT * FROM requests WHERE id = ?').get(id);
+
+// right: the owner is part of the question
+db.prepare('SELECT * FROM requests WHERE id = ? AND user_id = ?').get(id, userId);
+```
+
+Answer 404, not 403, so the reply does not reveal that the request exists. The privacy test in the testing lesson is how you keep it that way.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Hiding the button instead of checking | Check on the server. |
+| Secrets in the repository | Use the environment. |
+| Detailed errors shown to users | Log detail, show a plain message. |
 
 ## Key takeaways
 

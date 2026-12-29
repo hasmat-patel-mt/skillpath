@@ -2,7 +2,7 @@
 title: "Cloud and infrastructure as code"
 description: "Build the same environment twice, and remove it cleanly."
 order: 7
-minutes: 12
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "What is the main gain of describing servers in files?"
@@ -76,6 +76,38 @@ Terraform records what it built in a **state** file. It can contain sensitive va
 - Give each service only the access it needs.
 - Label what you create, so it can be found and removed.
 - Agree who pays, and set budget alerts.
+
+## Worked example
+
+Label everything and keep the bucket private. This replaces the `provider` block above and adds one resource:
+
+```hcl
+provider "aws" {
+  region = "ap-south-1"
+
+  default_tags {
+    tags = { project = "orders", owner = "your-team" }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "uploads" {
+  bucket                  = aws_s3_bucket.uploads.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+```
+
+Read every line of `terraform plan` before you apply it.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Changing things in the console afterwards | Change the files. |
+| The state file in Git | Use protected shared storage. |
+| Test resources left running | Remove them, and set budget alerts. |
 
 ## Key takeaways
 

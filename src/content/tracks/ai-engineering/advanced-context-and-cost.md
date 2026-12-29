@@ -2,7 +2,7 @@
 title: "Advanced: long tasks, context and cost"
 description: "Keep quality up and bills down as usage grows."
 order: 18
-minutes: 12
+minutes: 15
 level: "Advanced"
 quiz:
   - question: "A long agent run gets worse as the history grows. What is a sound response?"
@@ -46,6 +46,47 @@ A demo sends one short request. A real system runs for many turns, thousands of 
 | Smaller model for easy work | A second thing to test and run |
 
 Judge **cost per completed task**. A cheaper call that needs three retries is not cheaper.
+
+## Worked example
+
+A tool result stays in the conversation, so you pay for it on every later turn. Trim it before you add it. Save as `slim.ts`:
+
+```ts
+// what the database returns
+const order = {
+  id: 'A-1042',
+  status: 'shipped',
+  eta: '2027-01-03',
+  address: '14 Lake Road, Pune',
+  history: Array.from({ length: 20 }, (_, i) => ({ step: i + 1, note: 'scanned at depot' })),
+  staffNotes: 'Customer called twice.',
+};
+
+// what the model needs to answer "where is my order?"
+const forModel = ({ id, status, eta }: typeof order) => ({ id, status, eta });
+
+console.log(JSON.stringify(order).length, 'characters before');
+console.log(JSON.stringify(forModel(order)).length, 'characters after');
+console.log(JSON.stringify(forModel(order)));
+```
+
+It prints:
+
+```text
+885 characters before
+53 characters after
+{"id":"A-1042","status":"shipped","eta":"2027-01-03"}
+```
+
+The staff notes and address never reach the model either.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Returning the whole database row | Pick the fields. |
+| Rewriting earlier turns to save tokens | Trim before adding. Changing history breaks caching, and the API may reject it. |
+| Something that changes every time at the start | Put fixed text first. |
 
 ## Key takeaways
 

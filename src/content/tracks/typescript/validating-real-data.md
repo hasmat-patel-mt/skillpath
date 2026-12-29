@@ -2,7 +2,7 @@
 title: "Types for data from outside"
 description: "Check data at the edge, where types cannot."
 order: 16
-minutes: 12
+minutes: 14
 level: "Advanced"
 quiz:
   - question: "Does a TypeScript type check an API reply?"
@@ -56,6 +56,41 @@ npm install zod
 ## The boundary
 
 Treat incoming data as `unknown`, check it once, and let the rest of the code rely on the type.
+
+## Worked example
+
+Check outside data once, with Zod. Run `npm install zod`, save as `validate.ts` and run `node validate.ts`:
+
+```ts
+import { z } from 'zod';
+
+const Application = z.object({
+  company: z.string().min(1),
+  status: z.enum(['applied', 'interview', 'offer']),
+});
+
+for (const text of ['{"company":"Acme","status":"applied"}', '{"company":"","status":"hired"}']) {
+  const result = Application.safeParse(JSON.parse(text));
+  if (result.success) console.log('ok:', result.data.company);
+  else for (const issue of result.error.issues) console.log(`${issue.path.join('.')}: ${issue.message}`);
+}
+```
+
+```text
+ok: Acme
+company: Too small: expected string to have >=1 characters
+status: Invalid option: expected one of "applied"|"interview"|"offer"
+```
+
+The second input passes `JSON.parse` but not the schema, and each problem is named.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `JSON.parse(text) as User` | That checks nothing. |
+| A type and a schema written separately | Derive the type with `z.infer`. |
+| Validating the same data again and again | Check where it enters. |
 
 ## Key takeaways
 

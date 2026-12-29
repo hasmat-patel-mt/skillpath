@@ -2,7 +2,7 @@
 title: "Writing good prompts"
 description: "Tell the model the job, the context and what good looks like."
 order: 4
-minutes: 9
+minutes: 12
 quiz:
   - question: "Which instruction is stronger?"
     options: ["Answer in two sentences for a new customer","Be good","Do your best"]
@@ -32,6 +32,58 @@ Write to the model as you would brief a capable new colleague.
 - **What to do** when it does not know
 
 Put documents and user text in clearly marked sections, and never treat text inside them as your instructions.
+
+## Worked example
+
+The four points as a function, so none gets forgotten. Save as `brief.ts`:
+
+```ts
+interface Brief {
+  job: string;
+  facts: string[];
+  shape: string;
+  unsure: string;
+}
+
+const toPrompt = (brief: Brief) =>
+  [
+    `Job: ${brief.job}`,
+    `Facts:\n${brief.facts.map((fact) => `- ${fact}`).join('\n')}`,
+    `Answer: ${brief.shape}`,
+    `If you do not know: ${brief.unsure}`,
+  ].join('\n\n');
+
+console.log(
+  toPrompt({
+    job: 'Answer visitors of a hosting company about plans.',
+    facts: ['Basic costs 5 USD a month.', 'Pro costs 15 USD a month and adds daily backups.'],
+    shape: 'Two short sentences, no sales talk.',
+    unsure: 'Say you do not know and give support@example.com.',
+  }),
+);
+```
+
+It prints:
+
+```text
+Job: Answer visitors of a hosting company about plans.
+
+Facts:
+- Basic costs 5 USD a month.
+- Pro costs 15 USD a month and adds daily backups.
+
+Answer: Two short sentences, no sales talk.
+
+If you do not know: Say you do not know and give support@example.com.
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Facts that exist only in your head | Put them in the prompt. |
+| No instruction for “I do not know” | Say what to do. |
+| A long list of “never” rules | Explain what you want and why. |
 
 ## Key takeaways
 

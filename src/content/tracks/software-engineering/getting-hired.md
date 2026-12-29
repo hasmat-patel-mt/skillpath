@@ -2,7 +2,7 @@
 title: "Getting hired: from HTML developer to software engineer"
 description: "Turn your experience and your capstone into interviews, and prepare for them."
 order: 13
-minutes: 20
+minutes: 17
 level: "Intermediate"
 quiz:
   - question: "How should a résumé line about past work read?"
@@ -69,6 +69,23 @@ Your seniority in HTML work does not carry over to the title by itself. Good fir
 ## Know your basics
 
 Be comfortable with lists and maps, searching and sorting, and why a loop inside a loop slows down as data grows. Some employers ask harder puzzle questions; their advert or recruiter will usually tell you, and you can prepare for those separately.
+
+## Answer with your own work
+
+| Question | Show |
+|---|---|
+| How do you know it works? | The privacy test |
+| How would you find a bug? | The steps you took on a real one |
+| Where are permissions checked? | The query with the owner in it |
+| How do you release safely? | The pipeline and `smoke.mjs` |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Listing technologies | Tell one story well. |
+| Pretending to know | Say how you would find out. |
+| No questions for them | Ask how they release and review. |
 
 ## Key takeaways
 

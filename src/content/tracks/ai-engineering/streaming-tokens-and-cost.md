@@ -2,7 +2,7 @@
 title: "Streaming, tokens and cost"
 description: "Show output as it arrives, and know what each request costs."
 order: 4
-minutes: 9
+minutes: 12
 quiz:
   - question: "Why stream a long reply?"
     options: ["The user sees progress and timeouts are avoided", "Streaming halves the price of the output", "Streamed replies are more accurate"]
@@ -73,6 +73,47 @@ output_config: { effort: 'low' } // low, medium, high, xhigh or max
 ```
 
 Try a lower setting on simple routes, and keep it only if your examples still pass.
+
+## Worked example
+
+Work out the bill before you build. Save as `cost.ts`:
+
+```ts
+// dollars per million tokens, December 2026: check the pricing page
+const price = {
+  'claude-opus-5-6': { input: 4, output: 20 },
+  'claude-sonnet-5-6': { input: 2, output: 10 },
+  'claude-haiku-5-5': { input: 0.1, output: 0.5 },
+};
+type Model = keyof typeof price;
+
+const cost = (model: Model, input: number, output: number) =>
+  (input * price[model].input + output * price[model].output) / 1_000_000;
+
+// one request is 2,000 tokens in and 500 out; 1,000 requests a day for 30 days
+for (const model of Object.keys(price) as Model[]) {
+  const one = cost(model, 2000, 500);
+  console.log(model.padEnd(18), `$${one.toFixed(5)} each`, `$${(one * 30_000).toFixed(2)} a month`);
+}
+```
+
+It prints:
+
+```text
+claude-opus-5-6    $0.01800 each $540.00 a month
+claude-sonnet-5-6  $0.00900 each $270.00 a month
+claude-haiku-5-5   $0.00045 each $13.50 a month
+```
+
+These are sums from the price table, not a real bill. Use `usage` from your own replies for the true token counts.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Guessing tokens from word counts | Count them, or read `usage`. |
+| Forgetting thinking in the output | Output tokens include it. |
+| Choosing by price alone | Run your examples on the cheaper model first. |
 
 ## Key takeaways
 

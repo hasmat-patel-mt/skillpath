@@ -3,7 +3,7 @@ title: "What Webflow is"
 description: "A visual builder that writes HTML and CSS, with hosting and a CMS."
 order: 1
 section: "Module 1: Foundations"
-minutes: 8
+minutes: 11
 level: "Beginner"
 quiz:
   - question: "What does Webflow's Designer produce?"
@@ -26,6 +26,26 @@ solution: |
 Webflow lets you build visually while controlling the same boxes you know from code. It also hosts the site and has a content system.
 
 Plans decide limits on pages, CMS, custom domains and AI features. Check the current pricing before a client project.
+
+## Worked example
+
+What you already know, and its name in Webflow:
+
+| In code | In Webflow |
+|---|---|
+| `<div>` | Div block |
+| A CSS class | A class in the Style panel |
+| A media query | A breakpoint |
+| A loop over data | A Collection List |
+| Deploying | Publish |
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Choosing it for complex app logic | Choose it for content sites. |
+| Promising features before checking the plan | Check the plan first. |
+| A new class for every element | Reuse classes. |
 
 ## Key takeaways
 

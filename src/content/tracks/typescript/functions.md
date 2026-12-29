@@ -2,7 +2,7 @@
 title: "Typing functions"
 description: "Describe what goes in and what comes out."
 order: 7
-minutes: 10
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "How is an optional parameter written?"
@@ -52,6 +52,36 @@ function parse(value: string | string[]) {
 const one = parse('4');      // number
 const many = parse(['4']);   // number[]
 ```
+
+## Worked example
+
+A comparer for text cannot sort numbers:
+
+```ts
+type Compare<T> = (a: T, b: T) => number;
+const byName: Compare<string> = (a, b) => a.localeCompare(b);
+
+['Globex', 'Acme'].sort(byName);
+[3, 1].sort(byName);
+```
+
+The compiler says:
+
+```text
+functions.ts(5,13): error TS2345: Argument of type 'Compare<string>' is not assignable to parameter of type '(a: number, b: number) => number'.
+  Types of parameters 'a' and 'a' are incompatible.
+    Type 'number' is not assignable to type 'string'.
+```
+
+Line 4 is fine. Line 5 is the mistake.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `Function` as a type | Write the parameters and result. |
+| Many optional parameters | Pass an object. |
+| Overloads where a union would do | Try the union first. |
 
 ## Key takeaways
 

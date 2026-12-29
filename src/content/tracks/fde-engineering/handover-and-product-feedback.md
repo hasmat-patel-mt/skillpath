@@ -2,7 +2,7 @@
 title: "Handover and feeding back"
 description: "Leave something that runs without you, and improve the product."
 order: 12
-minutes: 8
+minutes: 11
 quiz:
   - question: "What shows that a handover has worked?"
     options: ["Their team fixes a problem without you", "A long document has been delivered", "A final meeting has been held"]
@@ -47,6 +47,29 @@ If it only works while you are there, the job is not finished.
 Report the starting number and the current one. Say honestly if it did not move, and what you think the reason is.
 
 Then tell your own product team what you learned: what was missing, what you built around and how often you have seen it. FDEs see problems long before they appear on a roadmap.
+
+## Worked example
+
+A README short enough to be read:
+
+```md
+# Order helper
+Does:          drafts a reply to each new order, a clerk approves it
+Run:           npm install, then npm start
+Settings:      ORDERS_DB_URL, from your secret store
+Tests:         npm test
+If it stops:   see RUNBOOK.md
+Known limits:  orders in two currencies are skipped
+Owner:         a named person on your side
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Handover on the last day | Start weeks before. |
+| Only showing them | Let them do it. |
+| Keeping your access | Remove it on the agreed date. |
 
 ## Key takeaways
 

@@ -2,7 +2,7 @@
 title: "Getting hired: from HTML developer to AI engineer"
 description: "What AI engineering interviews ask, and how your background helps."
 order: 17
-minutes: 18
+minutes: 20
 level: "Intermediate"
 quiz:
   - question: "An interviewer asks how you would improve a weak AI feature. Where do you start?"
@@ -56,6 +56,26 @@ Look for product engineer, full-stack engineer or AI engineer roles that build f
 ## Keep current
 
 Models and prices change often. In an interview, say when you last checked rather than quoting numbers from memory as fact.
+
+## Worked example
+
+A short case study says more than a list of tools. An example of the shape; use your own true numbers:
+
+```text
+Problem:  new staff could not find answers in 40 documents
+Built:    a question page that names its source
+Measured: 30 questions, right document found 26 times
+Failed:   answers spread over two documents
+Changed:  kept headings with each passage, then measured again
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Numbers you cannot explain | Say how you measured. |
+| Hiding what failed | It is the best part to discuss. |
+| Naming tools only | Say what the person could now do. |
 
 ## Key takeaways
 

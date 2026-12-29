@@ -3,7 +3,7 @@ title: "Your own code components"
 description: "Bring React components from your repository."
 order: 10
 section: "Module 3: Webflow AI"
-minutes: 11
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "What are code components written in?"
@@ -29,6 +29,47 @@ npx webflow devlink import
 ```
 
 You also need a `webflow.json` naming your library and components, and a Workspace API token, which a workspace admin creates. Follow the current [documentation](https://developers.webflow.com/code-components/introduction) for how to declare a component.
+
+## Worked example
+
+Start with a normal React component with simple props. `PriceCalculator.tsx`:
+
+```tsx
+import { useState } from 'react';
+
+export interface PriceCalculatorProps {
+  label?: string;
+  base?: number;
+  perRoom?: number;
+}
+
+export function PriceCalculator({ label = 'Number of rooms', base = 40, perRoom = 25 }: PriceCalculatorProps) {
+  const [value, setValue] = useState('');
+  const rooms = Number(value);
+  const ok = Number.isInteger(rooms) && rooms >= 1 && rooms <= 20;
+
+  return (
+    <div>
+      <label>
+        {label} <input type="number" min={1} max={20} value={value} onChange={(e) => setValue(e.target.value)} />
+      </label>
+      <p role="status">
+        {value === '' ? '' : ok ? `About $${base + rooms * perRoom} a visit` : 'Enter a number from 1 to 20.'}
+      </p>
+    </div>
+  );
+}
+```
+
+Test it on its own first. Then declare it for Webflow as the documentation shows, with a prop for each value an editor may change.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Depending on your app’s global state | Pass values as props. |
+| A token saved in Git | Keep it in an environment variable. |
+| Too many props | Offer what an editor will change. |
 
 ## Key takeaways
 

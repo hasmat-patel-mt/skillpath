@@ -2,7 +2,7 @@
 title: "Images, documents and speech"
 description: "Work with input that is not typed text."
 order: 11
-minutes: 10
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "How do you handle a recorded phone call with the Claude API?"
@@ -81,6 +81,55 @@ Creating images, video or voices needs a model built for that. Check the licence
 ## Cost and privacy
 
 Images and long documents use many tokens. Shrink large pictures and send only the pages you need. Photos and recordings often hold personal data, so decide how long you keep them.
+
+## Worked example
+
+Check an upload before you send it. Save as `check-image.ts`:
+
+```ts
+const limit = 5 * 1024 * 1024; // your own limit
+
+// look at the first bytes, not at the file name
+function imageType(data: Buffer): 'image/jpeg' | 'image/png' | null {
+  if (data.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return 'image/jpeg';
+  if (data.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) return 'image/png';
+  return null;
+}
+
+function imageBlock(data: Buffer) {
+  const media_type = imageType(data);
+  if (!media_type) return 'Send a JPEG or PNG.';
+  if (data.length > limit) return 'That picture is too large.';
+  return { type: 'image', source: { type: 'base64', media_type, data: data.toString('base64') } };
+}
+
+const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const huge = Buffer.alloc(limit + 1);
+huge.set([0xff, 0xd8, 0xff]);
+
+for (const data of [png, Buffer.from('a text file named photo.jpg'), huge]) {
+  const block = imageBlock(data);
+  console.log(typeof block === 'string' ? block : `ok: ${block.source.media_type}`);
+}
+```
+
+It prints:
+
+```text
+ok: image/png
+Send a JPEG or PNG.
+That picture is too large.
+```
+
+The second one is a text file, whatever its name says. This accepts two kinds; add the others you need.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Trusting the file extension | Look at the first bytes. |
+| Sending a huge photo | Shrink it first. |
+| Acting on a number heard in audio | Ask the person to confirm it. |
 
 ## Key takeaways
 

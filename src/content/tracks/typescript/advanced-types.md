@@ -2,7 +2,7 @@
 title: "keyof, mapped and conditional types"
 description: "Compute types from other types."
 order: 12
-minutes: 14
+minutes: 13
 level: "Advanced"
 quiz:
   - question: "What does keyof User produce?"
@@ -42,6 +42,33 @@ const data: Json = { list: [1, { done: true }] };
 ```
 
 These are **mapped**, **conditional**, **template literal** and **recursive** types. Library authors use them a lot. In application code, use them when they remove real repetition.
+
+## Worked example
+
+A template literal type for an address:
+
+```ts
+type ApplicationPath = `/applications/${number}`;
+
+const good: ApplicationPath = '/applications/7';
+const bad: ApplicationPath = '/applications/new';
+```
+
+The compiler says:
+
+```text
+advanced.ts(4,7): error TS2322: Type '"/applications/new"' is not assignable to type '`/applications/${number}`'.
+```
+
+`7` fits `${number}`; `new` does not.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Clever types nobody can read | Prefer a simple one. |
+| Recursive types with no end | Give them a base case. |
+| A conditional type where a union works | Start simple. |
 
 ## Key takeaways
 

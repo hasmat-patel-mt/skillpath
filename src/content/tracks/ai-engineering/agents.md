@@ -2,7 +2,7 @@
 title: "Agents, and when not to build one"
 description: "Choose the simplest design that does the job."
 order: 10
-minutes: 9
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What makes something an agent?"
@@ -66,6 +66,49 @@ You host this loop. Anthropic also offers Managed Agents (beta), which runs the 
 - Is the value worth the extra time and cost?
 
 A "no" to any of these points to a simpler design.
+
+## Worked example
+
+The agent above reads files through `readInsideProject`. Here is one that cannot be talked out of the project folder. Make a folder `project` with `notes.txt` in it, and a `secret.txt` beside the folder.
+
+Save as `read-file.ts`:
+
+```ts
+import { readFileSync, realpathSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
+
+const root = realpathSync('project');
+
+function readInsideProject(path: string): string {
+  try {
+    const full = realpathSync(resolve(root, path)); // follows links too
+    if (!full.startsWith(root + sep)) return 'Refused: outside the project.';
+    return readFileSync(full, 'utf8').trim();
+  } catch {
+    return 'Cannot read that file.';
+  }
+}
+
+for (const path of ['notes.txt', '../secret.txt', 'missing.txt']) console.log(path, '->', readInsideProject(path));
+```
+
+It prints:
+
+```text
+notes.txt -> The date test fails on Mondays.
+../secret.txt -> Refused: outside the project.
+missing.txt -> Cannot read that file.
+```
+
+The path is worked out first and then checked. Looking for `..` in the text is not enough.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| An agent for a fixed set of steps | Write a workflow. |
+| A tool that runs any command | Give narrow tools. |
+| No limit on turns | Set `max_iterations`. |
 
 ## Key takeaways
 

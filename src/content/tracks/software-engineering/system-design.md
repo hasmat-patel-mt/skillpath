@@ -2,7 +2,7 @@
 title: "System design basics"
 description: "Choose the simplest shape that meets the real needs."
 order: 9
-minutes: 11
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What should come first in a design?"
@@ -56,6 +56,27 @@ One application and one database serve most products well. Split only when you c
 ## Write it down
 
 A one-page note with the needs, the choice and the options you rejected saves the next person weeks.
+
+## Worked example
+
+A one-page design for the request tracker in the capstone:
+
+```text
+Users:     40 staff, 2 admins. About 20 requests a day.
+Must:      nobody sees another person's requests
+Down 1 h:  people phone instead. Annoying, not serious.
+Choice:    one app and one database
+Rejected:  separate services (no problem they would solve here)
+Later:     a queue, if email sending makes saving slow
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Drawing boxes before asking | Start with the questions. |
+| Designing for a million users | Design for the real number, and note what would change it. |
+| No record of what you rejected | Write it down. |
 
 ## Key takeaways
 

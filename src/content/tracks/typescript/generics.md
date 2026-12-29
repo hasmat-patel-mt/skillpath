@@ -2,7 +2,7 @@
 title: "Generics"
 description: "Write code that works with many types and stays safe."
 order: 10
-minutes: 13
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What is a generic type parameter?"
@@ -55,6 +55,38 @@ pluck([{ id: 1, name: 'Asha' }], 'name'); // string[]
 ## When to use one
 
 When the output type depends on the input type. If a parameter appears only once, you probably do not need it.
+
+## Worked example
+
+The result type follows the key you pass:
+
+```ts
+function pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {
+  return items.map((item) => item[key]);
+}
+
+const applications = [{ company: 'Acme', days: 3 }];
+const days: string[] = pluck(applications, 'days');
+pluck(applications, 'salary');
+```
+
+The compiler says:
+
+```text
+generics.ts(6,7): error TS2322: Type 'number[]' is not assignable to type 'string[]'.
+  Type 'number' is not assignable to type 'string'.
+generics.ts(7,21): error TS2345: Argument of type '"salary"' is not assignable to parameter of type '"days" | "company"'.
+```
+
+`days` is numbers, so it cannot be a list of strings, and there is no `salary` key.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A type parameter used once | You probably do not need it. |
+| `<any>` as the argument | Let TypeScript infer it. |
+| No constraint, then errors inside | Add `extends`. |
 
 ## Key takeaways
 

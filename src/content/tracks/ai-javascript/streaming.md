@@ -2,7 +2,7 @@
 title: "Streaming replies"
 description: "Show words as they arrive."
 order: 5
-minutes: 9
+minutes: 12
 quiz:
   - question: "Why stream?"
     options: ["The person sees progress at once","It is always free","It removes errors"]
@@ -44,6 +44,46 @@ for await (const event of stream) {
 const message = await stream.finalMessage();
 console.log('\n', message.stop_reason);
 ```
+
+## Worked example
+
+Practise the loop with a fake stream that has the same event shape. Save as `stream.ts`:
+
+```ts
+// the same event shape as the real stream, with no key needed
+async function* fakeStream() {
+  for (const text of ['HTTP is how ', 'a browser asks ', 'for a page.']) {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    yield { type: 'content_block_delta', delta: { type: 'text_delta', text } };
+  }
+}
+
+let full = '';
+for await (const event of fakeStream()) {
+  if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+    full += event.delta.text;
+    process.stdout.write(event.delta.text);
+  }
+}
+console.log(`\n${full.length} characters`);
+```
+
+It prints:
+
+```text
+HTTP is how a browser asks for a page.
+38 characters
+```
+
+When you run it, the words arrive in three pieces.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Waiting for the whole reply before showing | Print each piece. |
+| Assuming every event is text | Check both types. |
+| No way to stop | Give the person a stop button. |
 
 ## Key takeaways
 

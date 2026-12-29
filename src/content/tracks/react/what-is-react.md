@@ -2,7 +2,7 @@
 title: "What React is, and your first app"
 description: "Set up a project and see a component change the page."
 order: 1
-minutes: 10
+minutes: 12
 level: "Beginner"
 quiz:
   - question: "What is the main idea of React?"
@@ -75,6 +75,40 @@ You never tell the page to change its text. You change `likes`, and React redraw
 ## Using AI while you learn
 
 AI tools write React quickly, and they also write out-of-date or broken React. Learn to read every line. Type the examples yourself, then ask a tool to explain what you do not understand.
+
+## Worked example
+
+The worked examples build pieces of a job tracker. Replace `src/App.tsx`:
+
+`src/App.tsx`:
+
+```tsx
+import { useState } from 'react';
+
+export default function App() {
+  const [sent, setSent] = useState(0);
+
+  return (
+    <main>
+      <h1>Job tracker</h1>
+      <button type="button" onClick={() => setSent((n) => n + 1)}>
+        Applications sent: {sent}
+      </button>
+      {sent >= 3 && <p role="status">A good day’s work.</p>}
+    </main>
+  );
+}
+```
+
+Click three times and the message appears. You never touch the page: you change `sent`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Changing the DOM yourself | Change state and let React draw. |
+| `count++` on state | Use the setter. |
+| Calling the handler while drawing: `onClick={save()}` | Pass the function: `onClick={save}`. |
 
 ## Key takeaways
 

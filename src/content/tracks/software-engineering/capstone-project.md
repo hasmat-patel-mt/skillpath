@@ -2,7 +2,7 @@
 title: "Capstone: a team request tracker"
 description: "One complete application that you can show and defend in an interview."
 order: 12
-minutes: 25
+minutes: 36
 level: "Intermediate"
 quiz:
   - question: "What makes a portfolio project convincing?"
@@ -60,6 +60,27 @@ As a senior HTML developer you can make this better than most junior portfolios:
 | Can you say why you chose the database? | Yes, with an alternative |
 
 Practise the fourth one. Many interviews are exactly that.
+
+## Worked example
+
+Write the most important test before the screens:
+
+```text
+Given  Asha has filed a request
+When   Ravi asks for it by its number
+Then   Ravi gets 404
+And    the admin can still read it
+```
+
+The testing lesson shows the same idea as working code.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Screens before rules | Build and test the rules first. |
+| Admin as a hidden button | Check the role on the server. |
+| No deployed version | Release early, even when small. |
 
 ## Key takeaways
 

@@ -51,6 +51,38 @@ Also `Required` and `InstanceType`.
 
 One source of truth: change `User`, and the other types follow.
 
+## Worked example
+
+A reply must not contain the password hash:
+
+```ts
+interface User {
+  id: number;
+  email: string;
+  passwordHash: string;
+}
+
+type PublicUser = Omit<User, 'passwordHash'>;
+
+const reply: PublicUser = { id: 1, email: 'sam@example.com', passwordHash: 'x' };
+```
+
+The compiler says:
+
+```text
+utility.ts(9,62): error TS2353: Object literal may only specify known properties, and 'passwordHash' does not exist in type 'PublicUser'.
+```
+
+The type stops it in code you write. Data from a database still needs you to choose the columns.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Believing `Omit` removes the value at run time | It only changes the type. Delete or select the fields. |
+| Copying a type by hand | Derive it with a utility type. |
+| `Partial` for a create form | Say which fields are required. |
+
 ## Key takeaways
 
 - Derive, do not copy.

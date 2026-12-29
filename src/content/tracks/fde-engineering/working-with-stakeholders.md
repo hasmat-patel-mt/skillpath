@@ -2,7 +2,7 @@
 title: "Working with stakeholders"
 description: "Keep trust by being clear, early and specific."
 order: 9
-minutes: 8
+minutes: 11
 quiz:
   - question: "You will miss a date. When should you say so?"
     options: ["As soon as you believe it, with options", "On the day, once you are completely sure", "After it, together with the finished work"]
@@ -44,6 +44,28 @@ The buyer wants reporting; the users want speed. Do not settle it in code. Put b
 ## Protect the relationship and your team
 
 Do not promise features your company does not have. "I will find out and tell you by Friday" is a good answer, if Friday's reply arrives.
+
+## Worked example
+
+A weekly update that surprises nobody:
+
+```text
+Status:      on track for the pilot, one risk
+Done:        it reads orders from your test database
+Next:        the screen for two clerks, by Friday
+I need:      the price list. Without it by Wednesday, the pilot moves a week.
+I know:      12 of 200 test orders have no date
+I think:     they come from the old import
+I will check with your operations lead on Monday
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Bad news at the end of a long message | Put it first. |
+| “Nearly done” | Say what works today. |
+| Silence when stuck | Say what you need and by when. |
 
 ## Key takeaways
 

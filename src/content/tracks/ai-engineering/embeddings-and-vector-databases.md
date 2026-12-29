@@ -2,7 +2,7 @@
 title: "Embeddings and vector databases"
 description: "Turn text into numbers you can search, and store them well."
 order: 8
-minutes: 12
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "You change to a different embedding model. What must you do?"
@@ -89,6 +89,42 @@ The number in `vector(384)` must match your model's output. Save the model's nam
 ## Other uses
 
 The same vectors can group similar support tickets, suggest related articles and flag text that is unlike anything seen before.
+
+## Worked example
+
+See what the splitter above makes. Add `export` in front of `function chunk`, save it as `chunk.ts`, and save this as `try-chunk.ts`:
+
+```ts
+import { chunk } from './chunk.ts';
+
+const handbook = `## Leave
+Staff get 20 days of paid leave.
+
+Ask your manager two weeks ahead.
+
+## Laptops
+Take a broken laptop to the IT desk.`;
+
+for (const passage of chunk(handbook, 60)) console.log(JSON.stringify(passage));
+```
+
+With a limit of 60 it prints three passages:
+
+```text
+"## Leave\n\nStaff get 20 days of paid leave."
+"## Leave\n\nAsk your manager two weeks ahead."
+"## Laptops\n\nTake a broken laptop to the IT desk."
+```
+
+Each passage keeps its heading, so “Ask your manager” is still known to be about leave.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Splitting every 500 characters | Split at headings and paragraphs. |
+| Comparing vectors from two models | Use one model, and store its name. |
+| Old vectors after the text changed | Embed it again. |
 
 ## Key takeaways
 

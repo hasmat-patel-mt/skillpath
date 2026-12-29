@@ -2,7 +2,7 @@
 title: "Waiting and fetching data"
 description: "Ask another computer for data and handle the wait."
 order: 6
-minutes: 12
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What does await do?"
@@ -58,6 +58,55 @@ console.log(post.title);
 ## APIs
 
 An API is a way for programs to ask each other for things. You send a request to an address and get data back, usually as JSON. Calling an AI model is exactly this.
+
+## Worked example
+
+All three states, against a small server in the same file so no internet is needed. Save as `states.js`:
+
+```js
+import { createServer } from 'node:http';
+
+// a tiny server to ask, so this runs without the internet
+const server = createServer((request, response) => {
+  if (request.url !== '/posts/1') return response.writeHead(404).end();
+  response.end(JSON.stringify({ title: 'Hello' }));
+});
+await new Promise((resolve) => server.listen(0, resolve));
+const base = `http://localhost:${server.address().port}`;
+
+async function show(id) {
+  console.log('Loading post', id);
+  try {
+    const response = await fetch(`${base}/posts/${id}`);
+    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+    console.log('Success:', (await response.json()).title);
+  } catch (error) {
+    console.log('Failed:', error.message);
+  }
+}
+
+await show(1);
+await show(2);
+server.close();
+server.closeAllConnections();
+```
+
+It prints:
+
+```text
+Loading post 1
+Success: Hello
+Loading post 2
+Failed: Request failed: 404
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Forgetting `await` | You get a promise, not the data. |
+| Assuming a reply means success | Check `response.ok`. |
+| No loading state | People press again. |
 
 ## Key takeaways
 

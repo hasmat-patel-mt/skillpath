@@ -3,7 +3,7 @@ title: "Be found: search and AI answers"
 description: "Clear pages that people and machines can read."
 order: 15
 section: "Module 4: Launch and hand over"
-minutes: 9
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What helps both search engines and AI assistants?"
@@ -31,6 +31,35 @@ solution: |
 - Fast, accessible pages
 
 Do not publish piles of generated pages that say nothing new.
+
+## Worked example
+
+The head of a local business page. Save as `head.html`:
+
+```html
+<title>Rose Lane Bakery: bread and cakes in Pune</title>
+<meta name="description" content="Sourdough, cakes and coffee on Rose Lane. Open Tuesday to Sunday, 8am to 6pm.">
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Bakery",
+    "name": "Rose Lane Bakery",
+    "address": { "@type": "PostalAddress", "streetAddress": "14 Rose Lane", "addressLocality": "Pune" },
+    "openingHours": "Tu-Su 08:00-18:00",
+    "telephone": "+91 00000 00000"
+  }
+</script>
+```
+
+The structured data must say what the page says. Check it with Google’s Rich Results Test after publishing.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| The same title on every page | Write one for each. |
+| Hours only in an image | Write them as text. |
+| Structured data for things not on the page | Keep them matching. |
 
 ## Key takeaways
 

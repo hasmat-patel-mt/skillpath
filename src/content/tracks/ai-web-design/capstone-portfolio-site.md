@@ -3,7 +3,7 @@ title: "Capstone: design and launch your portfolio"
 description: "Take one real site from brief to live."
 order: 17
 section: "Module 5: Projects"
-minutes: 10
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What makes a portfolio site convincing?"
@@ -34,6 +34,27 @@ solution: |
 6. Publish on your domain
 
 For each case study say what AI drafted and what you changed. That is the part employers want to see.
+
+## Worked example
+
+One case study, short enough to read:
+
+```text
+Client:        a practice bakery (say it is practice)
+Problem:       people phoned to order bread
+AI drafted:    the first page layout and the text
+I changed:     the order form, the headings, all claims
+Checked:       keyboard, 360px, contrast
+Next:          measure how many orders arrive
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Showing only screenshots | Say what you decided and why. |
+| Calling practice work a real client | Label it. |
+| A portfolio that fails on phones | Check your own site first. |
 
 ## Key takeaways
 

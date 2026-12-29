@@ -3,7 +3,7 @@ title: "Figma with Claude Code"
 description: "Connect your design file so code follows it."
 order: 7
 section: "Module 2: Design it"
-minutes: 12
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What connects Claude Code to a Figma file?"
@@ -40,6 +40,25 @@ claude mcp add --transport http figma https://mcp.figma.com/mcp
 ```
 
 Some features depend on your Figma plan and seat. See the [setup page](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/).
+
+## Worked example
+
+A request that gives the limits as well as the design:
+
+```text
+Build this frame: (paste the frame link)
+Use our CSS variables, not new colours. Semantic HTML, mobile first.
+The card list wraps. Do not fix any heights.
+Before you write code, tell me what in the frame is unclear.
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| A link to the whole file | Link one frame. |
+| Expecting an exact copy | Compare side by side and correct. |
+| Client files in your own account | Check you may use them there. |
 
 ## Key takeaways
 

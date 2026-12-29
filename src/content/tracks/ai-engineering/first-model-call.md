@@ -2,7 +2,7 @@
 title: "Your first model call"
 description: "Send a message from TypeScript and read the reply properly."
 order: 2
-minutes: 10
+minutes: 13
 quiz:
   - question: "Why do you check the type of each content block before reading text?"
     options: ["A reply can hold several kinds of block", "The text arrives encrypted by default", "TypeScript cannot print plain strings"]
@@ -93,6 +93,56 @@ const response = await client.beta.messages.create({
 ```
 
 Later lessons leave this out to keep examples short. Keep it in real code.
+
+## Worked example
+
+Turn a reply into text safely. The sample replies mean you need no key. Save as `reply.ts`:
+
+```ts
+interface Reply {
+  stop_reason: string;
+  content: { type: string; text?: string }[];
+}
+
+function textFrom(reply: Reply): string {
+  if (reply.stop_reason === 'refusal') return 'Sorry, I cannot help with that.';
+  if (reply.stop_reason !== 'end_turn') throw new Error(`Unfinished reply: ${reply.stop_reason}`);
+  return reply.content.map((block) => (block.type === 'text' ? block.text : '')).join('');
+}
+
+// sample replies shaped like real ones, so no key is needed
+const samples: Reply[] = [
+  { stop_reason: 'end_turn', content: [{ type: 'thinking' }, { type: 'text', text: 'An API lets programs talk.' }] },
+  { stop_reason: 'refusal', content: [] },
+  { stop_reason: 'max_tokens', content: [{ type: 'text', text: 'An API is' }] },
+];
+
+for (const reply of samples) {
+  try {
+    console.log(textFrom(reply));
+  } catch (error) {
+    console.log((error as Error).message);
+  }
+}
+```
+
+It prints:
+
+```text
+An API lets programs talk.
+Sorry, I cannot help with that.
+Unfinished reply: max_tokens
+```
+
+Your code would pass it the real `response`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Reading `content[0].text` | The first block may be thinking. Check each block’s `type`. |
+| Ignoring `stop_reason` | Check it before using the text. |
+| The key in browser code | Call the model from your server. |
 
 ## Key takeaways
 

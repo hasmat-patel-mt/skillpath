@@ -2,7 +2,7 @@
 title: "Capstone: run one real engagement"
 description: "Solve a real person's problem from first conversation to handover, and write it up."
 order: 13
-minutes: 25
+minutes: 28
 level: "Intermediate"
 quiz:
   - question: "What makes this project different from a normal portfolio app?"
@@ -55,6 +55,25 @@ This role is hard to show with code alone, so build the evidence: one small, rea
 | Is there a before and after number? | Yes, measured the same way |
 | Can you name what you cut, and why? | Yes |
 | Did you give bad news or push back once? | Yes, and you can tell that story |
+
+## Worked example
+
+Write down how you measured, before you build:
+
+```text
+Task:           finding the policy wording
+How:            stopwatch, 7 claims, 2 people, one week
+Middle value:   20 minutes
+Measure again:  the same way, four weeks into the pilot
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| No starting number | Measure in week one. |
+| A problem you invented | Find a real user. |
+| Publishing their details | Change names and figures, or ask. |
 
 ## Key takeaways
 

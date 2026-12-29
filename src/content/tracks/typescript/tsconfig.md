@@ -2,7 +2,7 @@
 title: "Configuring TypeScript"
 description: "Choose settings that protect you."
 order: 14
-minutes: 10
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "What does strict true do?"
@@ -52,6 +52,37 @@ Framework projects come with their own settings. Read them before changing.
 ## Older code
 
 Turn on strictness a step at a time, one folder or option after another.
+
+## Worked example
+
+One option, two results. Save as `indexed.ts`:
+
+```ts
+const counts: Record<string, number> = { applied: 3 };
+
+const offers = counts['offer'];
+console.log(offers.toFixed(0));
+```
+
+With only `--strict` it compiles, and then fails when run:
+
+```text
+TypeError: Cannot read properties of undefined (reading 'toFixed')
+```
+
+With `--noUncheckedIndexedAccess` added, the compiler warns first:
+
+```text
+indexed.ts(4,13): error TS18048: 'offers' is possibly 'undefined'.
+```
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| `strict` turned off to get started | Start strict in new projects. |
+| `skipLibCheck` hiding your own `.d.ts` errors | Know what it skips. |
+| Changing a framework’s settings blindly | Read why each is there. |
 
 ## Key takeaways
 
