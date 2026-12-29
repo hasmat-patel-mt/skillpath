@@ -3,7 +3,7 @@ title: "What a headless store is"
 description: "Your own front end, Shopify behind it."
 order: 1
 section: "Module 1: Understand the parts"
-minutes: 8
+minutes: 10
 level: "Beginner"
 quiz:
   - question: "In a headless store, what does Shopify handle?"
@@ -29,6 +29,18 @@ A **headless** store splits the job: Shopify keeps the products and takes paymen
 ## Trade off
 
 You get full control of design and speed. You also own more code, and some Shopify apps expect a theme.
+
+## What happens when someone shops
+
+| Step | Who does it |
+|---|---|
+| The visitor opens your product page | Your Next.js site |
+| Your server asks for the product | Storefront API |
+| The visitor adds it to the cart | Your server asks Shopify to change the cart |
+| The visitor pays | Shopify’s checkout |
+| The order appears for the owner | Shopify admin |
+
+Notice that the browser never talks to Shopify with your private token, and card details never touch your code.
 
 ## Key takeaways
 

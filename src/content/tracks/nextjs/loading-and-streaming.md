@@ -2,7 +2,7 @@
 title: "Loading states and streaming"
 description: "Show the page while slow parts arrive."
 order: 6
-minutes: 10
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What does loading.tsx provide?"
@@ -51,6 +51,58 @@ export default function Dashboard() {
 ```
 
 The server sends the heading and fallback first, then streams the result into place.
+
+## Worked example
+
+Give the jobs folder a loading message:
+
+`app/jobs/loading.tsx`:
+
+```tsx
+export default function Loading() {
+  return <p role="status">Loading...</p>;
+}
+```
+
+Then add a slow summary above the list:
+
+`app/jobs/summary.tsx`:
+
+```tsx
+import { connection } from 'next/server';
+import { listJobs } from '@/lib/jobs';
+import { requireUser } from '@/lib/session';
+
+export async function Summary() {
+  await connection(); // run for each visit, even once the delay below is gone
+  await new Promise((resolve) => setTimeout(resolve, 1500)); // pretend it is slow
+
+  const jobs = await listJobs(await requireUser());
+  const interviews = jobs.filter((job) => job.status === 'interview').length;
+  return <p>{jobs.length} applications, {interviews} at interview.</p>;
+}
+```
+
+In `app/jobs/page.tsx`, import it and add it under the heading:
+
+```tsx
+import { Summary } from './summary';
+```
+
+```tsx
+<Suspense fallback={<p role="status">Counting...</p>}>
+  <Summary />
+</Suspense>
+```
+
+Reload `/jobs`. The heading and list come first, and the count about a second and a half later.
+
+## Common mistakes
+
+| What you see | Why, and the fix |
+|---|---|
+| The whole page waits | The slow `await` is in the page itself. Move it into a component inside `<Suspense>`. |
+| A number never changes after you remove the delay | It was made at build time. Keep `await connection()`. |
 
 ## Key takeaways
 

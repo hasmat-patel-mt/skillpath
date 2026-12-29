@@ -3,7 +3,7 @@ title: "The Storefront API"
 description: "Get a token and run your first query."
 order: 3
 section: "Module 1: Understand the parts"
-minutes: 12
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What language does the Storefront API use?"
@@ -34,6 +34,36 @@ https://YOUR-STORE.myshopify.com/api/2026-10/graphql.json
 Server requests send the private token in `Shopify-Storefront-Private-Token`. Browser requests use the public token in `X-Shopify-Storefront-Access-Token`. For buyer traffic, Shopify also asks you to forward the visitor's IP in `Shopify-Storefront-Buyer-IP`.
 
 Use the newest supported version from the [API reference](https://shopify.dev/docs/api/storefront).
+
+## Try a query now
+
+This runs against the test store, so it needs no token. Save it as `try.mjs` and run `node try.mjs`:
+
+```js
+const res = await fetch('https://mock.shop/api', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ query: '{ products(first: 2) { nodes { title handle } } }' }),
+});
+
+const { data } = await res.json();
+console.log(JSON.stringify(data, null, 2));
+```
+
+You should see:
+
+```json
+{
+  "products": {
+    "nodes": [
+      { "title": "Slides", "handle": "slides" },
+      { "title": "Sweatpants", "handle": "sweatpants" }
+    ]
+  }
+}
+```
+
+The reply has the same shape as the query. Change `first: 2` or add a field such as `description`, and run it again.
 
 ## Key takeaways
 

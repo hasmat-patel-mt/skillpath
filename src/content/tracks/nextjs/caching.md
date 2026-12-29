@@ -2,7 +2,7 @@
 title: "Caching with use cache"
 description: "Reuse work, and know when it updates."
 order: 9
-minutes: 13
+minutes: 17
 level: "Advanced"
 quiz:
   - question: "Which directive marks a function or component as cacheable?"
@@ -46,6 +46,53 @@ After a change, `updateTag('courses')` in a Server Action makes the next view fr
 | Personal or must be live | No cache, inside `<Suspense>` |
 
 Older projects use a different caching model, so check the settings before copying advice.
+
+## Worked example
+
+The total on the home page is the same for everyone, so cache it. Each person’s own count stays live, in the summary from lesson 6.
+
+`lib/stats.ts`:
+
+```ts
+import { cacheLife, cacheTag } from 'next/cache';
+import { countAll } from './jobs';
+
+// The same number for everybody, so it can be cached and shared.
+export async function getTotal() {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('stats');
+  return countAll();
+}
+```
+
+`app/page.tsx`:
+
+```tsx
+import { getTotal } from '@/lib/stats';
+
+export default async function Home() {
+  const total = await getTotal();
+
+  return (
+    <>
+      <h1>Job tracker</h1>
+      <p>Keep every application in one place.</p>
+      <p>{total} applications tracked so far.</p>
+    </>
+  );
+}
+```
+
+The total is now reused until it expires or its tag is cleared. The next lesson clears the tag when a job is added.
+
+## Common mistakes
+
+| What you see | Why, and the fix |
+|---|---|
+| The number is old | That is the cache. Call `updateTag('stats')` after a change. |
+| The build stops at `new Date()` | A prepared page cannot hold “now”. Read it inside a cached function, or after `await connection()` inside `<Suspense>`. |
+| An error about cookies inside `'use cache'` | Cached results are shared. Read the cookie outside and pass what you need as an argument. |
 
 ## Key takeaways
 

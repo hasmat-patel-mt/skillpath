@@ -50,8 +50,9 @@ function sanityLiveRefresh() {
 
 // https://astro.build/config
 export default defineConfig({
-  // The public address, e.g. https://example.com. Canonical links, social tags and the sitemap need it.
-  site: env.SITE_URL || undefined,
+  // The public address. Canonical links, social tags and the sitemap need it.
+  // Set SITE_URL to override it, for example after moving to your own domain.
+  site: env.SITE_URL || 'https://skillpath-hub.vercel.app',
   // Lessons that were merged into another: keep their old addresses working.
   redirects: {
     '/lessons/slots': '/lessons/layouts-and-slots/',

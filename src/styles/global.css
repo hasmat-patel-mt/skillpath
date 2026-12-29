@@ -202,6 +202,8 @@ a.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
   border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg-elev);
 }
 .prose-lesson .lesson-figure figcaption { margin-top: 0.6rem; font-size: 0.85rem; color: var(--ink-faint); text-align: center; }
+/* screenshots in lessons */
+.prose-lesson p > img { max-width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); }
 .prose-lesson blockquote {
   border-left: 3px solid var(--brand);
   background: var(--bg-elev);

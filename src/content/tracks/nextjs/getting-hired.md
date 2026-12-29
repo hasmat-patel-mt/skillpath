@@ -2,7 +2,7 @@
 title: "Getting hired: from HTML developer to Next.js developer"
 description: "Explain your choices with a real app."
 order: 20
-minutes: 13
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "What is a strong interview answer about rendering?"
@@ -38,6 +38,16 @@ A live app, its repository and a short note on one hard problem.
 ## Keep current
 
 Next.js changes often. Check the [official docs](https://nextjs.org/docs) before trusting an older tutorial or an AI answer.
+
+## Answer with your own code
+
+| Question | Point to |
+|---|---|
+| Server or client component? | `reveal.tsx` beside the page that uses it |
+| What is cached? | `lib/stats.ts` and `updateTag` |
+| How is an action protected? | `requireUser()` and `parseJob()` in `actions.ts` |
+| What is streaming for? | `summary.tsx` |
+| What surprised you? | Something that only showed in a production build |
 
 ## Key takeaways
 

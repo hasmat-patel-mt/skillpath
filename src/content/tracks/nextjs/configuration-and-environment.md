@@ -2,7 +2,7 @@
 title: "Configuration, environment and runtimes"
 description: "Keep settings and secrets where they belong."
 order: 16
-minutes: 11
+minutes: 15
 level: "Intermediate"
 quiz:
   - question: "Which variables are sent to the browser?"
@@ -44,6 +44,47 @@ Redirects, headers, image hosts and features such as `cacheComponents`.
 - **MDX** lets you write pages in Markdown with components.
 - A **custom server** is rarely needed and gives up some optimisations.
 - Use the **Node.js runtime** unless you have a reason not to.
+
+## Worked example
+
+Add a permanent redirect and a security header. Replace `next.config.ts`:
+
+`next.config.ts`:
+
+```ts
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  async redirects() {
+    return [{ source: '/applications', destination: '/jobs', permanent: true }];
+  },
+  async headers() {
+    return [{ source: '/:path*', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }] }];
+  },
+};
+
+export default nextConfig;
+```
+
+Then make a missing secret obvious. Save this as `instrumentation.ts`, beside `app`:
+
+```ts
+// Runs once when the server starts: stop early if a setting is missing.
+export function register() {
+  if (!process.env.SESSION_SECRET) throw new Error('Set SESSION_SECRET before starting the app.');
+}
+```
+
+Start without the secret and every page answers 500, with that sentence in the log.
+
+## Common mistakes
+
+| What you see | Why, and the fix |
+|---|---|
+| A redirect or header does not apply | Restart after changing `next.config.ts`. |
+| A new public value does not show | It is written into the build. Build again. |
 
 ## Key takeaways
 

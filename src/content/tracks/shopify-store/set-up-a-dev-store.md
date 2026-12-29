@@ -3,7 +3,7 @@ title: "Set up a development store"
 description: "A free place to build and test."
 order: 2
 section: "Module 1: Understand the parts"
-minutes: 10
+minutes: 12
 level: "Beginner"
 quiz:
   - question: "Can a development store take real payments?"
@@ -33,6 +33,16 @@ shopify store create dev --name "my-test-shop" --demo-data
 ```
 
 Development stores are password protected and cannot become live stores. See [Shopify's guide](https://shopify.dev/docs/apps/build/dev-dashboard/development-stores).
+
+## No store yet? Practise on the test store
+
+[mock.shop](https://mock.shop) is Shopify’s public demo store. It needs no account or token, and you can browse products and make carts. Put this in a file named `.env.local` in your project:
+
+```text
+SHOPIFY_API_URL=https://mock.shop/api
+```
+
+The code in this course uses that address when it is set, and your own store when it is not. You need your own development store for test orders.
 
 ## Key takeaways
 

@@ -3,7 +3,7 @@ title: "Your first scene"
 description: "Install Three.js with Vite and draw a spinning cube."
 order: 2
 section: "Module 1: A first scene"
-minutes: 12
+minutes: 15
 level: "Beginner"
 quiz:
   - question: "What draws the scene from the camera's view?"
@@ -56,6 +56,20 @@ document.body.appendChild(renderer.domElement);
 ```
 
 Replace the contents of `src/main.js` with this.
+
+## What you should see
+
+![A small purple and green cube spinning on a black background](./images/spinning-cube.png)
+
+The colours come from `MeshNormalMaterial`: each face is coloured by the direction it points, so it needs no light.
+
+## Common mistakes
+
+| What you see | Why, and the fix |
+|---|---|
+| An empty black page | The camera is inside the object. Keep `camera.position.z = 1`. |
+| Nothing at all | The canvas was never added. Check the last line, `appendChild`. |
+| A white edge and scroll bars | The browser’s default margin. Add `<style>body { margin: 0 }</style>` to `index.html`. |
 
 ## Key takeaways
 

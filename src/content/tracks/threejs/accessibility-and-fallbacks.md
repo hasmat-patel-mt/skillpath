@@ -3,7 +3,7 @@ title: "Accessibility and fallbacks"
 description: "Make sure nobody is left with an empty box."
 order: 11
 section: "Module 4: Ship it"
-minutes: 9
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "Can a screen reader read what is inside a canvas?"
@@ -25,6 +25,28 @@ solution: |
 ---
 
 Wrap the start of the scene in `try`, show a picture if it fails, and describe what the 3D view shows.
+
+## Worked example: a picture when 3D is not available
+
+This uses `scene.js` from the performance lesson. Replace `chair.png` with a picture of your own product.
+
+```html
+<div id="viewer" style="height:300px"></div>
+```
+
+```js
+const holder = document.querySelector('#viewer');
+const has3D = Boolean(document.createElement('canvas').getContext('webgl2'));
+
+if (has3D) {
+  const { startScene } = await import('./scene.js');
+  startScene(holder).resume();
+} else {
+  holder.innerHTML = '<img src="/chair.png" alt="A wooden chair with four legs and a straight back">';
+}
+```
+
+To test it in Chrome, start the browser with 3D turned off, using the `--disable-3d-apis` flag, and check that the picture and its description appear.
 
 ## Key takeaways
 

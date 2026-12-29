@@ -1,7 +1,7 @@
 ---
 /**
  * The course browser: optional Courses / AI Courses tabs, search, group filters,
- * then one card per course. Used by the home page, /courses/ and /ai-courses/.
+ * then one card per course. A search also lists matching lessons from every course. Used by the home page, /courses/ and /ai-courses/.
  */
 import { Icon } from 'astro-icon/components';
 import ProgressBar from './ProgressBar.astro';
@@ -78,7 +78,7 @@ const chips = grouped ? panels[0].groups : [];
               <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? undefined : -1}>{p.label}</button>
             ))}
           </div>
-          <input type="search" class="browser__search" aria-label="Find a course" placeholder="Find a course" autocomplete="off" />
+          <input type="search" class="browser__search" aria-label="Find a course or lesson" placeholder="Find a course or lesson" autocomplete="off" />
         </div>
       )}
       <div class="browser__row browser__filters">
@@ -91,10 +91,14 @@ const chips = grouped ? panels[0].groups : [];
       {!tabs && (
         <div class="browser__row browser__find">
           <p class="browser__count" aria-live="polite">{first.length} courses</p>
-          <input type="search" class="browser__search" aria-label="Find a course" placeholder="Find a course" autocomplete="off" />
+          <input type="search" class="browser__search" aria-label="Find a course or lesson" placeholder="Find a course or lesson" autocomplete="off" />
         </div>
       )}
     </div>
+  )}
+
+  {grouped && (
+    <p class="browser__jump" data-jump-line hidden><button type="button" data-jump></button></p>
   )}
 
   {panels.map((p, i) => (
@@ -133,6 +137,18 @@ const chips = grouped ? panels[0].groups : [];
     </div>
   ))}
 
+  {grouped && (
+    <>
+      <section class="browser__results" data-results aria-labelledby="lesson-results" hidden>
+        <h2 id="lesson-results">Lessons</h2>
+        <p data-results-note></p>
+        <ul></ul>
+        <button type="button" data-more>Show more lessons</button>
+      </section>
+      <p class="sr-only" aria-live="polite" data-status></p>
+    </>
+  )}
+
   {(grouped || kind === 'ai') && <p class="browser__note">Demand ratings are our own estimate, not a promise. Each course page gives the reason.</p>}
 </div>
 
@@ -146,6 +162,77 @@ const chips = grouped ? panels[0].groups : [];
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
     const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
     let group = 'all';
+
+    // Lessons: the list of them is fetched the first time the box is used.
+    type Row = [title: string, description: string, course: string, url: string];
+    const results = root.querySelector<HTMLElement>('[data-results]')!;
+    const resultList = results.querySelector('ul')!;
+    const resultNote = results.querySelector<HTMLElement>('[data-results-note]')!;
+    const more = results.querySelector<HTMLButtonElement>('[data-more]')!;
+    const jumpLine = root.querySelector<HTMLElement>('[data-jump-line]')!;
+    const jump = jumpLine.querySelector<HTMLButtonElement>('button')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    let index: Promise<Row[] | null> | undefined;
+    let matches: Row[] = [];
+    let limit = 8;
+
+    const load = () => (index ??= fetch('/search.json')
+      .then((res) => (res.ok ? (res.json() as Promise<Row[]>) : null))
+      .catch(() => null)
+      .then((rows) => {
+        if (!rows) index = undefined; // try again on the next keystroke
+        return rows;
+      }));
+
+    const part = (tag: string, text: string) => Object.assign(document.createElement(tag), { textContent: text });
+    const draw = () => {
+      resultList.replaceChildren(...matches.slice(0, limit).map(([title, description, course, url]) => {
+        const item = document.createElement('li');
+        const link = Object.assign(document.createElement('a'), { href: url });
+        link.append(part('strong', title), part('span', description), part('small', course));
+        item.append(link);
+        return item;
+      }));
+      more.hidden = matches.length <= limit;
+    };
+
+    // A lesson matches when every word starts a word in its title, description or course name.
+    const findLessons = async (courses: number) => {
+      const query = search.value.trim().toLowerCase();
+      const rows = query.length < 2 ? [] : await load();
+      if (search.value.trim().toLowerCase() !== query) return; // more was typed meanwhile
+      const words = query.split(/\s+/).map((w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^$\{\}()|[\]\\]/g, '\\$&')));
+      const inTitle = ([title]: Row) => words.filter((w) => w.test(title.toLowerCase())).length;
+      matches = (rows ?? [])
+        .filter(([title, description, course]) => words.every((w) => w.test(`${title} ${description} ${course}`.toLowerCase())))
+        .sort((a, b) => inTitle(b) - inTitle(a));
+      limit = 8;
+      draw();
+
+      const total = `${matches.length} ${matches.length === 1 ? 'lesson' : 'lessons'}`;
+      results.hidden = query.length < 2;
+      resultNote.textContent = !rows ? 'Lessons could not be loaded. Check your connection and type again.'
+        : matches.length ? `${total} in all courses.`
+        : 'No lesson matches. Try a shorter word.';
+      jumpLine.hidden = !matches.length || !courses;
+      jump.textContent = `${total} ${matches.length === 1 ? 'matches' : 'match'} too. See ${matches.length === 1 ? 'it' : 'them'}.`;
+      status.textContent = matches.length ? `${total} found` : '';
+      // A chosen group keeps its own hint: "Try All".
+      if (matches.length && !courses && (group === 'all' || panels[0].hidden)) {
+        const plain = query.split(/\s+/);
+        const other = panels.find((p) => p.hidden && [...p.querySelectorAll('.courses__card')].some((card) => plain.every((w) => (card.textContent ?? '').toLowerCase().includes(w))));
+        const tab = other && tabs.find((t) => t.getAttribute('aria-controls') === other.id);
+        count.textContent = tab ? `A course matches under ${tab.textContent}.` : 'No course matches. See the lessons below.';
+      }
+    };
+    search.addEventListener('focus', load, { once: true });
+    jump.addEventListener('click', () => results.scrollIntoView());
+    more.addEventListener('click', () => {
+      const shown = limit;
+      limit += 16;
+      draw();
+      resultList.querySelectorAll('a')[shown]?.focus();
+    });
 
     // Show the cards that match the search and the chosen group, in the open tab.
     const update = () => {
@@ -169,6 +256,7 @@ const chips = grouped ? panels[0].groups : [];
       count.textContent = found ? `${found} ${found === 1 ? 'course' : 'courses'}`
         : filtering && group !== 'all' ? 'No match here. Try “All”.'
         : panel.dataset.empty!;
+      void findLessons(found);
     };
 
     // After the list gets shorter, do not leave the reader below it.
@@ -232,6 +320,19 @@ const chips = grouped ? panels[0].groups : [];
   .browser button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .browser__count { margin: 0 0 0 auto; font-size: 0.875rem; color: var(--ink-faint); }
   .browser__note { margin: var(--space-4) 0 0; font-size: 0.875rem; color: var(--ink-faint); }
+
+  .browser__jump { margin: var(--space-3) 0 0; }
+  .browser__jump button, .browser__results > button { min-height: 2.75rem; padding: 0.4rem 1.1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: var(--bg); color: var(--ink); font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+  .browser__jump button:hover, .browser__results > button:hover { border-color: var(--brand); }
+  .browser__jump[hidden], .browser__results[hidden], .browser__results > button[hidden] { display: none; }
+  .browser__results { margin-top: var(--space-5); scroll-margin-top: 9rem; }
+  .browser__results h2 { margin: 0; font-size: 1.6rem; }
+  .browser__results > p { margin: var(--space-1) 0 0; color: var(--ink-soft); }
+  .browser__results ul { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); margin: var(--space-3) 0; padding: 0; list-style: none; }
+  .browser__results :global(a) { display: flex; flex-direction: column; gap: 0.25rem; height: 100%; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
+  .browser__results :global(a:hover) { border-color: var(--brand); }
+  .browser__results :global(span) { font-size: 0.9rem; color: var(--ink-soft); }
+  .browser__results :global(small) { margin-top: auto; font-weight: 700; color: var(--ink-faint); }
 
   [data-panel] section { margin-top: var(--space-4); }
   section[hidden], .courses__card[hidden] { display: none; }

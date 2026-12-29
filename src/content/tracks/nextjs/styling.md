@@ -2,7 +2,7 @@
 title: "Styling"
 description: "Choose how styles are written."
 order: 14
-minutes: 9
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "Where is global CSS usually imported?"
@@ -41,6 +41,51 @@ export function Card() {
 | Tailwind CSS | Utility classes, set up by default |
 | Sass | Add the `sass` package |
 | CSS in JS | Check support with Server Components first |
+
+## Worked example
+
+Give each status its own colour with a CSS Module:
+
+`app/jobs/status.module.css`:
+
+```css
+.badge { justify-self: start; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+.applied { background: #e0e7ff; color: #1e3a8a; }
+.interview { background: #fef3c7; color: #78350f; }
+.offer { background: #dcfce7; color: #14532d; }
+```
+
+`app/jobs/status.tsx`:
+
+```tsx
+import type { Status } from '@/lib/jobs';
+import styles from './status.module.css';
+
+export function StatusBadge({ status }: { status: Status }) {
+  return <span className={`${styles.badge} ${styles[status]}`}>{status}</span>;
+}
+```
+
+Import it in the list and the detail page:
+
+```tsx
+import { StatusBadge } from './status'; // in [id]/page.tsx: '../status'
+```
+
+In the list, add it after the role. On the detail page, use it in place of the status text:
+
+```tsx
+<span>{job.role}</span>
+<StatusBadge status={job.status} />
+```
+
+![The job list with a summary line, filters, three jobs with coloured status badges and a form to add a job](./images/jobs-list.png)
+
+## Common mistakes
+
+| What you see | Why, and the fix |
+|---|---|
+| A badge has no colour | The class name in the CSS must be spelled like the status. |
 
 ## Key takeaways
 

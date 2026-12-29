@@ -2,7 +2,7 @@
 title: "Why Next.js, and ways of rendering"
 description: "Know what the framework adds to React."
 order: 1
-minutes: 11
+minutes: 13
 level: "Beginner"
 quiz:
   - question: "What does Next.js add to React?"
@@ -40,6 +40,33 @@ Next.js lets one app, even one page, use a mix.
 ## Before you start
 
 You need React basics. Take the [React course](/courses/react/) first. React Router in framework mode (the successor to Remix) is another full framework.
+
+## See it in a real build
+
+This course builds a job tracker. `npm run build` shows how each of its finished pages is made:
+
+```text
+Route (app)           Revalidate  Expire
+┌ ○ /                         1h      1d
+├ ○ /_not-found
+├ ƒ /api/jobs
+├ ○ /help
+├ ◐ /jobs
+├   /jobs/(.)[id]
+│ └ ◐ /jobs/(.)[id]
+├   /jobs/[id]
+│ └ ◐ /jobs/[id]
+├ ○ /opengraph-image
+└ ○ /sign-in
+```
+
+| Mark | Meaning | In the tracker |
+|---|---|---|
+| ○ | Made once, at build time | Home, help, sign in |
+| ◐ | A fixed frame first, the rest streamed in | The job pages |
+| ƒ | Made for each request | The API |
+
+The `1h` and `1d` beside `/` say how long its cached data is reused. You will meet each of these again.
 
 ## Key takeaways
 

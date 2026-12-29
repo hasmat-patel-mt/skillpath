@@ -39,7 +39,6 @@ All entries below are free with no attribution required, as IconScout's search r
 | `public/animations/module-content.json` | `data-storage-19627409` | Ariadi Ahmad | No |
 | `public/animations/module-interactivity.json` | `thunder-19124173` | Agung Setya | No |
 | `public/animations/module-cms.json` | `cloud-check-9322654` | Silvia Porcu | Recoloured |
-| 3D astronaut in `src/components/home/astronaut.ts` | Drawn in code for the home page | Not from IconScout | No |
 | `src/assets/icons/arrow-right.svg` | Iconoir `arrow-right` | Iconoir (MIT) | No |
 | JavaScript logo in `src/components/home/HeroArt.astro` (not on the page now) | Community JavaScript logo, requested for the home page | Not from IconScout or Iconoir | No |
 | WordPress logo in `src/components/home/HeroArt.astro` (not on the page now) | `wp-admin/images/wordpress-logo.svg` from WordPress core | WordPress Foundation trademark | No |

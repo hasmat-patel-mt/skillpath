@@ -3,7 +3,7 @@ title: "Launch and hand over"
 description: "From test store to the client's real shop."
 order: 12
 section: "Module 3: Launch"
-minutes: 10
+minutes: 13
 level: "Intermediate"
 quiz:
   - question: "Who should own the live store and domain?"
@@ -25,6 +25,15 @@ solution: |
 ---
 
 Set up the real store, connect payments, set environment variables on the host, connect the domain and place a real small order, then refund it with the client's agreement.
+
+## Settings on the live host
+
+| Setting | Live value |
+|---|---|
+| `SHOPIFY_STORE_DOMAIN` | The client’s `.myshopify.com` address |
+| `SHOPIFY_PRIVATE_TOKEN` | A token from the client’s store |
+| `SHOPIFY_API_URL` | Remove it, or the site will sell test products |
+| `SITE_URL` | The public address, for the sitemap |
 
 ## Key takeaways
 

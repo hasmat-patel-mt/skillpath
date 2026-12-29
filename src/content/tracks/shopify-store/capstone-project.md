@@ -3,7 +3,7 @@ title: "Capstone: a small headless store"
 description: "Browse, add to cart and check out."
 order: 13
 section: "Module 3: Launch"
-minutes: 10
+minutes: 14
 level: "Intermediate"
 quiz:
   - question: "What proves the store works?"
@@ -24,6 +24,28 @@ solution: |
 ---
 
 Use five to ten products. A development store is password protected, so share screenshots or a short video for your portfolio.
+
+## Your files
+
+```text
+app/page.tsx                     product list
+app/products/[handle]/page.tsx   product page
+app/actions.ts                   add and remove
+app/cart/page.tsx                cart and checkout link
+app/sitemap.ts                   addresses for search
+lib/shopify.ts                   requests to Shopify
+lib/money.ts                     price formatting
+```
+
+## It is done when
+
+1. The list shows products with prices
+2. A wrong product address shows “not found”
+3. Adding the same item twice shows quantity 2
+4. Removing the last item shows an empty cart
+5. A sold out option cannot be chosen
+6. The checkout link opens
+7. It all works with a keyboard and on a phone
 
 ## Key takeaways
 

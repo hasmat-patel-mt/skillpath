@@ -2,7 +2,7 @@
 title: "Testing"
 description: "Check components and real journeys."
 order: 17
-minutes: 11
+minutes: 16
 level: "Intermediate"
 quiz:
   - question: "What should test an async Server Component?"
@@ -35,14 +35,62 @@ npx create-next-app@latest --example with-vitest with-vitest-app
 import { expect, test } from '@playwright/test';
 
 test('adds a job', async ({ page }) => {
-  await page.goto('http://localhost:3000/jobs');
+  await page.goto('http://localhost:3000/sign-in');
+  await page.getByLabel('Name').fill('maya');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+
   await page.getByLabel('Company').fill('Acme');
+  await page.getByLabel('Role').fill('Developer');
   await page.getByRole('button', { name: 'Add' }).click();
-  await expect(page.getByText('Acme')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Acme' }).first()).toBeVisible();
 });
 ```
 
 Test against a production build, which behaves differently from development.
+
+## Worked example
+
+Node.js can test plain code with nothing to install:
+
+`lib/validate.test.mjs`:
+
+```ts
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { parseJob } from './validate.ts';
+
+test('trims what was typed', () => {
+  assert.deepEqual(parseJob({ company: '  Acme ', role: 'Developer' }), { company: 'Acme', role: 'Developer' });
+});
+
+test('refuses a company that is only spaces', () => {
+  assert.deepEqual(parseJob({ company: '   ', role: 'Developer' }), { error: 'Enter the company name.' });
+});
+
+test('refuses a very long role', () => {
+  assert.match(parseJob({ company: 'Acme', role: 'x'.repeat(81) }).error, /80 characters/);
+});
+```
+
+Run `node --test`:
+
+```text
+✔ trims what was typed
+✔ refuses a company that is only spaces
+✔ refuses a very long role
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+```
+
+The journey above, run with Playwright, then covers the pages and actions.
+
+## Common mistakes
+
+| What you see | Why, and the fix |
+|---|---|
+| `node --test` finds no tests | The file name must end in `.test.mjs`, `.test.js` or `.test.ts`. |
+| A test passes in development and fails live | Run it against `npm run build` and `npm run start`. |
 
 ## Key takeaways
 
