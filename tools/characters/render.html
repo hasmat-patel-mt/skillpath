@@ -1,0 +1,442 @@
+<!doctype html>
+<meta charset="utf-8">
+<canvas id="c"></canvas>
+<script>
+// Renders one SkillPath character in soft 3D with plain WebGL: the scene is described by distances
+// (ray marching), so no 3D library or model file is needed.
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true });
+
+const VERT = `#version 300 es
+void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(p*2.0-1.0, 0.0, 1.0); }`;
+
+const FRAG = `
+precision highp float;
+uniform vec2 uRes;
+uniform vec3 uColor;
+uniform float uSeed;
+uniform vec4 uProbe;   // x, y, on
+uniform float uFz;     // depth of the face at the eyes
+uniform float uFz2;    // depth of the chest
+out vec4 outColor;
+
+float hash(vec3 p){ p = fract(p*0.3183099 + vec3(0.11,0.23,0.37)); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float noise(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x), mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x), mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
+mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,s,-s,c); }
+float smin(float a,float b,float k){ float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0); return mix(b,a,h)-k*h*(1.0-h); }
+float smax(float a,float b,float k){ return -smin(-a,-b,k); }
+float sdSphere(vec3 p,float r){ return length(p)-r; }
+float sdEll(vec3 p,vec3 r){ float k0=length(p/r), k1=length(p/(r*r)); return k0*(k0-1.0)/max(k1,1e-5); }
+float sdBox(vec3 p,vec3 b,float r){ vec3 q=abs(p)-b+r; return length(max(q,0.0))+min(max(q.x,max(q.y,q.z)),0.0)-r; }
+float sdBox2(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.0))+min(max(q.x,q.y),0.0)-r; }
+float sdCap(vec3 p,vec3 a,vec3 b,float r){ vec3 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0); return length(pa-ba*h)-r; }
+float sdTorus(vec3 p,float R,float r){ return length(vec2(length(p.xz)-R,p.y))-r; }
+float sdCyl(vec3 p,float r,float h,float e){ vec2 d=vec2(length(p.xz)-r+e, abs(p.y)-h+e); return min(max(d.x,d.y),0.0)+length(max(d,0.0))-e; }
+float sdRoundCone(vec3 p,float r1,float r2,float h){ float b=(r1-r2)/h, a=sqrt(1.0-b*b); vec2 q=vec2(length(p.xz),p.y); float k=dot(q,vec2(-b,a));
+  if(k<0.0) return length(q)-r1; if(k>a*h) return length(q-vec2(0.0,h))-r2; return dot(q,vec2(a,b))-r1; }
+float extr(float d2,float z,float h){ vec2 w=vec2(d2, abs(z)-h); return min(max(w.x,w.y),0.0)+length(max(w,0.0))-0.008; }
+float sdStar(vec2 p,float r){ const vec2 k1=vec2(0.809016994,-0.587785252), k2=vec2(-k1.x,k1.y); p.x=abs(p.x);
+  p-=2.0*max(dot(k1,p),0.0)*k1; p-=2.0*max(dot(k2,p),0.0)*k2; p.x=abs(p.x); p.y-=r;
+  vec2 ba=0.52*vec2(-k1.y,k1.x)-vec2(0,1); float h=clamp(dot(p,ba)/dot(ba,ba),0.0,r); return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y); }
+float sdBolt(vec2 p){ vec2 v[6]=vec2[6](vec2(0.10,0.42),vec2(-0.20,-0.02),vec2(-0.02,-0.02),vec2(-0.12,-0.40),vec2(0.22,0.10),vec2(0.04,0.10));
+  float d=dot(p-v[0],p-v[0]), s=1.0;
+  for(int i=0,j=5;i<6;j=i,i++){ vec2 e=v[j]-v[i], w=p-v[i]; vec2 b=w-e*clamp(dot(w,e)/dot(e,e),0.0,1.0); d=min(d,dot(b,b));
+    bvec3 c=bvec3(p.y>=v[i].y, p.y<v[j].y, e.x*w.y>e.y*w.x); if(all(c)||all(not(c))) s*=-1.0; }
+  return s*sqrt(d); }
+
+/* ---------- the body: one shape per character ---------- */
+float arcDist(vec2 q, float a0, float a1, float R){
+  float a = atan(q.y, q.x); float w = mod(a - a0, 6.28318530718);
+  if (w <= a1 - a0) return abs(length(q) - R);
+  return min(length(q - R*vec2(cos(a0), sin(a0))), length(q - R*vec2(cos(a1), sin(a1)))); }
+float shape(vec3 p){
+  float d;
+#if SHAPE==0
+  d = sdEll(p-vec3(0,0.90,0), vec3(1.00,0.80,0.82));
+#elif SHAPE==1
+  d = smin(sdEll(p-vec3(0,0.74,0), vec3(0.96,0.72,0.80)), sdSphere(p-vec3(0,1.14,0),0.66), 0.34);
+#elif SHAPE==2
+  vec3 q=p-vec3(0,1.00,0); q.x*=1.0+0.20*clamp(q.y,0.0,1.0); q.z*=1.0+0.12*clamp(q.y,0.0,1.0); d = sdEll(q, vec3(0.88,0.90,0.78));
+#elif SHAPE==3
+  d = sdCap(p, vec3(0,0.78,0), vec3(0,1.24,0), 0.68);
+#elif SHAPE==4
+  d = sdBox(p-vec3(0,0.76,0), vec3(1.04,0.64,0.72), 0.58);
+#elif SHAPE==5
+  d = sdRoundCone(p-vec3(0,0.84,0), 0.83, 0.09, 1.14);
+#elif SHAPE==6
+  d = sdBox(p-vec3(0,0.93,0), vec3(0.84,0.80,0.68), 0.44);
+#elif SHAPE==7
+  vec3 q=p-vec3(0,0.96,0); vec2 a=abs(q.xy); float h = max(a.x*0.866+a.y*0.5, a.y) - 0.56; d = extr(h, q.z, 0.34) - 0.30;
+#elif SHAPE==8
+  d = smin(sdSphere(p-vec3(-0.10,0.76,0),0.76), sdSphere(p-vec3(0.18,1.26,0),0.55), 0.36);
+#elif SHAPE==9
+  d = smin(sdSphere(p-vec3(0,0.74,0),0.84), sdSphere(p-vec3(0,1.42,0),0.46), 0.42);
+#elif SHAPE==10
+  d = length(vec2(length(p.xz*vec2(1.0,1.12)), max(p.y-1.05,0.0))) - 0.80;
+  d = smax(d, 0.14 + 0.13*abs(sin(atan(p.x,p.z)*4.0)) - p.y, 0.12);
+#elif SHAPE==11
+  d = sdRoundCone(p-vec3(0,0.70,0), 0.90, 0.36, 0.90);
+#elif SHAPE==13
+  float up = arcDist(p.xy - vec2(0.0, 1.52), 0.45, 4.71238898, 0.42);
+  float low = arcDist(p.xy - vec2(0.0, 0.68), 3.59, 7.85398163, 0.42);
+  d = length(vec2(min(up, low), p.z*1.12)) - 0.285;
+#elif SHAPE==14
+  return 1e3;
+#else
+  d = sdCyl(p-vec3(0,0.86,0), 0.86, 0.68, 0.36);
+#endif
+  return smax(d, 0.10-p.y, 0.14);
+}
+float fuzz(vec3 p){ return (noise(p*34.0+uSeed)-0.5)*0.014 + (noise(p*82.0)-0.5)*0.008; }
+float feet(vec3 p){
+#if SHAPE==10 || SHAPE==13 || SHAPE==14
+  return 1e3;
+#else
+  vec3 q=vec3(abs(p.x)-0.40, p.y-0.11, p.z-0.46); return sdEll(q, vec3(0.25,0.13,0.32));
+#endif
+}
+#if SHAPE==0
+const float EYE=1.04, TOP=1.70, HALF=1.00;
+#elif SHAPE==1
+const float EYE=1.08, TOP=1.80, HALF=0.90;
+#elif SHAPE==2
+const float EYE=1.08, TOP=1.90, HALF=0.84;
+#elif SHAPE==3
+const float EYE=1.16, TOP=1.92, HALF=0.68;
+#elif SHAPE==4
+const float EYE=0.92, TOP=1.40, HALF=1.04;
+#elif SHAPE==5
+const float EYE=0.96, TOP=2.05, HALF=0.83;
+#elif SHAPE==6
+const float EYE=1.08, TOP=1.73, HALF=0.84;
+#elif SHAPE==7
+const float EYE=1.04, TOP=1.92, HALF=0.94;
+#elif SHAPE==8
+const float EYE=1.14, TOP=1.80, HALF=0.80;
+#elif SHAPE==9
+const float EYE=1.00, TOP=1.88, HALF=0.80;
+#elif SHAPE==10
+const float EYE=1.16, TOP=1.85, HALF=0.80;
+#elif SHAPE==11
+const float EYE=0.90, TOP=1.96, HALF=0.84;
+#elif SHAPE==13
+const float EYE=1.99, TOP=2.20, HALF=0.70;
+#elif SHAPE==14
+const float EYE=1.10, TOP=1.40, HALF=0.80;
+#else
+const float EYE=1.02, TOP=1.54, HALF=0.86;
+#endif
+#if SHAPE==13
+const float FACE=0.60, CAPSIZE=0.72, CAPAT=2.22;
+#elif SHAPE==14
+const float FACE=1.0, CAPSIZE=1.85, CAPAT=1.02;
+#else
+const float FACE=1.0, CAPSIZE=1.12, CAPAT=TOP+0.035;
+#endif
+
+/* ---------- the thing it holds or wears: x distance, y material ---------- */
+vec2 opU(vec2 a, vec2 b){ return a.x<b.x ? a : b; }
+vec2 prop(vec3 p){
+  vec2 r = vec2(1e3, 0.0);
+#if PROP==0
+  vec3 q=p-vec3(0.06,TOP+0.22,0.12); q.xy*=rot(-0.12); r=vec2(extr(sdBolt(q.xy*0.95),q.z,0.07)-0.012, 10.0);
+#elif PROP==1
+  for(float s=-1.0;s<=1.0;s+=2.0){ vec3 q=p-vec3(s*0.29,EYE,uFz+0.10);
+    r=opU(r,vec2(extr(abs(sdBox2(q.xy,vec2(0.20,0.17),0.07))-0.024, q.z, 0.018), 11.0));
+    r=opU(r,vec2(sdCap(p,vec3(s*0.49,EYE+0.03,uFz+0.09),vec3(s*(HALF-0.06),EYE+0.05,0.05),0.022), 11.0)); }
+  r=opU(r,vec2(sdCap(p,vec3(-0.09,EYE+0.04,uFz+0.11),vec3(0.09,EYE+0.04,uFz+0.11),0.024), 11.0));
+  vec3 t=p-vec3(0,EYE-0.47,uFz2+0.03); float tie=sdBox2(vec2(abs(t.x), t.y), vec2(0.09,0.06),0.02); tie=min(tie, max(abs(t.x)*1.6+abs(t.y+0.16)-0.15, -t.y-0.34));
+  r=opU(r,vec2(extr(tie,t.z,0.035), 11.0));
+#elif PROP==2
+  vec3 q=p-vec3(0,0.94,0); q.xy*=rot(0.36); q.yz*=rot(-0.30); r=vec2(sdTorus(q,1.34,0.032), 12.0);
+  r=opU(r,vec2(sdSphere(q-vec3(1.10,0.0,0.765),0.11), 12.0));
+#elif PROP==3
+  vec3 q=p-vec3(0,TOP-0.26,0); r=vec2(smax(sdEll(q,vec3(0.66,0.46,0.66)), -q.y, 0.04), 13.0);
+  vec3 b=p-vec3(0.50,TOP-0.25,0.30); b.xy*=rot(0.16); r=opU(r,vec2(sdEll(b,vec3(0.46,0.055,0.34)), 14.0));
+  r=opU(r,vec2(sdSphere(q-vec3(0,0.47,0),0.07), 14.0));
+#elif PROP==4
+  vec3 q=p-vec3(0.70,0.66,1.00); q.xy*=rot(0.16); float ph=sdBox(q,vec3(0.21,0.36,0.05),0.05); float m=11.0;
+  if(q.z>0.02 && abs(q.x)<0.17 && abs(q.y)<0.31){ m=15.0; if(abs(q.y-0.18)<0.05&&abs(q.x)<0.12) m=16.0; else if(abs(q.y-0.02)<0.028&&q.x<0.09&&q.x>-0.12) m=17.0; else if(abs(q.y+0.10)<0.028&&q.x<0.12&&q.x>-0.12) m=17.0; }
+  r=vec2(ph,m);
+#elif PROP==5
+  float y=EYE-0.45;
+  float band=max(shape(p)-0.075, abs(p.y-y-0.10*p.x)-0.078)-0.016;
+  float ang=atan(p.x,p.z)*2.4;
+  r=vec2(band, fract(ang)<0.32 ? 19.0 : 18.0);
+  vec3 t=p-vec3(0.36,y-0.25,uFz2+0.05); t.xy*=rot(-0.22); float tail=sdBox(t,vec3(0.11,0.25,0.055),0.05);
+  r=opU(r,vec2(tail, (abs(t.y+0.08)<0.05||abs(t.y-0.12)<0.04) ? 19.0 : 18.0));
+#elif PROP==6
+  vec3 q=p-vec3(1.00,1.04,0.50); q.xy*=rot(-0.46); r=vec2(sdEll(q,vec3(0.19,0.66,0.055)), abs(fract(q.y*6.0-abs(q.x)*4.0)-0.5)<0.08 ? 21.0 : 13.0);
+  r=opU(r,vec2(sdCap(p,vec3(0.66,0.30,0.72),vec3(1.24,1.52,0.52),0.024), 21.0));
+#elif PROP==7
+  vec3 q=p-vec3(0,TOP+0.14,0.10); float d2=sdBox2(q.xy,vec2(0.26,0.20),0.03); d2=min(d2,length(q.xy-vec2(0.0,0.25))-0.11); d2=min(d2,length(q.xy-vec2(0.30,0.0))-0.11); d2=max(d2,-(length(q.xy-vec2(-0.24,0.0))-0.09));
+  r=vec2(extr(d2,q.z,0.09)-0.015, 22.0);
+#elif PROP==8
+  vec3 q=p-vec3(-0.60,0.52,1.02); q.xy*=rot(-0.12); float w=sdBox(q,vec3(0.45,0.33,0.04),0.04); float m=13.0;
+  if(q.z>0.02){ vec2 a=q.xy; if(a.y>0.20){ if(length(a-vec2(-0.34,0.26))<0.026) m=23.0; else if(length(a-vec2(-0.27,0.26))<0.026) m=24.0; else if(length(a-vec2(-0.20,0.26))<0.026) m=25.0; else m=14.0; }
+    else if(sdBox2(a-vec2(-0.19,-0.04),vec2(0.17,0.17),0.03)<0.0) m=16.0; else if(sdBox2(a-vec2(0.19,0.06),vec2(0.15,0.032),0.03)<0.0) m=17.0; else if(sdBox2(a-vec2(0.16,-0.08),vec2(0.12,0.032),0.03)<0.0) m=17.0; }
+  r=vec2(w,m);
+#elif PROP==9
+  r=vec2(sdCap(p,vec3(0.0,TOP-0.08,0.0),vec3(0.20,TOP+0.24,0.0),0.028), 11.0);
+  r=opU(r,vec2(sdCap(p,vec3(0.20,TOP+0.24,0.0),vec3(0.42,TOP+0.30,0.0),0.028), 11.0));
+  vec3 q=p-vec3(0.52,TOP+0.30,0.02); r=opU(r,vec2(extr(sdStar(q.xy,0.22),q.z,0.05)-0.025, 26.0));
+  q=p-vec3(-0.90,1.80,0.3); r=opU(r,vec2(extr(sdStar(q.xy,0.11),q.z,0.03)-0.012, 26.0));
+#elif PROP==10
+  for(int i=0;i<3;i++){ vec3 q=p-vec3(0,TOP+0.06+float(i)*0.19,0.05); q.yz*=rot(0.34); q.xz*=rot(0.785398); r=opU(r,vec2(sdBox(q,vec3(0.29,0.045,0.29),0.04), i==0?23.0:(i==1?24.0:27.0))); }
+#elif PROP==11
+  vec3 q=p-vec3(0,TOP-0.24,0); r=vec2(smax(sdEll(q,vec3(0.62,0.46,0.62)), -q.y, 0.04), 13.0);
+  r=opU(r,vec2(sdCyl(q-vec3(0,0.01,0.04),0.76,0.042,0.035), 14.0));
+  r=opU(r,vec2(smax(sdEll(q-vec3(0,0.02,0),vec3(0.13,0.50,0.64)), -q.y, 0.03), 14.0));
+#elif PROP==12
+  vec3 q=p-vec3(0.70,0.55,1.00); r=vec2(sdCyl(q,0.22,0.24,0.06), 13.0);
+  if(r.x<0.01 && q.y>0.20 && length(q.xz)<0.17) r.y=28.0;
+  vec3 h=q-vec3(0.25,0.0,0.0); r=opU(r,vec2(sdTorus(h.xzy,0.12,0.042), 13.0));
+  for(float s=-1.0;s<=1.0;s+=2.0){ vec3 a=q-vec3(s*0.07,0.40,0.0); a.x-=0.035*sin(a.y*18.0); r=opU(r,vec2(sdCap(a,vec3(0,-0.08,0),vec3(0,0.09,0),0.018), 14.0)); }
+#elif PROP==13
+  for(float s=-1.0;s<=1.0;s+=2.0){ r=opU(r,vec2(sdCap(p,vec3(s*0.30,TOP-0.16,0),vec3(s*0.56,TOP+0.30,0),0.030), 11.0));
+    r=opU(r,vec2(sdSphere(p-vec3(s*0.58,TOP+0.34,0),0.14), 29.0)); }
+#elif PROP==14
+  float y=EYE+0.30; float band=max(shape(p)-0.075, abs(p.y-y)-0.085)-0.012;
+  r=vec2(band, (abs(p.y-y)<0.026 && p.z>0.2) ? 29.0 : 11.0);
+#elif PROP==15
+  r=vec2(sdCap(p,vec3(0.66,0.36,1.00),vec3(1.06,1.20,0.72),0.036), 11.0);
+  vec3 q=p-vec3(1.12,1.33,0.70); q.xy*=rot(-0.4); r=opU(r,vec2(extr(sdStar(q.xy,0.22),q.z,0.05)-0.025, 26.0));
+  q=p-vec3(0.70,1.78,0.3); r=opU(r,vec2(extr(sdStar(q.xy,0.09),q.z,0.025)-0.01, 26.0));
+  q=p-vec3(1.38,0.82,0.3); r=opU(r,vec2(extr(sdStar(q.xy,0.075),q.z,0.022)-0.01, 26.0));
+#elif PROP==16
+  vec3 q=p-vec3(0,EYE,0.0); float ry=(TOP-EYE+0.07); vec3 e=vec3(q.x, q.y*(HALF+0.05)/ry, q.z);
+  float band=max(sdTorus(e.xzy, HALF+0.05, 0.055)*0.85, -q.y); r=vec2(band, 11.0);
+  for(float s=-1.0;s<=1.0;s+=2.0){ vec3 c=p-vec3(s*(HALF+0.02),EYE,0.10); r=opU(r,vec2(sdCyl(c.yxz,0.23,0.11,0.08), 11.0)); }
+  r=opU(r,vec2(sdCap(p,vec3(-HALF-0.02,EYE-0.14,0.26),vec3(-0.66,EYE-0.42,uFz+0.05),0.024), 11.0));
+  r=opU(r,vec2(sdCap(p,vec3(-0.66,EYE-0.42,uFz+0.05),vec3(-0.34,EYE-0.44,uFz2+0.14),0.024), 11.0));
+  r=opU(r,vec2(sdSphere(p-vec3(-0.30,EYE-0.44,uFz2+0.14),0.07), 11.0));
+#elif PROP==17
+  float y=TOP+0.17;
+  r=vec2(sdCap(p,vec3(-0.78,y,0.1),vec3(0.78,y,0.1),0.022), 16.0);
+  r=opU(r,vec2(sdSphere(p-vec3(-0.80,y,0.1),0.09), 13.0)); r=opU(r,vec2(sdSphere(p-vec3(0.80,y,0.1),0.09), 13.0));
+  r=opU(r,vec2(sdBox(p-vec3(0,y,0.1),vec3(0.11,0.11,0.07),0.03), 16.0));
+#elif PROP==18
+  vec3 a=vec3(0.58,0.62,1.02), b=vec3(1.10,1.66,0.70); vec3 ab=normalize(b-a);
+  r=vec2(sdCap(p,a+ab*0.22,b-ab*0.10,0.085), 24.0);
+  float h=clamp(dot(p-a,ab)/0.26,0.0,1.0); float tip=length(p-a-ab*h*0.26)-mix(0.008,0.082,h); r=opU(r,vec2(tip, h<0.34?11.0:30.0));
+  r=opU(r,vec2(sdCap(p,b-ab*0.08,b+ab*0.06,0.092), 31.0));
+#elif PROP==19
+  vec3 q=p-vec3(-0.76,0.40,1.02); float disc=extr(length(q.xy*vec2(1.0,1.22))-0.38, q.z, 0.035)-0.015; disc=max(disc,-(length(q.xy-vec2(0.17,-0.10))-0.075));
+  float m=32.0; if(q.z>0.02){ if(length(q.xy-vec2(-0.22,0.05))<0.070) m=16.0; else if(length(q.xy-vec2(-0.06,0.17))<0.070) m=24.0; else if(length(q.xy-vec2(0.16,0.13))<0.070) m=23.0; else if(length(q.xy-vec2(-0.14,-0.14))<0.070) m=27.0; }
+  r=vec2(disc,m);
+  r=opU(r,vec2(sdCap(p,vec3(-0.66,0.16,1.14),vec3(-0.34,0.60,1.12),0.030), 28.0));
+  r=opU(r,vec2(sdEll(p-vec3(-0.31,0.66,1.12),vec3(0.055,0.10,0.05)), 11.0));
+#elif PROP==20
+  vec3 q=p-vec3(0,TOP+0.36,0); r=vec2(sdSphere(q,0.23), 33.0);
+  r=opU(r,vec2(sdCyl(q+vec3(0,0.25,0),0.11,0.09,0.03), 34.0));
+  for(int i=0;i<5;i++){ float a=(float(i)-2.0)*0.72; vec3 d=vec3(sin(a),cos(a),0.0); r=opU(r,vec2(sdCap(q,d*0.34,d*0.45,0.026), 26.0)); }
+#elif PROP==21
+  vec3 q=p-vec3(0,EYE+0.005,uFz+0.11);
+  float fr=sdBox2(q.xy,vec2(0.60,0.20),0.05); float holes=min(sdBox2(q.xy-vec2(-0.29,0),vec2(0.22,0.13),0.04), sdBox2(q.xy-vec2(0.29,0),vec2(0.22,0.13),0.04));
+  r=vec2(extr(max(fr,-holes), q.z, 0.028), 13.0);
+  r=opU(r,vec2(extr(sdBox2(q.xy-vec2(-0.29,0),vec2(0.22,0.13),0.04), q.z, 0.008), 35.0));
+  r=opU(r,vec2(extr(sdBox2(q.xy-vec2(0.29,0),vec2(0.22,0.13),0.04), q.z, 0.008), 36.0));
+  for(float s=-1.0;s<=1.0;s+=2.0) r=opU(r,vec2(sdCap(p,vec3(s*0.58,EYE+0.1,uFz+0.10),vec3(s*(HALF-0.03),EYE+0.10,0.0),0.030), 13.0));
+#elif PROP==22
+  vec3 q=p-vec3(0.68,0.46,1.04); q.xy*=rot(0.07); vec3 b=q; b.x*=1.0-0.14*b.y; float bag=sdBox(b,vec3(0.29,0.32,0.11),0.04); float m=13.0;
+  if(q.z>0.07){ float arc=abs(length(q.xy-vec2(0,0.06))-0.14)-0.028; if(arc<0.0 && q.y<0.02) m=37.0; }
+  r=vec2(bag,m); vec3 h=q-vec3(0,0.33,0); r=opU(r,vec2(max(sdTorus(h.xzy,0.14,0.028),-h.y), 11.0));
+#elif PROP==23
+  vec3 q=p-vec3(0.02,TOP+0.10,0.14); float ang=atan(q.y,q.x); float curl=sdTorus(q.xzy,0.24,0.0); float th=mix(0.035,0.13,clamp((ang+2.3)/4.6,0.0,1.0));
+  float d=(curl-th)*0.8; if(ang<-1.9) d=max(d, length(q.xy-0.24*vec2(cos(-1.9),sin(-1.9)))-0.045); r=vec2(d, 38.0);
+  r=opU(r,vec2(sdSphere(q-vec3(0.34,0.17,0),0.055), 38.0));
+#elif PROP==25
+  vec3 q=(p-vec3(0.0,CAPAT,0.03))/CAPSIZE;
+  float base=sdCyl(q-vec3(0,0.03,0), 0.44, 0.14, 0.09);
+  vec3 b=q-vec3(0,0.21,0); b.yz*=rot(0.26); b.xz*=rot(0.785398); float board=sdBox(b,vec3(0.54,0.038,0.54),0.03);
+  r=vec2(min(base,board)*CAPSIZE, 39.0);
+  float cord=min(sdCap(q,vec3(0.0,0.26,0.02),vec3(0.60,0.21,0.22),0.020), sdCap(q,vec3(0.60,0.21,0.22),vec3(0.66,-0.16,0.26),0.020));
+  float tassel=sdRoundCone(q-vec3(0.67,-0.34,0.27), 0.075, 0.035, 0.18);
+  r=opU(r,vec2(min(min(cord,tassel), sdSphere(q-vec3(0.0,0.26,0.02),0.065))*CAPSIZE, 40.0));
+#else
+  vec3 q=p-vec3(0.86,TOP+0.06,0.62); float bub=sdBox2(q.xy,vec2(0.42,0.28),0.20); vec2 t=q.xy-vec2(-0.20,-0.30); bub=min(bub, max(abs(t.x+t.y*0.55)-0.085*(t.y+0.14)/0.22, abs(t.y)-0.13));
+  r=vec2(extr(bub,q.z,0.055)-0.012, 13.0);
+  vec3 l=q-vec3(0,0,0.085);
+  float hi=min(sdCap(l,vec3(-0.22,-0.12,0),vec3(-0.22,0.12,0),0.03), sdCap(l,vec3(-0.06,-0.12,0),vec3(-0.06,0.12,0),0.03));
+  hi=min(hi, sdCap(l,vec3(-0.22,0.0,0),vec3(-0.06,0.0,0),0.028)); hi=min(hi, sdCap(l,vec3(0.07,-0.12,0),vec3(0.07,0.02,0),0.03)); hi=min(hi, sdSphere(l-vec3(0.07,0.11,0),0.036));
+  hi=min(hi, sdCap(l,vec3(0.21,-0.02,0),vec3(0.21,0.12,0),0.033)); hi=min(hi, sdSphere(l-vec3(0.21,-0.11,0),0.038));
+  r=opU(r,vec2(hi,16.0));
+#endif
+  return r;
+}
+
+vec2 map(vec3 p){
+  vec2 r = vec2(shape(p) + fuzz(p), 1.0);
+  r = opU(r, vec2(feet(p) + fuzz(p)*0.7, 2.0));
+  return opU(r, prop(p));
+}
+vec3 normalAt(vec3 p, float e){ vec2 k=vec2(1,-1);
+  return normalize(k.xyy*map(p+k.xyy*e).x + k.yyx*map(p+k.yyx*e).x + k.yxy*map(p+k.yxy*e).x + k.xxx*map(p+k.xxx*e).x); }
+float softShadow(vec3 ro, vec3 rd){ float res=1.0, t=0.04; for(int i=0;i<36;i++){ float h=map(ro+rd*t).x; res=min(res, 9.0*h/t); t+=clamp(h,0.025,0.18); if(res<0.02||t>3.2) break; } return clamp(res,0.0,1.0); }
+float occl(vec3 p, vec3 n){ float o=0.0, s=1.0; for(int i=1;i<=5;i++){ float h=0.05*float(i); o+=(h-map(p+n*h).x)*s; s*=0.72; } return clamp(1.0-1.7*o,0.0,1.0); }
+
+vec3 srgb(int r,int g,int b){ return pow(vec3(r,g,b)/255.0, vec3(2.2)); }
+
+float arc(vec2 q, float R, float th){ // a curved stroke with round ends, opening downwards
+  q.x=abs(q.x); vec2 sc=vec2(0.866,0.5); return (sc.y*q.x>sc.x*q.y ? length(q-sc*R) : abs(length(q)-R)) - th; }
+
+vec3 face(vec3 col, vec3 p){
+  if(p.z<0.10) return col;
+  p.xy = (p.xy - vec2(0.0, EYE))/FACE + vec2(0.0, EYE);
+  vec3 ink=srgb(16,14,24);
+  for(float s=-1.0;s<=1.0;s+=2.0){
+    float c=length(p.xy-vec2(s*0.50, EYE-0.19)); col=mix(col, srgb(255,92,128), 0.50*exp(-c*c/0.0085));
+    bool shut = (EYES==1) || (EYES==2 && s>0.0);
+    if(shut){ float d=arc(p.xy-vec2(s*0.29, EYE-0.065), 0.115, 0.026); col=mix(ink, col, smoothstep(-0.004,0.004,d)); }
+    else { vec2 e=(p.xy-vec2(s*0.29,EYE))/vec2(0.105,0.132); float r=length(e);
+      if(r<1.06){ vec3 eye=ink + srgb(60,80,140)*smoothstep(0.1,-0.9,e.y)*0.55;
+        eye=mix(eye, vec3(1.0), smoothstep(0.34,0.27,length(e-vec2(-0.32,0.40))));
+        eye=mix(eye, vec3(0.75), smoothstep(0.17,0.11,length(e-vec2(0.36,-0.34))));
+        col=mix(eye, col, smoothstep(0.97,1.04,r)); } }
+  }
+  vec2 m=p.xy-vec2(0.0, EYE-0.20);
+#if MOUTH==0
+  float d=arc(vec2(m.x, -(m.y-0.075)), 0.105, 0.022); col=mix(ink, col, smoothstep(-0.004,0.004,d));
+#elif MOUTH==1
+  float d=max(length(m/vec2(0.125,0.15))-1.0, m.y-0.015); if(d<0.0){ col=srgb(70,12,32); if(length((m-vec2(0,-0.13))/vec2(0.085,0.065))<1.0) col=srgb(255,110,130); }
+#elif MOUTH==2
+  if(length((m-vec2(0,-0.02))/vec2(0.052,0.066))<1.0) col=srgb(60,12,30);
+#else
+  float d=sdCap(vec3(m,0), vec3(-0.075,-0.02,0), vec3(0.075,-0.02,0), 0.022); col=mix(ink, col, smoothstep(-0.004,0.004,d));
+#endif
+  return col;
+}
+
+vec3 furColor(vec3 p, float m){
+  vec3 base=uColor; if(m>1.5) base*=0.78;
+  float n1=noise(p*46.0+uSeed), n2=noise(p*120.0);
+  return base*(0.90+0.14*n1+0.07*n2);
+}
+
+vec4 material(float m){ // colour and shine
+  int i=int(m+0.5);
+  if(i==10) return vec4(srgb(255,138,31),0.5);  if(i==11) return vec4(srgb(26,26,36),0.9);  if(i==12) return vec4(srgb(12,120,150),0.8);
+  if(i==13) return vec4(srgb(246,247,252),0.35); if(i==14) return vec4(srgb(212,216,230),0.35); if(i==15) return vec4(srgb(190,228,255),0.6);
+  if(i==16) return vec4(srgb(43,91,255),0.6);   if(i==17) return vec4(srgb(130,145,185),0.3); if(i==18) return vec4(srgb(255,208,60),0.1);
+  if(i==19) return vec4(srgb(48,112,170),0.1);  if(i==21) return vec4(srgb(130,146,190),0.3); if(i==22) return vec4(srgb(255,172,40),0.55);
+  if(i==23) return vec4(srgb(255,104,88),0.5);  if(i==24) return vec4(srgb(255,205,40),0.5);  if(i==25) return vec4(srgb(45,200,70),0.4);
+  if(i==26) return vec4(srgb(255,199,36),0.8);  if(i==27) return vec4(srgb(48,194,168),0.5); if(i==28) return vec4(srgb(116,74,46),0.4);
+  if(i==29) return vec4(srgb(92,240,208),0.9);  if(i==30) return vec4(srgb(240,205,165),0.2); if(i==31) return vec4(srgb(255,126,140),0.4);
+  if(i==32) return vec4(srgb(240,222,192),0.25); if(i==33) return vec4(srgb(255,228,90),0.9); if(i==34) return vec4(srgb(150,158,180),0.8);
+  if(i==35) return vec4(srgb(255,60,80),0.9);   if(i==36) return vec4(srgb(30,200,235),0.9); if(i==37) return vec4(srgb(50,168,82),0.3);
+  if(i==38) return vec4(srgb(130,212,255),0.6);
+  if(i==39) return vec4(srgb(28,30,58),0.55);  if(i==40) return vec4(srgb(255,196,30),0.5);
+  return vec4(0.5);
+}
+
+vec3 light(vec3 p, vec3 n, vec3 v, float m, bool halo){
+  vec3 L=normalize(vec3(-0.55,0.72,0.62)), F=normalize(vec3(0.85,0.25,0.45));
+  float ao = halo ? 0.9 : occl(p,n);
+  float sh = halo ? 1.0 : mix(0.45,1.0,softShadow(p+n*0.012, L));
+  vec3 amb = mix(srgb(170,150,190), srgb(245,248,255), n.y*0.5+0.5);
+  float nv=clamp(dot(n,v),0.0,1.0);
+  if(m<2.5){
+    vec3 base=furColor(p,m); if(m<1.5) base=face(base,p);
+    float wrap=clamp((dot(n,L)+0.55)/1.55,0.0,1.0);
+    base*=mix(0.74,1.04,smoothstep(0.05,1.55,p.y));
+    vec3 c = base*(wrap*sh*0.98*vec3(1.0,0.97,0.93) + amb*0.40*ao + clamp(dot(n,F),0.0,1.0)*0.20*vec3(0.8,0.85,1.0));
+    float rim=pow(1.0-nv,2.4);
+    c += mix(uColor,vec3(1.0),0.45)*rim*(0.26+0.28*clamp(dot(n,L)+0.4,0.0,1.0));
+    return c;
+  }
+  vec4 mt=material(m);
+  float dif=clamp(dot(n,L),0.0,1.0);
+  vec3 c = mt.rgb*(dif*sh*0.85 + amb*0.55*ao + clamp(dot(n,F),0.0,1.0)*0.18);
+  vec3 h=normalize(L+v); c += vec3(1.0)*pow(clamp(dot(n,h),0.0,1.0), 24.0+mt.a*90.0)*mt.a*sh*0.9;
+  c += vec3(1.0)*pow(1.0-nv,3.0)*mt.a*0.30;
+  int i=int(m+0.5); if(i==29||i==33) c += mt.rgb*0.42;
+  return c;
+}
+
+void main(){
+  if(uProbe.z>0.5){ float z=2.0; for(int i=0;i<80;i++){ float h=shape(vec3(uProbe.xy,z)); if(h<0.002) break; z-=h*0.8; if(z<-0.5) break; } outColor=vec4(clamp(z/2.0,0.0,1.0),0,0,1); return; }
+  vec2 uv=(gl_FragCoord.xy/uRes)*2.0-1.0;
+  vec3 ro=vec3(0.0,2.25,9.0), ta=vec3(0.0,1.22,0.0);
+  vec3 ww=normalize(ta-ro), uu=normalize(cross(ww,vec3(0,1,0))), vv=cross(uu,ww);
+  float focal=length(ta-ro)/1.60;
+  vec3 rd=normalize(uv.x*uu + uv.y*vv + focal*ww);
+
+  float t=6.5, m=-1.0, closest=1e3, ct=0.0;
+  for(int i=0;i<200;i++){ vec3 p=ro+rd*t; vec2 h=map(p);
+    if(h.x<0.0012){ m=h.y; break; }
+    if(h.y<2.5 && h.x<closest){ closest=h.x; ct=t; }
+    t+=h.x*0.72; if(t>12.5) break; }
+
+  vec3 col=vec3(0.0); float a=0.0;
+  if(m>0.0){ vec3 p=ro+rd*t; vec3 n=normalAt(p, m<2.5?0.006:0.0016); col=light(p,n,-rd,m,false); a=1.0; }
+  else {
+    // the floor: only the shadow it casts is kept, the rest stays see-through
+#ifndef NOSHADOW
+    if(rd.y<0.0){ float tf=-ro.y/rd.y; vec3 f=ro+rd*tf;
+      float soft=exp(-dot(f.xz/vec2(1.15,0.80),f.xz/vec2(1.15,0.80))*1.7), near=exp(-dot(f.xz/vec2(0.78,0.52),f.xz/vec2(0.78,0.52))*2.6);
+      a=clamp(soft*0.20+near*0.30,0.0,0.46); col=srgb(50,40,90); }
+#endif
+    // loose fibres just past the outline
+    if(closest<0.030){ vec3 p=ro+rd*ct; float f=clamp(1.0-closest/0.030,0.0,1.0)*smoothstep(0.30,0.72,noise(p*78.0+uSeed));
+      vec3 fc=light(p, normalAt(p,0.02), -rd, 1.0, true); float fa=f*0.92; col=(fc*fa + col*a*(1.0-fa)) / max(fa+a*(1.0-fa),1e-4); a=fa+a*(1.0-fa); }
+  }
+  col=col/(1.0+max(col-0.85,0.0)*0.6);
+  col=pow(clamp(col,0.0,1.0), vec3(1.0/2.2));
+  outColor=vec4(col*a, a);
+}`;
+
+function program(spec) {
+  const head = `#version 300 es\n#define SHAPE ${spec.shape}\n#define PROP ${spec.prop}\n#define EYES ${spec.eyes}\n#define MOUTH ${spec.mouth}\n` + (spec.noshadow ? "#define NOSHADOW\n" : "");
+  const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const p = gl.createProgram();
+  gl.attachShader(p, make(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(p, make(gl.FRAGMENT_SHADER, head + FRAG));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+
+const EYE_Y = [1.04, 1.08, 1.08, 1.16, 0.92, 0.96, 1.08, 1.04, 1.14, 1.00, 1.16, 0.90, 1.02, 1.99, 1.10];
+const lin = (hex) => hex.match(/\w\w/g).map((x) => Math.pow(parseInt(x, 16) / 255, 2.2));
+const wait = () => new Promise((r) => setTimeout(r, 0));
+
+window.render = async (spec, size = 640, over = 2) => {
+  const big = size * over;
+  canvas.width = canvas.height = big;
+  const p = program(spec);
+  gl.useProgram(p);
+  const u = (n) => gl.getUniformLocation(p, n);
+  // find how deep the face is, so glasses and straps sit on it
+  const probe = (x, y) => { gl.viewport(0, 0, 1, 1); gl.disable(gl.SCISSOR_TEST); gl.uniform4f(u('uProbe'), x, y, 1, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (px[0] / 255) * 2; };
+  const fz = probe(0.29, EYE_Y[spec.shape]);
+  const fz2 = probe(0.0, EYE_Y[spec.shape] - 0.55);
+  gl.uniform4f(u('uProbe'), 0, 0, 0, 0);
+  gl.uniform1f(u('uFz'), fz);
+  gl.uniform1f(u('uFz2'), fz2);
+  gl.uniform2f(u('uRes'), big, big);
+  gl.uniform3fv(u('uColor'), lin(spec.colour));
+  gl.uniform1f(u('uSeed'), spec.seed);
+  gl.viewport(0, 0, big, big);
+  gl.clearColor(0, 0, 0, 0);
+  gl.disable(gl.SCISSOR_TEST);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.SCISSOR_TEST);
+  const strips = 24; // small pieces, so the graphics driver never times out
+  for (let i = 0; i < strips; i++) {
+    gl.scissor(0, Math.floor((i * big) / strips), big, Math.ceil(big / strips) + 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.finish();
+    await wait();
+  }
+  const out = document.createElement('canvas');
+  out.width = out.height = size;
+  const ctx = out.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(canvas, 0, 0, size, size);
+  gl.deleteProgram(p);
+  return out.toDataURL('image/png');
+};
+window.ready = !!gl;
+</script>

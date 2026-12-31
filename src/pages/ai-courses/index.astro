@@ -1,13 +1,21 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CourseList from '../../components/CourseList.astro';
+import HeroStage from '../../components/HeroStage.astro';
+import { AI_COURSES } from '../../data/ai-courses';
+import { TRACKS } from '../../data/tracks';
+
+const cast = AI_COURSES.map((id) => ({ id, name: TRACKS.find((t) => t.id === id)!.title, href: `/courses/${id}/` }));
 ---
 
 <BaseLayout title="AI Courses" description="Courses on building with AI: AI engineering, AI engineering with JavaScript, AI-assisted web design and Webflow with AI.">
   <header class="course-hero">
-    <div class="container-page">
-      <h1>AI Courses</h1>
-      <p class="course-hero__text">Build apps and websites with AI. Pick by what you want to make: AI features in software, or sites designed and built with AI tools.</p>
+    <div class="container-page course-hero__grid">
+      <div>
+        <h1>AI Courses</h1>
+        <p class="course-hero__text">Build apps and websites with AI. Pick by what you want to make: AI features in software, or sites designed and built with AI tools.</p>
+      </div>
+      <HeroStage cast={cast} />
     </div>
   </header>
 

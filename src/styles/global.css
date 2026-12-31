@@ -300,19 +300,31 @@ main nav a, main header > p > a, .courses__card .text-link { display: inline-fle
 .hero a:focus-visible { outline-color: #fff; }
 @media (prefers-reduced-motion: reduce) { .panels .courses__card { transition: none; } .panels .courses__card:hover { transform: none; } }
 
-/* Footer as a gradient rounded block. */
-.site-footer { margin: 0 clamp(0.5rem, 2.6vw, 2.5rem) 1rem; border: 0; border-radius: 2rem; background: radial-gradient(90% 120% at 100% 0%, #3b32b8 0%, transparent 60%), linear-gradient(160deg, #0a0f2e 0%, #0c1a63 55%, #1b3f9e 100%); }
-.site-footer :is(p, a, .text-ink, .text-ink-soft, .text-ink-faint) { color: #cfd2da; }
-.site-footer .font-bold { color: #fff; }
+/* Footer: a full-width dark block with the site name set as wide as the page. */
+.site-footer { border-top: 1px solid #ffffff14; background: #0a0f2e; color: #b9c0d6; }
+.site-footer a { color: #cfd5e8; text-decoration: none; }
 .site-footer a:hover { color: #fff; text-decoration: underline; }
-.site-footer > p { border-color: #ffffff24; }
 .site-footer a:focus-visible { outline-color: #fff; }
+.footer__top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 2.5rem 1.5rem; padding-block: 3.5rem 2.5rem; font-size: 0.9rem; }
+.footer__intro, .footer__clock { grid-column: 1 / -1; }
+.footer__line { max-width: 12em; color: #fff; font-family: var(--font-heading); font-size: 1.6rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+.footer__about { max-width: 22rem; margin-top: 0.9rem; }
+.footer__title, .footer__clock, .footer__bottom { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.footer__title, .footer__clock p:first-child { color: #8fb4ff; font-weight: 600; }
+.footer__word { display: block; width: 100%; height: auto; fill: #f2f4fa; font-family: var(--font-heading); font-size: 161px; font-weight: 700; letter-spacing: -0.03em; }
+.footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 2rem; padding-block: 1.25rem; border-top: 1px solid #ffffff1a; }
+@media (min-width: 640px) { .footer__top { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) {
+  .footer__top { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr); }
+  .footer__intro, .footer__clock { grid-column: auto; }
+  .footer__clock { text-align: right; }
+}
+/* room for the back-to-top button, which sits over the bottom right corner */
+@media (max-width: 90rem) { .footer__bottom { padding-right: 3.75rem; } }
 
 /* ---------- Page background ---------- */
 body { background: var(--bg-page); }
 h3 { font-family: var(--font-heading); }
-.site-footer { margin-top: 0; }
-
 /* The dark opening block used on course pages, matching the home page. */
 .page-hero { padding: clamp(1.25rem, 0.5rem + 3vw, 3rem); border-radius: var(--radius-lg); background: var(--hero); color: #fff; }
 #main .page-hero :is(h1, p, a) { color: #fff; }
@@ -345,6 +357,13 @@ h3.module-card__title, h3.module-card__title span { margin: 0; font-size: 1rem; 
 
 /* ---------- Heading band on course pages and the roadmap ---------- */
 .course-hero { padding-block: clamp(2rem, 1rem + 3vw, 3.5rem); color: #fff; background: radial-gradient(70% 120% at 85% 100%, #2a35d6 0%, #141c6e 45%, #0a0f2e 100%); }
+/* words on the left, the course's character on the right; on narrow screens the character comes first */
+.course-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 1.5rem 3rem; }
+.course-hero__grid > .stage { order: -1; }
+@media (min-width: 900px) {
+  .course-hero__grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .course-hero__grid > .stage { order: 0; }
+}
 .course-hero__crumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.875rem; color: #d5e0ff; }
 .course-hero__crumbs a { color: inherit; text-underline-offset: 3px; }
 #main .course-hero h1 { margin: 1rem 0 0; font-size: clamp(2.25rem, 1.4rem + 3.6vw, 3.75rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.08; color: #fff; }

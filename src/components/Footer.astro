@@ -16,19 +16,19 @@ const columns = [
 ];
 ---
 
-<footer class="site-footer border-t border-line">
-  <div class="container-page grid gap-8 py-12 text-sm sm:grid-cols-2 lg:grid-cols-4">
-    <div>
-      <p class="text-lg font-bold text-ink">{SITE_NAME}</p>
-      <p class="mt-2 max-w-xs text-ink-faint">{SITE_TAGLINE}</p>
+<footer class="site-footer">
+  <div class="container-page footer__top">
+    <div class="footer__intro">
+      <p class="footer__line">Learn it, build it, then explain it.</p>
+      <p class="footer__about">{SITE_TAGLINE}</p>
     </div>
     {columns.map((c) => (
       <nav aria-label={c.title}>
-        <p class="font-bold text-ink">{c.title}</p>
+        <p class="footer__title">{c.title}</p>
         <ul class="mt-2">
           {c.links.map(([label, href]) => (
             <li>
-              <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener' : undefined} class="inline-flex items-center gap-1 py-1.5 text-ink-soft no-underline hover:text-brand">
+              <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener' : undefined} class="inline-flex items-center gap-1 py-1.5">
                 {label}
                 {href.startsWith('http') && <Fragment><Icon name="iconoir:arrow-up-right" size={14} aria-hidden="true" /><span class="sr-only">(opens in a new tab)</span></Fragment>}
               </a>
@@ -37,6 +37,36 @@ const columns = [
         </ul>
       </nav>
     ))}
+    <div class="footer__clock" hidden>
+      <p>It's <time data-clock></time> where you are.</p>
+      <p>Time for one short lesson?</p>
+    </div>
   </div>
-  <p class="container-page border-t border-line py-4 text-sm text-ink-faint">© {year} {SITE_NAME}</p>
+
+  <!-- the site name, always exactly as wide as the page -->
+  <div class="container-page">
+    <svg class="footer__word" viewBox="0 0 1000 124" aria-hidden="true">
+      <text x="0" y="121" textLength="1000" lengthAdjust="spacingAndGlyphs">{SITE_NAME}</text>
+    </svg>
+  </div>
+
+  <div class="container-page footer__bottom">
+    <p>© {year} {SITE_NAME}</p>
+    <p>Free courses. No sign-up.</p>
+  </div>
 </footer>
+
+<script>
+  const clock = document.querySelector<HTMLElement>('.footer__clock');
+  if (clock) {
+    const time = clock.querySelector<HTMLTimeElement>('[data-clock]')!;
+    const tick = () => {
+      const now = new Date();
+      time.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      time.dateTime = now.toTimeString().slice(0, 5);
+    };
+    tick();
+    setInterval(tick, 20000);
+    clock.hidden = false;
+  }
+</script>

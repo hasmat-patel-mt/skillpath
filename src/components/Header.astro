@@ -1,5 +1,6 @@
 ---
-import { Icon } from 'astro-icon/components';
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.webp';
 import { getSortedLessons } from '../lib/lessons';
 import { SITE_NAME } from '../data/site';
 import { AI_COURSES } from '../data/ai-courses';
@@ -34,7 +35,7 @@ const isActive = (href: string) =>
 <header class="sticky top-0 z-50 border-b border-line bg-bg" data-lesson-ids={lessons.map((l) => l.id).join(',')}>
   <div class="container-page relative flex h-16 items-center gap-2 sm:gap-6">
     <a href="/" class="brand flex shrink-0 items-center gap-2.5 text-ink no-underline" aria-label={`${SITE_NAME} home`}>
-      <span class="brand__mark grid h-9 w-9 place-items-center rounded-xl text-[var(--brand-ink)]" aria-hidden="true"><Icon name="iconoir:graduation-cap" width={24} height={24} /></span>
+      <span class="brand__mark" aria-hidden="true"><Image src={logo} alt="" width={132} height={132} loading="eager" /></span>
       <span class="flex items-center gap-1.5 whitespace-nowrap max-[359px]:sr-only">
         <span class="text-[1.4rem] font-extrabold tracking-tight">{first}<span class="text-brand">{others.join('')}</span></span>
         {label && <span class="max-[520px]:hidden rounded-md bg-brand px-1.5 py-0.5 text-[0.6875rem] font-bold uppercase leading-none tracking-widest text-[var(--brand-ink)]">{label}</span>}
@@ -95,7 +96,9 @@ const isActive = (href: string) =>
   .header-cta { margin-left: auto; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.25rem; border-radius: var(--radius); background: var(--brand); color: #fff; font-size: 0.9rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
   .header-cta:hover { background: var(--brand-strong); }
   @media (max-width: 640px) { .header-cta { display: none; } }
-  .brand__mark { background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #7c3aed)); box-shadow: 0 4px 10px color-mix(in srgb, var(--brand) 30%, transparent); transition: transform 0.2s ease; }
+  /* the graduate, drawn by tools/characters/render.mjs */
+  .brand__mark { display: block; flex: none; width: 2.75rem; height: 2.75rem; transition: transform 0.2s ease; }
+  .brand__mark :global(img) { width: 100%; height: 100%; object-fit: contain; }
   .brand:hover .brand__mark { transform: translateY(-1px) rotate(-6deg); }
   @media (prefers-reduced-motion: reduce) { .brand__mark { transition: none; } .brand:hover .brand__mark { transform: none; } }
 </style>

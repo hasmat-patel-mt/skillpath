@@ -1,4 +1,4 @@
-/* Home page only: the animated opening screen and the course list under it. */
+/* Home page only: the opening screen and the course list under it. */
 body:has(.v) { background: #ffffff; }
 
 /* header: logo left, menu in the middle as a segmented control, button right */
@@ -12,48 +12,126 @@ body:has(.v) header[data-lesson-ids] .header-cta { background: #fff; color: #0a0
 .v { color: #fff; overflow: clip; }
 .v :is(h1, h2, h3) { margin: 0; font-family: var(--font-onest), sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 1.06; }
 .v p { margin: 0; }
-.v section.v-hero { position: relative; display: flex; flex-direction: column; align-items: center; padding: clamp(3.5rem, 8vw, 7rem) 1rem 0; text-align: center; }
-.v-pill { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.55rem 1.1rem; border: 1px solid #ffffff26; border-radius: 999px; background: #ffffff0f; font-size: 0.9rem; }
-.v-pill i { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #fff; }
-
-/* 1. hero */
-.v-hero { background: linear-gradient(180deg, #0a0f2e 0%, #0c1a63 28%, #1d46ff 56%, #7fa8ff 76%, #d4f1ff 94%, #ffffff 100%); }
-.v-hero::before { content: ''; position: absolute; inset: 40% 0 0; background-image: linear-gradient(#ffffff2e 1px, transparent 1px), linear-gradient(90deg, #ffffff2e 1px, transparent 1px); background-size: 9.5rem 3.5rem; background-position: center; mask-image: radial-gradient(60% 75% at 50% 60%, #000, transparent); }
-.v-hero > * { position: relative; }
-#main .v-hero h1 { margin: 2rem 0 0; max-width: 11.5em; font-size: clamp(2.25rem, 1rem + 4vw, 4.25rem); color: #fff; }
-.v-hero h1 span { display: block; }
-.v-hero__text { max-width: 33rem; margin-top: 1.75rem !important; color: #d5e0ff; font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); line-height: 1.4; }
-.v-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.75rem; }
+/* 1. the opening: words on the left, a phone on the right */
+.v-tour { position: relative; background: #0c1a63; }
+.v-tour__stage { padding: clamp(2.5rem, 6vw, 4.5rem) 0; background: linear-gradient(180deg, #0a0f2e, #0c1a63 65%, #132a90); }
+.v-hero__grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: 2rem 3rem; }
+#main .v-tour h1 { margin: 0; font-size: clamp(2.25rem, 0.75rem + 2.8vw, 3.375rem); color: #fff; }
+.v-tour h1 span { display: block; text-wrap: balance; }
+.v-tour h1 span + span { margin-top: 0.15em; color: #9fc0ff; }
+#main .v-tour h2 { margin: 0.75rem 0 0; max-width: 12em; font-size: clamp(2rem, 1rem + 2.4vw, 3rem); color: #fff; }
+.v-hero__text { max-width: 32rem; margin-top: 1.5rem !important; color: #d5e0ff; font-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem); line-height: 1.5; }
+.v-kicker { color: #9fc0ff; font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.v-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
 .v-btn { display: inline-flex; align-items: center; min-height: 3rem; padding: 0.7rem 1.4rem; border: 1px solid #ffffff80; border-radius: 0.6rem; background: #0a0f2e99; color: #fff; font-weight: 600; text-decoration: none; }
 .v-btn--white { background: #fff; border-color: #fff; color: #0a0f2e; }
 .v-btn:hover { filter: brightness(0.92); }
-
-.art { width: min(100%, 75rem); height: auto; margin-top: 2.5rem; overflow: visible; font-family: var(--font-onest), sans-serif; }
+.v-note { margin-top: 1rem !important; color: #b9c8f5; font-size: 0.9rem; }
 .v-line { animation: v-rise 0.7s ease both; animation-delay: var(--d, 0s); }
 @keyframes v-rise { from { opacity: 0; transform: translateY(1.25rem); } }
-.art__card { animation: v-rise 0.9s ease both 0.5s; }
-.art__pop { transform-box: fill-box; transform-origin: center; animation: v-pop 0.55s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: var(--d); }
-@keyframes v-pop { from { opacity: 0; transform: scale(0.4); } }
-.art__lines path { stroke-dasharray: 1; animation: v-draw 1.2s ease both 1.3s; }
-@keyframes v-draw { from { stroke-dashoffset: 1; } }
-.art__fill { transform-box: fill-box; transform-origin: left; animation: v-grow 1.4s ease both 1.6s; }
-@keyframes v-grow { from { transform: scaleX(0.1); } }
-.art__cursor { animation: v-cursor 1s ease both 2.2s; }
-@keyframes v-cursor { from { opacity: 0; transform: translate(60px, 40px); } }
 
-/* every course, after the scenes */
-.v-all { background: #ffffff; padding-block: 2rem 3rem; color: var(--ink); text-align: left; }
+/* the 01 / 04 line and the tabs need the script, so they stay hidden without it */
+.v-meter, .v-tabs { display: none; }
+.v-panel + .v-panel { margin-top: 3rem; }
+.v-meter { align-items: center; gap: 1rem; max-width: 26rem; color: #d5e0ff; font-family: var(--font-mono); font-size: 0.85rem; }
+.v-meter__line { flex: 1; height: 2px; background: #ffffff33; }
+.v-meter__line i { display: block; width: calc(var(--progress, 0) * 100%); height: 100%; background: #fff; }
+.v-tour.is-live .v-tabs { display: inline-flex; gap: 0.25rem; margin-top: 2rem; padding: 0.3rem; border-radius: 999px; background: #ffffff17; }
+.v-tabs button { padding: 0.5rem 1.1rem; border: 0; border-radius: 999px; background: none; color: #d5e0ff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.v-tabs button:hover { background: #ffffff1f; }
+.v-tabs button[aria-pressed='true'] { background: #fff; color: #0a0f2e; }
+.v-tabs button:focus-visible { outline: 3px solid #8fdcff; outline-offset: 2px; }
+
+/* wide screens: the stage stays put for four screens of scrolling */
+.v-tour.is-pinned { height: calc(100vh - var(--head, 4rem) + 300vh); }
+.v-tour.is-pinned .v-tour__stage { position: sticky; top: var(--head, 4rem); display: flex; align-items: center; height: calc(100vh - var(--head, 4rem)); padding: 0; overflow: hidden; }
+.v-tour.is-pinned .v-hero__copy { position: relative; }
+.v-tour.is-pinned .v-meter { display: flex; visibility: hidden; position: absolute; bottom: 100%; left: 0; width: min(26rem, 100%); margin-bottom: 1.5rem; }
+.v-tour.is-pinned:not([data-step='0']) .v-meter { visibility: visible; }
+.v-tour.is-pinned .v-panels { display: grid; }
+.v-tour.is-pinned .v-panel { grid-area: 1 / 1; align-self: center; margin: 0; transition: opacity 0.4s ease, translate 0.4s ease; }
+.v-tour.is-pinned .v-panel:not(.is-active) { opacity: 0; translate: 0 1.25rem; pointer-events: none; }
+.v-tour.is-pinned .ph { scale: var(--fit, 1); }
+
+/* without the script the words simply stack, with the phone beside the first of them */
+.v-tour:not(.is-live) .v-hero__grid { align-items: start; }
+
+/* short laptop windows: tighten the words so the stage still fits */
+@media (min-width: 861px) and (max-height: 700px) {
+  #main .v-tour h1 { font-size: clamp(2rem, min(7.5vh, 0.75rem + 2.8vw), 3.25rem); }
+  .v-hero__text { margin-top: 1rem !important; }
+  .v-actions { margin-top: 1.25rem; }
+  .v-note { margin-top: 0.75rem !important; }
+  .v-tour.is-live .v-tabs { margin-top: 1.25rem; }
+  .v-tour.is-pinned .v-meter { margin-bottom: 0.5rem; }
+}
+
+/* small or very short screens: no pinning, the tabs change the phone */
+.v-tour.is-live:not(.is-pinned) .v-hero__copy { display: flex; flex-direction: column; }
+.v-tour.is-live:not(.is-pinned) .v-panels { display: contents; }
+.v-tour.is-live:not(.is-pinned) .v-tabs { order: 1; align-self: center; }
+.v-tour.is-live:not(.is-pinned):not([data-step='0']) .v-meter { order: 2; display: flex; width: 100%; margin: 1.75rem auto 0; }
+.v-tour.is-live:not(.is-pinned) .v-panel:not(:first-child) { order: 3; display: none; margin-top: 1.25rem; }
+.v-tour.is-live:not(.is-pinned) .v-panel.is-active { display: block; }
+
+/* one colour per screen of the phone, for the block behind it and the line that draws the next screen */
+.v-tour { --c0: #2b5bff; --c1: #0d93a8; --c2: #7457f0; --c3: #0f9d63; --c4: #d98207; }
+
+/* the phone: a tilted device in front of a tilted block of colour */
+.ph { position: relative; width: min(100%, 30rem); margin-inline: auto; padding-block: 0.75rem; color: #14171f; line-height: 1.35; text-align: left; }
+.ph__shape { position: absolute; inset: 14% 0; border-radius: 2.5rem; rotate: calc(-4deg * var(--tilt, 1)); background-color: var(--under, #2b5bff); background-image: linear-gradient(#ffffff1f 1px, transparent 1px), linear-gradient(90deg, #ffffff1f 1px, transparent 1px), linear-gradient(var(--over, #2b5bff), var(--over, #2b5bff)); background-size: 1.5rem 1.5rem, 1.5rem 1.5rem, 100% var(--cut, 0px); background-position: center, center, top; background-repeat: repeat, repeat, no-repeat; }
+.ph__device { position: relative; width: min(100%, 18.625rem); margin-inline: auto; padding: 0.5rem; border-radius: 3rem; rotate: calc(4deg * var(--tilt, 1)); background: #07090f; box-shadow: 0 0 0 2px #9aa3bd, 0 2.5rem 3rem -1.5rem #000a; }
+.ph__bar { position: absolute; z-index: 3; inset: 1.3rem 1.9rem auto; display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; font-weight: 600; transition: color 0.4s ease; }
+.ph__bar.is-light { color: #e8edff; }
+.ph__screens { position: relative; display: grid; overflow: hidden; border-radius: 2.5rem; }
+.ph__screen { position: relative; grid-area: 1 / 1; display: flex; flex-direction: column; gap: 11px; min-width: 0; min-height: 38.375rem; padding: 46px 13px 22px; background: linear-gradient(180deg, #eaf1ff, #fbfcff 40%, #f3f1ff); visibility: hidden; }
+/* the home bar at the foot of the phone */
+.ph__screen::after { content: ''; position: absolute; bottom: 8px; left: calc(50% - 50px); width: 100px; height: 4px; border-radius: 4px; background: currentColor; opacity: 0.85; }
+.ph__screen.is-active { visibility: visible; }
+/* the line that draws the next screen down over this one */
+.ph__wipe { position: absolute; z-index: 2; left: 0; right: 0; height: 2px; translate: 0 -1px; background: var(--over); pointer-events: none; }
+.ph__wipe[hidden] { display: none; }
+.ph__wipe span, .ph__wipe i { position: absolute; top: 50%; translate: 0 -50%; }
+.ph__wipe span { left: 0.5rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: #0b0f24; color: #fff; font-family: var(--font-mono); font-size: 0.65rem; font-weight: 600; }
+.ph__wipe i { right: 0.6rem; width: 1rem; height: 1rem; border: 3px solid #fff; border-radius: 50%; background: var(--over); box-shadow: 0 1px 4px #0006; }
+.ph__island { width: 5rem; height: 1.4rem; border-radius: 999px; background: #07090f; }
+
+/* two course characters greet you beside the phone, until the tour starts */
+/* each stands beside the phone, not over its screen: --w is the picture, and the body fills its middle */
+.ph__buddy { --w: min(10.5rem, 34%); position: absolute; z-index: 2; width: var(--w); height: auto; pointer-events: none; opacity: 0; visibility: hidden; translate: 0 1rem; transition: opacity 0.35s ease, translate 0.35s ease, visibility 0s 0.35s; animation: v-bob 3.2s ease-in-out infinite alternate; }
+.ph__buddy--left { bottom: 3%; left: max(-2.5rem, (100% - 18.625rem) / 2 - var(--w) * 0.79); }
+.ph__buddy--right { right: max(-1.25rem, (100% - 18.625rem) / 2 - var(--w) * 0.79); bottom: 34%; animation-delay: -1.6s; }
+.v-tour[data-step='0'] [data-buddy='0'] { opacity: 1; visibility: visible; translate: 0 0; transition: opacity 0.35s ease, translate 0.35s ease; }
+@keyframes v-bob { to { transform: translateY(-0.45rem); } }
+/* a narrow phone screen: smaller, standing below the bottom corners */
+@media (max-width: 560px) {
+  .ph { padding-bottom: 3.5rem; }
+  .ph__buddy { --w: 6.25rem; }
+  .ph__buddy--left { bottom: 0; left: -1.25rem; }
+  .ph__buddy--right { right: -1.25rem; bottom: 0; }
+}
+
+/* every course, after the hero */
+.v-all {
+  /* a shade more grey than elsewhere, so the tiles stand out on the white page */
+  --bg-elev: #f2f4f9; --bg-soft: #e8ecf7;
+  background: #ffffff; padding-block: 2rem 3rem; color: var(--ink); text-align: left;
+}
 .v-all .container-page > :first-child { margin-top: 0; }
 
 .v a:focus-visible { outline: 3px solid #8fdcff; outline-offset: 3px; }
 
+@media (max-width: 860px) {
+  .v-hero__grid { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .v-hero__text { margin-inline: auto !important; }
+  .v-actions { justify-content: center; }
+}
 @media (max-width: 560px) {
-  .art { width: 160%; max-width: none; margin-left: -30%; }
   body:has(.v) header[data-lesson-ids] nav { margin-right: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .v * { animation: none !important; transition: none !important; }
 }
 
-/* white cards need a light tint to stand out on the white page */
+/* the grey tiles */
 .v-all .courses__card { background: var(--bg-elev); }

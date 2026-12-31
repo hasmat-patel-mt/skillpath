@@ -1,81 +1,184 @@
 ---
-/** The connected-tiles drawing under the home page heading. All shapes are drawn here; icons are Iconoir, except the official JavaScript and WordPress logos. */
+/**
+ * The phone beside the home page heading: a drawing of the app, one screen for the opening and one
+ * for each step of the scroll tour. The first screen's cards are real links. Course characters come
+ * from src/data/characters, course logos from TechLogo, icons from Iconoir.
+ */
+import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
-const tools = ['code', 'code-brackets', 'database', 'terminal', 'chat-bubble'];
+import { characterFor } from '../../data/characters';
+import { approxMinutes } from '../../lib/lessons';
+import { getTracks } from '../../lib/tracks';
+import TechLogo from './TechLogo.astro';
+import '../../styles/phone.css';
+
+// counted from the lessons themselves, so the numbers stay true as courses grow
+const tracks = await getTracks();
+const total = tracks.length + 2; // plus Astro and English practice, as in the course list
+const track = (id: string) => tracks.find((t) => t.id === id)!;
+const art = (id: string) => characterFor(id)!.image;
+const start = track('from-html');
+const courses = (['react', 'nextjs', 'typescript', 'wordpress'] as const).map((id) => ({
+  id,
+  name: track(id).title,
+  lessons: track(id).lessons.length,
+  tint: characterFor(id)!.tint,
+}));
+
+// two characters greet you at the opening; in the tour they are inside the screens
+const buddies = [
+  { id: 'python', side: 'left' },
+  { id: 'english', side: 'right' },
+];
+
+// the worked example from the lesson, coloured by hand
+const code = [
+  '<b class="k">const</b> bought = cart.<b class="f">filter</b>(',
+  '  (item) =&gt; item.quantity &gt; <b class="n">0</b>',
+  ');',
+  '',
+  '<b class="k">const</b> total = bought.<b class="f">reduce</b>(',
+  '  (sum, item) =&gt; sum +',
+  '    item.price *',
+  '    item.quantity,',
+  '  <b class="n">0</b>',
+  ');',
+  '',
+  "console.<b class=\"f\">log</b>(<b class=\"s\">'total'</b>, total);",
+];
+// the bars of the recording: the last few have not been played yet
+const wave = [8, 14, 22, 12, 28, 36, 20, 30, 16, 40, 26, 34, 18, 28, 12, 22, 10, 16, 8];
 ---
 
-<svg class="art" viewBox="0 0 1200 420" aria-hidden="true">
-  <defs>
-    <linearGradient id="a-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19a6e8"/><stop offset="0.6" stop-color="#2b5bff"/><stop offset="1" stop-color="#b78fd9"/></linearGradient>
-    <linearGradient id="a-bar" x1="0" x2="1"><stop offset="0" stop-color="#2340c9"/><stop offset="0.6" stop-color="#19a6e8"/><stop offset="1" stop-color="#e3b4c8"/></linearGradient>
-  </defs>
+<div class="ph v-line" style="--d:.35s">
+  <div class="ph__shape" aria-hidden="true"></div>
+  {buddies.map((b) => (
+    <Image class:list={['ph__buddy', `ph__buddy--${b.side}`]} data-buddy="0" src={art(b.id)} alt="" width={384} height={384} loading="eager" />
+  ))}
+  <div class="ph__device">
+    <div class="ph__bar" aria-hidden="true">
+      <span>9:41</span>
+      <span class="ph__island"></span>
+      <svg width="52" height="12" viewBox="0 0 52 12" fill="currentColor">
+        <rect y="8" width="3" height="4" rx=".8" /><rect x="4.5" y="5.5" width="3" height="6.5" rx=".8" /><rect x="9" y="3" width="3" height="9" rx=".8" /><rect x="13.5" width="3" height="12" rx=".8" />
+        <path d="M28 2.2c2.6 0 4.9 1 6.6 2.6l-1.2 1.3c-1.4-1.3-3.3-2.1-5.4-2.1s-4 .8-5.4 2.1l-1.2-1.3c1.7-1.6 4-2.6 6.6-2.6Zm0 3.7c1.6 0 3 .6 4.1 1.6L28 11.8l-4.1-4.3c1.1-1 2.5-1.6 4.1-1.6Z" />
+        <rect x="38" y="1" width="11.5" height="10" rx="2.6" fill="none" stroke="currentColor" opacity=".45" /><rect x="39.6" y="2.6" width="7" height="6.8" rx="1.3" /><path d="M50.6 4.3c.9.3 1.4 1 1.4 1.7s-.5 1.4-1.4 1.7Z" opacity=".45" />
+      </svg>
+    </div>
 
-  <g class="art__lines" fill="none" stroke="#fff" stroke-opacity="0.75" stroke-width="1.5">
-    <path pathLength="1" d="M0 90H86q14 0 14 14v60"/><path pathLength="1" d="M60 90H250q14 0 14 14v70q0 14 14 14H436"/>
-    <path pathLength="1" d="M100 240v62q0 14 14 14h126"/><path pathLength="1" d="M300 302h44q16 0 16-14v-70q0-14 16-14H436"/>
-    <path pathLength="1" d="M770 188h60q14 0 14-14v-70q0-14 14-14h52"/><path pathLength="1" d="M970 73h120q14 0 14 14v60"/>
-    <path pathLength="1" d="M770 204h152q14 0 14 14v24"/><path pathLength="1" d="M1104 240v46q0 14 14 14h82"/><path pathLength="1" d="M936 275v12q0 13 14 13h154"/>
-  </g>
+    <div class="ph__screens">
+      <!-- 0: home -->
+      <nav class="ph__screen is-active" aria-label="Courses in the app" data-name="Home">
+        <div class="ph-row ph-head">
+          <span class="ph-avatar"><Image src={art('from-html')} alt="" width={96} height={96} loading="eager" /></span>
+          <p class="ph-grow"><small>Welcome to</small><strong>SkillPath HUB</strong></p>
+          <a class="ph-round" href="#courses" aria-label="Search all courses"><Icon name="iconoir:search" aria-hidden="true" /></a>
+        </div>
+        <a class="ph-start" href="/courses/from-html/">
+          <span class="ph-chip ph-chip--light">Start here</span>
+          <strong>{start.title}</strong>
+          <small>{start.lessons.length} lessons · about {approxMinutes(start.lessons)} min</small>
+          <span class="ph-pill">Start<Icon name="iconoir:arrow-right" aria-hidden="true" /></span>
+          <Image src={art('from-html')} alt="" width={336} height={336} loading="eager" />
+        </a>
+        <div class="ph-row ph-between">
+          <p class="ph-h">Courses to try</p>
+          <a class="ph-link" href="#courses">All {total}<Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
+        </div>
+        <div class="ph-grid">
+          {courses.map((c) => (
+            <a class="ph-course" href={`/courses/${c.id}/`} style={`--t:${c.tint}`}>
+              <TechLogo course={c.id} />
+              <Image src={art(c.id)} alt="" width={224} height={224} loading="eager" />
+              <strong>{c.name}</strong>
+              <small>{c.lessons} lessons</small>
+            </a>
+          ))}
+        </div>
+        <div class="ph-tabs">
+          <a class="on" href="/" aria-current="page"><Icon name="iconoir:home-simple" aria-hidden="true" />Home</a>
+          <a href="/courses/"><Icon name="iconoir:book" aria-hidden="true" />Courses</a>
+          <a href="/ai-courses/"><Icon name="iconoir:sparks" aria-hidden="true" />AI</a>
+          <a href="/english/"><Icon name="iconoir:chat-bubble" aria-hidden="true" />English</a>
+        </div>
+      </nav>
 
-  <g class="art__pop" style="--d:1.5s">
-    <rect x="352" y="10" width="146" height="44" rx="6" fill="#fff" fill-opacity="0.16"/>
-    <rect x="360" y="38" width="130" height="8" rx="2" fill="url(#a-bar)"/>
-    <g fill="#9db4ff" stroke="#fff"><rect x="360" y="18" width="11" height="11"/><rect x="422" y="18" width="11" height="11" fill="#19a6e8"/><rect x="479" y="18" width="11" height="11" fill="#e3b4c8"/></g>
-  </g>
-  <g class="art__pop" style="--d:1.6s">
-    <circle cx="603" cy="16" r="22" fill="#fff" fill-opacity="0.35"/><circle cx="603" cy="16" r="17" fill="#fff"/>
-    <path d="M603 6l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#2b5bff"/>
-  </g>
+      <!-- 1: read -->
+      <div class="ph__screen" aria-hidden="true" data-name="Read">
+        <div class="ph-row ph-head">
+          <span class="ph-round"><Icon name="iconoir:nav-arrow-left" /></span>
+          <p class="ph-grow ph-center"><small>Lesson 4 of {start.lessons.length}</small><span class="ph-track"><i></i></span></p>
+          <span class="ph-round"><Icon name="iconoir:list" /></span>
+        </div>
+        <div class="ph-cover">
+          <span class="ph-chip">{start.title}</span>
+          <strong>Lists and<br />objects</strong>
+          <small><Icon name="iconoir:clock" />14 min</small>
+          <Image src={art('from-html')} alt="" width={352} height={352} />
+        </div>
+        <p class="ph-lead">Most programs take a list of things and do something with each one.</p>
+        <div class="ph-card">
+          <p class="ph-label">A list</p>
+          <div class="ph-boxes">
+            {['Mug', 'Poster', 'Sticker'].map((item, i) => <p><b>{item}</b><i>{i}</i></p>)}
+          </div>
+        </div>
+        <div class="ph-idea"><Icon name="iconoir:light-bulb-on" /><p><b>Key idea</b>Counting starts at zero.</p></div>
+        <p class="ph-button">Continue<Icon name="iconoir:arrow-right" /></p>
+      </div>
 
-  <g class="art__card">
-    <rect x="436" y="90" width="334" height="210" rx="12" fill="#fff"/>
-    <rect x="446" y="100" width="314" height="190" rx="8" fill="#eef3ff"/>
-    <rect x="544" y="56" width="120" height="102" rx="8" fill="url(#a-blue)"/>
-    <g transform="translate(576 79) scale(2.3)" color="#fff" opacity="0.85"><Icon name="iconoir:graduation-cap" width={24} height={24} /></g>
-    <rect x="446" y="158" width="314" height="132" rx="8" fill="#f4f8ff" fill-opacity="0.94"/>
-    <text x="464" y="182" font-size="11" fill="#14171f">Your skills</text><text x="744" y="182" font-size="11" text-anchor="end" fill="#14171f">100%</text>
-    <rect x="464" y="200" width="280" height="6" rx="3" fill="#fff"/><rect class="art__fill" x="464" y="200" width="184" height="6" rx="3" fill="url(#a-bar)"/>
-    {tools.map((name, i) => (
-      <g>
-        <rect x={464 + i * 58} y="226" width="48" height="48" rx="7" fill="#fff" stroke="#dbe6ff"/>
-        <g transform={`translate(${478 + i * 58} 240)`} color="#2b5bff"><Icon name={`iconoir:${name}`} width={20} height={20} /></g>
-      </g>
-    ))}
-  </g>
+      <!-- 2: code -->
+      <div class="ph__screen ph__screen--dark" aria-hidden="true" data-name="Code">
+        <div class="ph-row ph-head ph-between">
+          <span class="ph-file"><TechLogo course="from-html" />cart.js</span>
+          <span class="ph-run"><Icon name="iconoir:play" />Run</span>
+        </div>
+        <div class="ph-chips"><span>Mug × 2</span><span>Poster × 1</span><span>Sticker × 0</span></div>
+        <pre class="ph-editor">{code.map((line) => <span set:html={line} />)}</pre>
+        <div class="ph-output">
+          <div class="ph-row ph-between"><p class="ph-label">Output</p><p class="ph-ran"><Icon name="iconoir:check-circle" />Ran</p></div>
+          <b>total 33</b>
+        </div>
+        <div class="ph-idea ph-idea--warn"><Icon name="iconoir:warning-triangle" /><p><b>Common mistake</b>Changing the list while looping. Make a new one.</p></div>
+      </div>
 
-  <g class="art__pop" style="--d:1.9s"><rect x="436" y="318" width="334" height="96" rx="10" fill="#fff" fill-opacity="0.26" stroke="#fff" stroke-opacity="0.6"/>
-    <rect x="454" y="336" width="60" height="60" rx="8" fill="#fff" fill-opacity="0.45"/>
-    <g transform="translate(472 354)" color="#fff"><Icon name="iconoir:open-book" width={24} height={24} /></g>
-    <rect x="532" y="348" width="106" height="13" rx="6" fill="#fff" fill-opacity="0.6"/><rect x="532" y="372" width="62" height="13" rx="6" fill="#fff" fill-opacity="0.6"/>
-  </g>
+      <!-- 3: quiz -->
+      <div class="ph__screen" aria-hidden="true" data-name="Quiz">
+        <div class="ph-row ph-head">
+          <span class="ph-round"><Icon name="iconoir:xmark" /></span>
+          <p class="ph-grow ph-steps"><i class="done"></i><i class="done"></i><i></i></p>
+          <small>2 of 3</small>
+        </div>
+        <div class="ph-cheer">
+          <Image src={art('product-design')} alt="" width={344} height={344} />
+          <span>Nice one!</span>
+        </div>
+        <p class="ph-question">What does filter give back?</p>
+        <p class="ph-answer is-right"><i>A</i>A new list of the items that pass<Icon name="iconoir:check-circle" /></p>
+        <p class="ph-answer"><i>B</i>The first item that passes</p>
+        <p class="ph-answer"><i>C</i>The total of all items</p>
+        <p class="ph-why"><b>Why</b>filter leaves the original list unchanged.</p>
+        <p class="ph-button">Next question<Icon name="iconoir:arrow-right" /></p>
+      </div>
 
-  <g class="art__pop" style="--d:2s">
-    <rect x="55" y="145" width="96" height="96" rx="12" fill="#fff" fill-opacity="0.3"/><rect x="68" y="157" width="72" height="72" rx="8" fill="#fff"/>
-    <g transform="translate(86 175) scale(1.5)" color="#2b5bff"><Icon name="iconoir:shield-check" width={24} height={24} /></g>
-  </g>
-  <g class="art__pop" style="--d:1.75s">
-    <circle cx="268" cy="137" r="24" fill="#fff"/><circle cx="268" cy="137" r="18" fill="url(#a-blue)"/>
-    <g transform="translate(256 125)" color="#fff"><Icon name="iconoir:flash" width={24} height={24} /></g>
-  </g>
-  <g class="art__pop" style="--d:1.65s">
-    <rect x="240" y="280" width="60" height="60" rx="8" fill="#f7df1e"/>
-    <path transform="translate(240 280) scale(0.095238)" fill="#000" d="M423.2 492.19c12.69 20.72 29.2 35.95 58.4 35.95 24.53 0 40.2-12.26 40.2-29.2 0-20.3-16.1-27.49-43.1-39.3l-14.8-6.35c-42.72-18.2-71.1-41-71.1-89.2 0-44.4 33.83-78.2 86.7-78.2 37.64 0 64.7 13.1 84.2 47.4l-46.1 29.6c-10.15-18.2-21.1-25.37-38.1-25.37-17.34 0-28.33 11-28.33 25.37 0 17.76 11 24.95 36.4 35.95l14.8 6.34c50.3 21.57 78.7 43.56 78.7 93 0 53.3-41.87 82.5-98.1 82.5-54.98 0-90.5-26.2-107.88-60.54zm-209.13 5.13c9.3 16.5 17.76 30.45 38.1 30.45 19.45 0 31.72-7.61 31.72-37.2v-201.3h59.2v202.1c0 61.3-35.94 89.2-88.4 89.2-47.4 0-74.85-24.53-88.81-54.075z"/>
-  </g>
-  <g class="art__pop" style="--d:1.7s">
-    <rect x="909" y="52" width="60" height="60" rx="8" fill="#fff"/>
-    <g transform="translate(924 67) scale(1.25)" color="#2b5bff"><Icon name="iconoir:database" width={24} height={24} /></g>
-  </g>
-  <g class="art__pop" style="--d:1.85s">
-    <circle cx="938" cy="251" r="24" fill="#fff"/><circle cx="938" cy="251" r="18" fill="url(#a-blue)"/>
-    <g transform="translate(926 239)" color="#fff"><Icon name="iconoir:multiple-pages" width={24} height={24} /></g>
-  </g>
-  <g class="art__pop" style="--d:2.1s">
-    <rect x="1056" y="144" width="96" height="96" rx="12" fill="#fff" fill-opacity="0.3"/><rect x="1068" y="156" width="72" height="72" rx="8" fill="#fff"/>
-    <path transform="translate(1080 168) scale(0.75)" fill="#0073aa" d="M4.548 31.999c0 10.9 6.3 20.3 15.5 24.706L6.925 20.827C5.402 24.2 4.5 28 4.5 31.999z M50.531 30.614c0-3.394-1.219-5.742-2.264-7.57c-1.391-2.263-2.695-4.177-2.695-6.439c0-2.523 1.912-4.872 4.609-4.872 c0.121 0 0.2 0 0.4 0.022C45.653 7.3 39.1 4.5 32 4.548c-9.591 0-18.027 4.921-22.936 12.4 c0.645 0 1.3 0 1.8 0.033c2.871 0 7.316-0.349 7.316-0.349c1.479-0.086 1.7 2.1 0.2 2.3 c0 0-1.487 0.174-3.142 0.261l9.997 29.735l6.008-18.017l-4.276-11.718c-1.479-0.087-2.879-0.261-2.879-0.261 c-1.48-0.087-1.306-2.349 0.174-2.262c0 0 4.5 0.3 7.2 0.349c2.87 0 7.317-0.349 7.317-0.349 c1.479-0.086 1.7 2.1 0.2 2.262c0 0-1.489 0.174-3.142 0.261l9.92 29.508l2.739-9.148 C49.628 35.7 50.5 33 50.5 30.614z M32.481 34.4l-8.237 23.934c2.46 0.7 5.1 1.1 7.8 1.1 c3.197 0 6.262-0.552 9.116-1.556c-0.072-0.118-0.141-0.243-0.196-0.379L32.481 34.4z M56.088 18.8 c0.119 0.9 0.2 1.8 0.2 2.823c0 2.785-0.521 5.916-2.088 9.832l-8.385 24.242c8.161-4.758 13.65-13.6 13.65-23.728 C59.451 27.2 58.2 22.7 56.1 18.83z M32 0c-17.645 0-32 14.355-32 32C0 49.6 14.4 64 32 64s32-14.355 32-32.001 C64 14.4 49.6 0 32 0z M32 62.533c-16.835 0-30.533-13.698-30.533-30.534C1.467 15.2 15.2 1.5 32 1.5 s30.534 13.7 30.5 30.532C62.533 48.8 48.8 62.5 32 62.533z"/>
-  </g>
-
-  <g class="art__cursor">
-    <rect x="990" y="366" width="88" height="34" rx="9" fill="#fff" fill-opacity="0.35"/><text x="1002" y="387" font-size="11" fill="#14307a">Practise</text>
-    <path d="M972 340l28 14-13 3-6 12z" fill="#0a0a0a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
-  </g>
-</svg>
+      <!-- 4: speak -->
+      <div class="ph__screen" aria-hidden="true" data-name="Speak">
+        <div class="ph-row ph-head">
+          <span class="ph-round"><Icon name="iconoir:nav-arrow-left" /></span>
+          <p class="ph-grow ph-center"><small>English practice</small><strong>Speaking</strong></p>
+          <span class="ph-timer">0:42</span>
+        </div>
+        <div class="ph-coach"><Image src={art('english')} alt="" width={392} height={392} /></div>
+        <div class="ph-center"><p class="ph-label">Question</p><p class="ph-prompt">Tell me about yourself.</p></div>
+        <div class="ph-wave">{wave.map((h, i) => <i class:list={{ later: i >= 12 }} style={`height:${h}px`}></i>)}</div>
+        <div class="ph-chips ph-chips--light"><span>The main reason is …</span><span>A good example is …</span><span>Let me think …</span></div>
+        <div class="ph-controls">
+          <span class="ph-round"><Icon name="iconoir:play" /></span>
+          <span class="ph-mic"><Icon name="iconoir:microphone" /></span>
+          <span class="ph-round"><Icon name="iconoir:refresh" /></span>
+        </div>
+      </div>
+      <div class="ph__wipe" aria-hidden="true" hidden><span></span><i></i></div>
+    </div>
+  </div>
+</div>

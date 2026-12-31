@@ -1,6 +1,7 @@
 ---
 /** The course page: dark heading band, side panel, then the lessons in the slot. */
 import { Icon } from 'astro-icon/components';
+import HeroStage from './HeroStage.astro';
 import ProgressBar from './ProgressBar.astro';
 import Rating from './Rating.astro';
 import type { Outlook } from '../data/outlook';
@@ -31,6 +32,9 @@ const groups = [
   { title: 'Learn these', list: tools.filter((t) => t.core) },
   { title: 'Add when a project needs them', list: tools.filter((t) => !t.core) },
 ];
+// the course's own character, with a few of its main tools round it
+const courseId = Astro.url.pathname.split('/').filter(Boolean).pop()!;
+const chips = tools.filter((t) => t.core && t.name.length <= 20 && t.name !== title).map((t) => t.name);
 const stats = [
   { value: ids.length, label: 'lessons' },
   ...(modules ? [{ value: modules, label: 'modules' }] : []),
@@ -40,7 +44,8 @@ const stats = [
 ---
 
 <header class="course-hero">
-  <div class="container-page">
+  <div class="container-page course-hero__grid">
+    <div>
     <nav class="course-hero__crumbs" aria-label="Breadcrumb">
       <a href={list.href}>{list.label}</a> <span aria-hidden="true">/</span> <a href={crumb.href}>{crumb.label}</a>
     </nav>
@@ -54,6 +59,8 @@ const stats = [
         <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
       ))}
     </dl>
+    </div>
+    <HeroStage cast={[{ id: courseId }]} chips={chips} />
   </div>
 </header>
 

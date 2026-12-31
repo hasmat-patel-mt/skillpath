@@ -1,0 +1,69 @@
+---
+/**
+ * The right-hand side of a dark page banner. One course character stands on a tilted tile of its own
+ * colour, with a few of the course's tools floating round it. Several characters show as linked tiles.
+ */
+import { Image } from 'astro:assets';
+import { characterFor } from '../data/characters';
+
+interface Props {
+  /** One entry shows a single large character. Several need a name and an address each. */
+  cast: { id: string; name?: string; href?: string }[];
+  /** Up to three short words round a single character. */
+  chips?: string[];
+}
+const { cast, chips = [] } = Astro.props;
+const members = cast.flatMap((member) => {
+  const character = characterFor(member.id);
+  return character ? [{ ...member, ...character }] : [];
+});
+---
+
+{members.length === 1 && (
+  <div class="stage" style={`--t:${members[0].tint}`} aria-hidden="true">
+    <span class="stage__tile"></span>
+    <Image src={members[0].image} alt="" width={560} height={560} loading="eager" />
+    {chips.slice(0, 3).map((chip, i) => <span class={`stage__chip stage__chip--${i}`}>{chip}</span>)}
+  </div>
+)}
+{members.length > 1 && (
+  <ul class="cast">
+    {members.map((member) => (
+      <li>
+        <a href={member.href} style={`--t:${member.tint}`}>
+          <Image src={member.image} alt="" width={320} height={320} loading="eager" />
+          <span>{member.name}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .stage { position: relative; width: min(100%, 24rem); height: 22rem; margin-inline: auto; }
+  .stage__tile { position: absolute; inset: 12% 8% 4%; border-radius: 2.5rem; rotate: -4deg; background-color: color-mix(in srgb, var(--t) 46%, #fff); background-image: linear-gradient(#ffffff66 1px, transparent 1px), linear-gradient(90deg, #ffffff66 1px, transparent 1px); background-size: 1.5rem 1.5rem; background-position: center; box-shadow: 0 2rem 3rem -1.5rem #000a; }
+  .stage :global(img) { position: absolute; bottom: 0; left: 50%; width: 22rem; max-width: none; height: 22rem; translate: -50% 0; animation: stage-bob 3.4s ease-in-out infinite alternate; }
+  .stage__chip { position: absolute; z-index: 1; max-width: 16rem; overflow: hidden; padding: 0.4rem 0.85rem; border-radius: 999px; background: #fff; box-shadow: 0 0.75rem 1.5rem -0.75rem #000b; color: #0a0f2e; font-size: 0.85rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+  .stage__chip--0 { top: 16%; left: -2%; rotate: -6deg; }
+  .stage__chip--1 { top: 34%; right: -2%; rotate: 5deg; }
+  .stage__chip--2 { bottom: 10%; left: 0; rotate: 3deg; }
+  @keyframes stage-bob { to { transform: translateY(-0.5rem); } }
+
+  .cast { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: min(100%, 26rem); margin: 0 auto; padding: 0; list-style: none; }
+  .cast a { display: flex; flex-direction: column; align-items: center; height: 100%; padding: 0 0.75rem 0.85rem; border: 1px solid #ffffff26; border-radius: 1.5rem; background: color-mix(in srgb, var(--t) 22%, transparent); color: #fff; font-size: 0.9rem; font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none; transition: translate 0.2s ease, background 0.2s ease; }
+  .cast a:hover { translate: 0 -3px; background: color-mix(in srgb, var(--t) 36%, transparent); }
+  .cast :global(img) { width: 9rem; height: 9rem; }
+
+  /* one column: a smaller character above the words; the tiles would only repeat the cards below */
+  @media (max-width: 899px) {
+    .stage { width: 10rem; height: 9rem; }
+    .stage :global(img) { width: 9.5rem; height: 9.5rem; }
+    .stage__tile { border-radius: 1.5rem; }
+    .stage__chip { display: none; }
+    .cast { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stage :global(img) { animation: none; }
+    .cast a { transition: none; }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroStage from '../../components/HeroStage.astro';
 import RoadmapStage from '../../components/RoadmapStage.astro';
 import { PATHS, SKIP_CHECK, START, STRENGTHS } from '../../data/roadmap';
 import { getTracks } from '../../lib/tracks';
@@ -25,7 +26,8 @@ const stageCount = 1 + PATHS.reduce((sum, path) => sum + path.stages.length, 0);
 
 <BaseLayout title="From HTML developer to engineer" description="A beginner to expert roadmap for HTML developers moving into software, AI or forward deployed engineering.">
   <header class="course-hero">
-    <div class="container-page">
+    <div class="container-page course-hero__grid">
+      <div>
       <nav class="course-hero__crumbs" aria-label="Breadcrumb"><a href="/courses/">All courses</a></nav>
       <h1>From HTML developer to engineer</h1>
       <p class="course-hero__text">Learn to program first, then pick one role and grow from beginner to expert. For new and senior HTML developers alike.</p>
@@ -35,6 +37,8 @@ const stageCount = 1 + PATHS.reduce((sum, path) => sum + path.stages.length, 0);
         <div><dt>stages</dt><dd>{stageCount}</dd></div>
         <div><dt>skip checks</dt><dd>{checks.length}</dd></div>
       </dl>
+      </div>
+      <HeroStage cast={[{ id: 'from-html' }]} chips={PATHS.map((path) => path.title)} />
     </div>
   </header>
 

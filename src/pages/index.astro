@@ -1,32 +1,184 @@
 ---
-/** The site's front door: an animated opening screen, then every course. */
+/** The site's front door: a heading beside a phone that changes as you scroll, then every course. */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CourseList from '../components/CourseList.astro';
 import HeroArt from '../components/home/HeroArt.astro';
 import '../styles/home.css';
 
+// the four steps of the scroll tour, in the same order as the phone's screens
+const steps = [
+  { tab: 'Read', title: 'Short, plain lessons.', text: 'One idea at a time, in everyday words.' },
+  { tab: 'Code', title: 'Code you can copy and run.', text: 'Worked examples show real code, what it does and the mistakes people often make.' },
+  { tab: 'Quiz', title: 'Check yourself.', text: 'Most lessons end with a few questions, and each answer comes with the reason.' },
+  { tab: 'Speak', title: 'Then say it in English.', text: 'Daily practice for speaking, writing, listening and interview questions.' },
+];
 ---
 
 <BaseLayout>
   <div class="v">
-    <section class="v-hero" aria-labelledby="v-title">
-      <p class="v-pill v-line" style="--d:.05s"><i></i>Free course library</p>
-      <h1 id="v-title">
-        <span class="v-line" style="--d:.2s">Learn to build</span>
-        <span class="v-line" style="--d:.4s">real websites and speak about them in English</span>
-      </h1>
-      <p class="v-hero__text v-line" style="--d:.6s">Short, hands-on courses for people who want to grow their skills, with daily English practice for interviews and work.</p>
-      <div class="v-actions v-line" style="--d:.75s">
-        <a href="/courses/from-html/" class="v-btn v-btn--white">Start with JavaScript</a>
-        <a href="#courses" class="v-btn">See all courses</a>
+    <section class="v-tour" aria-labelledby="v-title" data-step="0">
+      <div class="v-tour__stage">
+        <div class="container-page v-hero__grid">
+          <div class="v-hero__copy">
+            <div class="v-meter" aria-hidden="true"><span class="v-meter__count">01 / 04</span><span class="v-meter__line"><i></i></span></div>
+            <div class="v-panels">
+              <div class="v-panel is-active">
+                <h1 id="v-title">
+                  <span class="v-line" style="--d:.05s">Learn to build websites.</span>
+                  <span class="v-line" style="--d:.2s">Then explain them in English.</span>
+                </h1>
+                <p class="v-hero__text v-line" style="--d:.35s">Short, hands-on lessons with code you can try and quick quizzes, plus English practice for interviews and work.</p>
+                <div class="v-actions v-line" style="--d:.5s">
+                  <a href="/courses/from-html/" class="v-btn v-btn--white">Start with JavaScript</a>
+                  <a href="#courses" class="v-btn">See all courses</a>
+                </div>
+                <p class="v-note v-line" style="--d:.6s">Free. No sign-up.</p>
+              </div>
+              {steps.map((step) => (
+                <div class="v-panel">
+                  <p class="v-kicker">{step.tab}</p>
+                  <h2>{step.title}</h2>
+                  <p class="v-hero__text">{step.text}</p>
+                </div>
+              ))}
+            </div>
+            <div class="v-tabs" role="group" aria-label="How a lesson works">
+              {steps.map((step, i) => <button type="button" data-go={i + 1} aria-pressed="false">{step.tab}</button>)}
+            </div>
+          </div>
+          <HeroArt />
+        </div>
       </div>
-      <HeroArt />
     </section>
 
     <div class="panels v-all" id="courses">
       <div class="container-page">
-        <CourseList bridge grouped tabs />
+        <CourseList bridge grouped count={false} layout="tiles" />
       </div>
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  // The scroll tour: the phone stays in place, each new screen is drawn down over the last one,
+  // and the words and the colour behind the phone change with it.
+  const tour = document.querySelector<HTMLElement>('.v-tour');
+  if (tour) {
+    const part = (name: string) => tour.querySelector<HTMLElement>(name)!;
+    const stage = part('.v-tour__stage');
+    const phone = part('.ph');
+    const block = part('.ph__shape');
+    const device = part('.ph__device');
+    const bar = part('.ph__bar');
+    const glass = part('.ph__screens');
+    const wipe = part('.ph__wipe');
+    const count = part('.v-meter__count');
+    const panels = [...tour.querySelectorAll<HTMLElement>('.v-panel')];
+    const screens = [...tour.querySelectorAll<HTMLElement>('.ph__screen')];
+    const tabs = [...tour.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const header = document.querySelector<HTMLElement>('header')!;
+    // pin only where the words and the phone fit side by side on one screen
+    const pinned = matchMedia('(min-width: 861px) and (min-height: 540px)');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const last = panels.length - 1;
+    let current = 0;
+    let playing = 0;
+
+    const clamp = (n: number) => Math.min(1, Math.max(0, n));
+
+    // The phone between two screens, with `frac` running from 0 to 1: a tilted phone straightens
+    // first, then a line draws the `to` screen down over the `from` screen.
+    const draw = (from: number, to: number, frac: number) => {
+      let amount = from === to ? 0 : clamp((frac - 0.3) / 0.4);
+      if (calm.matches) amount = Math.round(amount);
+      screens.forEach((screen, i) => {
+        const drawn = from !== to && i === to && amount > 0;
+        screen.classList.toggle('is-active', drawn || (i === from && amount < 1));
+        screen.style.zIndex = drawn ? '1' : '';
+        screen.style.clipPath = drawn && amount < 1 ? `inset(0 0 ${(1 - amount) * 100}% 0)` : '';
+      });
+
+      let tilt = from === 0 ? 1 - clamp(frac / 0.3) : to === 0 ? clamp((frac - 0.7) / 0.3) : 0;
+      if (calm.matches) tilt = Number((amount < 0.5 ? from : to) === 0);
+      tour.style.setProperty('--tilt', String(tilt));
+      tour.style.setProperty('--under', `var(--c${from})`);
+      tour.style.setProperty('--over', `var(--c${to})`);
+
+      wipe.hidden = amount === 0 || amount === 1;
+      wipe.style.top = `${amount * 100}%`;
+      wipe.firstElementChild!.textContent = screens[to].dataset.name!;
+      // the colour behind the phone is split at the same height as the line
+      const line = device.offsetTop + glass.offsetTop + amount * glass.offsetHeight;
+      block.style.setProperty('--cut', amount === 1 ? '100%' : `${amount ? Math.max(0, line - block.offsetTop) : 0}px`);
+      // light status bar text over the dark code screen
+      bar.classList.toggle('is-light', (amount > 0.07 ? to : from) === 2);
+    };
+
+    const show = (step: number) => {
+      current = step;
+      tour.dataset.step = String(step);
+      panels.forEach((panel, i) => panel.classList.toggle('is-active', i === step));
+      tabs.forEach((tab) => tab.setAttribute('aria-pressed', String(Number(tab.dataset.go) === step)));
+      if (step) count.textContent = `0${step} / 0${last}`;
+      if (!pinned.matches) tour.style.setProperty('--progress', String(step / last));
+    };
+
+    // where the tour is not pinned, a tab plays the same change by itself
+    const play = (from: number, to: number) => {
+      cancelAnimationFrame(playing);
+      const begin = from === 0 ? 0 : 0.3;
+      const end = to === 0 ? 1 : 0.7;
+      const started = performance.now();
+      const frame = (now: number) => {
+        const done = clamp((now - started) / 600);
+        draw(from, to, begin + done * (end - begin));
+        if (done < 1) playing = requestAnimationFrame(frame);
+      };
+      frame(started);
+    };
+
+    // where the tour starts on the page, and how far it takes to scroll through it
+    const start = () => tour.getBoundingClientRect().top + scrollY - header.offsetHeight;
+    const distance = () => tour.offsetHeight - stage.offsetHeight;
+    const goTo = (step: number) => scrollTo({ top: start() + (step / last) * distance(), behavior: calm.matches ? 'auto' : 'smooth' });
+
+    const follow = () => {
+      if (!pinned.matches) return;
+      const progress = clamp((scrollY - start()) / distance());
+      tour.style.setProperty('--progress', String(progress));
+      const at = progress * last;
+      const from = Math.floor(at);
+      draw(from, Math.min(last, from + 1), at - from);
+      const step = Math.round(at);
+      if (step !== current) show(step);
+    };
+
+    const fit = () => {
+      tour.style.setProperty('--head', `${header.offsetHeight}px`);
+      tour.classList.toggle('is-pinned', pinned.matches);
+      // shrink the phone on short screens
+      tour.style.setProperty('--fit', String(pinned.matches ? Math.min(1, (innerHeight - header.offsetHeight - 24) / phone.offsetHeight) : 1));
+      cancelAnimationFrame(playing);
+      if (pinned.matches) follow();
+      else draw(current, current, 0);
+    };
+
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      const step = Number(tab.dataset.go);
+      if (pinned.matches) return goTo(step);
+      const from = current;
+      const to = step === current ? 0 : step;
+      show(to);
+      play(from, to);
+    }));
+    // tabbing to a link in a faded panel brings that panel back
+    panels.forEach((panel, i) => panel.addEventListener('focusin', () => {
+      if (pinned.matches && i !== current) goTo(i);
+    }));
+
+    tour.classList.add('is-live');
+    addEventListener('scroll', follow, { passive: true });
+    addEventListener('resize', fit);
+    fit();
+  }
+</script>

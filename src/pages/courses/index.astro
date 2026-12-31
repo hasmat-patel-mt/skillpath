@@ -1,8 +1,12 @@
 ---
+import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CourseList from '../../components/CourseList.astro';
+import { characterFor } from '../../data/characters';
 import { COMPARISON, ROLES } from '../../data/tracks';
+
+const guide = characterFor('from-html')!;
 ---
 
 <BaseLayout title="Courses" description="All courses in groups: web development, programming and back end, engineering roles, design and English.">
@@ -14,7 +18,7 @@ import { COMPARISON, ROLES } from '../../data/tracks';
     </header>
 
     <aside class="bridge">
-      <span class="bridge__icon" aria-hidden="true"><Icon name="iconoir:map" /></span>
+      <Image class="bridge__art" src={guide.image} alt="" width={224} height={224} />
       <div class="bridge__text">
         <h2>Coming from HTML?</h2>
         <p>Follow a step-by-step roadmap from beginner to expert, starting with what you already know.</p>
@@ -68,7 +72,7 @@ import { COMPARISON, ROLES } from '../../data/tracks';
 <style>
   /* space below, so the banner does not run into the filter bar */
   .bridge { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-block: var(--space-4) var(--space-3); padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--brand-soft); }
-  .bridge__icon { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; border-radius: var(--radius); background: var(--brand); color: var(--brand-ink); font-size: 1.5rem; }
+  .bridge__art { flex: none; width: 7rem; height: 7rem; margin-block: -0.75rem; }
   .bridge__text { flex: 1 1 16rem; }
   .bridge h2 { margin: 0; font-size: 1.25rem; }
   .bridge p { margin: 0.25rem 0 0; color: var(--ink-soft); }
