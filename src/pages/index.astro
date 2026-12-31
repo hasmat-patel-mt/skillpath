@@ -1,9 +1,17 @@
 ---
 /** The site's front door: a heading beside a phone that changes as you scroll, then every course. */
+import { Icon } from 'astro-icon/components';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CourseList from '../components/CourseList.astro';
 import HeroArt from '../components/home/HeroArt.astro';
+import { getSortedLessons } from '../lib/lessons';
+import { getTracks } from '../lib/tracks';
 import '../styles/home.css';
+
+// counted from the content, so the opening never claims more than there is
+const tracks = await getTracks();
+const courses = tracks.length + 2; // plus Astro and English practice, as in the course list
+const lessons = tracks.reduce((sum, t) => sum + t.lessons.length, 0) + (await getSortedLessons()).length;
 
 // the four steps of the scroll tour, in the same order as the phone's screens
 const steps = [
@@ -23,16 +31,22 @@ const steps = [
             <div class="v-meter" aria-hidden="true"><span class="v-meter__count">01 / 04</span><span class="v-meter__line"><i></i></span></div>
             <div class="v-panels">
               <div class="v-panel is-active">
+                <p class="v-eyebrow v-line" style="--d:0s">Web development · AI · Design · English</p>
                 <h1 id="v-title">
                   <span class="v-line" style="--d:.05s">Learn to build websites.</span>
                   <span class="v-line" style="--d:.2s">Then explain them in English.</span>
                 </h1>
-                <p class="v-hero__text v-line" style="--d:.35s">Short, hands-on lessons with code you can try and quick quizzes, plus English practice for interviews and work.</p>
+                <p class="v-hero__text v-line" style="--d:.35s">Short lessons with code you can copy and run, and quick quizzes to check yourself. Then practise speaking, writing and interview answers for real jobs.</p>
                 <div class="v-actions v-line" style="--d:.5s">
-                  <a href="/courses/from-html/" class="v-btn v-btn--white">Start with JavaScript</a>
-                  <a href="#courses" class="v-btn">See all courses</a>
+                  <a href="/courses/from-html/" class="v-btn v-btn--white">Start with JavaScript<Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
+                  <a href="#courses" class="v-btn">Browse all {courses} courses</a>
                 </div>
-                <p class="v-note v-line" style="--d:.6s">Free. No sign-up.</p>
+                <p class="v-note v-line" style="--d:.6s">Free. No sign-up. Your progress is saved in this browser.</p>
+                <dl class="v-stats v-line" style="--d:.7s">
+                  <div><dt>courses</dt><dd>{courses}</dd></div>
+                  <div><dt>short lessons</dt><dd>{lessons}</dd></div>
+                  <div><dt>English practice plan</dt><dd>1 year</dd></div>
+                </dl>
               </div>
               {steps.map((step) => (
                 <div class="v-panel">
@@ -42,8 +56,11 @@ const steps = [
                 </div>
               ))}
             </div>
-            <div class="v-tabs" role="group" aria-label="How a lesson works">
-              {steps.map((step, i) => <button type="button" data-go={i + 1} aria-pressed="false">{step.tab}</button>)}
+            <div class="v-how">
+              <p id="v-how">How a lesson works</p>
+              <div class="v-tabs" role="group" aria-labelledby="v-how">
+                {steps.map((step, i) => <button type="button" data-go={i + 1} aria-pressed="false">{step.tab}</button>)}
+              </div>
             </div>
           </div>
           <HeroArt />

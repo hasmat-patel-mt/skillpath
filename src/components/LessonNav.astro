@@ -13,30 +13,48 @@ interface Props {
   end?: { href: string; label: string };
 }
 const { prev, next, base = '/lessons/', end = { href: '/cheatsheet/', label: 'Open the cheat sheet' } } = Astro.props;
+const forward = next
+  ? { href: `${base}${next.id}/`, label: 'Next lesson', title: next.data.title, icon: 'iconoir:arrow-right' }
+  : { href: end.href, label: 'End of the course', title: end.label, icon: 'iconoir:triangle-flag' };
 ---
 
-<nav aria-label="Lesson navigation" class="mt-12 grid gap-4 sm:grid-cols-2">
-  {
-    prev ? (
-      <a href={`${base}${prev.id}/`} class="card group block p-5 no-underline hover:border-brand">
-        <span class="inline-flex items-center gap-1 text-xs text-ink-faint"><Icon name="iconoir:arrow-left" size={14} aria-hidden="true" /> Previous</span>
-        <span class="mt-1 block font-semibold text-ink group-hover:text-brand">{prev.data.title}</span>
-      </a>
-    ) : (
-      <span />
-    )
-  }
-  {
-    next ? (
-      <a href={`${base}${next.id}/`} class="card group block p-5 text-right no-underline hover:border-brand">
-        <span class="inline-flex items-center gap-1 text-xs text-ink-faint">Next <Icon name="iconoir:arrow-right" size={14} aria-hidden="true" /></span>
-        <span class="mt-1 block font-semibold text-ink group-hover:text-brand">{next.data.title}</span>
-      </a>
-    ) : (
-      <a href={end.href} class="card group block p-5 text-right no-underline hover:border-brand">
-        <span class="inline-flex items-center gap-1 text-xs text-ink-faint"><Icon name="iconoir:triangle-flag" size={14} aria-hidden="true" /> End of the course</span>
-        <span class="mt-1 block font-semibold text-ink group-hover:text-brand">{end.label}</span>
-      </a>
-    )
-  }
+<nav aria-label="Lesson navigation" class:list={['pager', { 'pager--one': !prev }]}>
+  {prev && (
+    <a href={`${base}${prev.id}/`} class="pager__card pager__card--back">
+      <span class="pager__arrow" aria-hidden="true"><Icon name="iconoir:arrow-left" /></span>
+      <span class="pager__text">
+        <span class="pager__label">Previous lesson</span>
+        <span class="pager__title">{prev.data.title}</span>
+      </span>
+    </a>
+  )}
+  <a href={forward.href} class="pager__card pager__card--next">
+    <span class="pager__text">
+      <span class="pager__label">{forward.label}</span>
+      <span class="pager__title">{forward.title}</span>
+    </span>
+    <span class="pager__arrow" aria-hidden="true"><Icon name={forward.icon} /></span>
+  </a>
 </nav>
+
+<style>
+  /* two cards side by side; one card, on the first lesson, takes the whole width */
+  .pager { display: grid; gap: 1rem; margin-top: 3rem; }
+  @media (min-width: 640px) {
+    .pager { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pager--one { grid-template-columns: minmax(0, 1fr); }
+  }
+  .pager__card { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-elev); color: var(--ink); text-decoration: none; transition: border-color 0.2s ease, background 0.2s ease; }
+  .pager__card:hover { border-color: var(--brand); background: var(--brand-soft); }
+  .pager__text { display: flex; flex: 1; flex-direction: column; gap: 0.2rem; min-width: 0; }
+  .pager__card--next .pager__text { align-items: flex-end; text-align: right; }
+  .pager--one .pager__card--next .pager__text { align-items: flex-start; text-align: left; }
+  .pager__label { color: var(--ink-faint); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .pager__title { font-size: 1.05rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .pager__arrow { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--brand); color: #fff; font-size: 1.15rem; transition: translate 0.2s ease; }
+  .pager__card--next:hover .pager__arrow { translate: 3px 0; }
+  .pager__card--back:hover .pager__arrow { translate: -3px 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .pager__card, .pager__arrow { transition: none; }
+  }
+</style>

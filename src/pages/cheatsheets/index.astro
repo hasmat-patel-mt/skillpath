@@ -1,0 +1,47 @@
+---
+/** Every course's cheat sheet, by technology, like the list on the home page. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CourseList from '../../components/CourseList.astro';
+import PageHero from '../../components/PageHero.astro';
+import { notesFor } from '../../lib/course-notes';
+import { getTracks } from '../../lib/tracks';
+
+// counted from the content
+const tracks = await getTracks();
+const sheets = tracks.length + 1; // plus Astro's own
+const notes = await Promise.all(tracks.flatMap((t) => t.lessons).map(notesFor));
+const covered = notes.filter((n) => n.remember || n.avoid || n.code).length;
+
+// one character for each group of the list below, linking to it
+const cast = [
+  { id: 'react', label: 'Web', href: '#web' },
+  { id: 'python', label: 'Back end', href: '#back-end' },
+  { id: 'software-engineering', label: 'Engineering', href: '#roles' },
+  { id: 'ui-design', label: 'Design', href: '#design' },
+];
+---
+
+<BaseLayout title="Cheat sheets" description="A quick reference for every course: what to remember, mistakes to avoid and code, grouped by technology.">
+  <PageHero
+    eyebrow="Web · Back end · Engineering · Design"
+    title={['Cheat sheets.', 'Every course, in short.']}
+    actions={[{ href: '#list', label: 'See all cheat sheets' }, { href: '/courses/', label: 'Browse the courses' }]}
+    note="Taken from the lessons themselves."
+    stats={[{ value: sheets, label: 'cheat sheets' }, { value: covered, label: 'lessons covered' }, { value: cast.length, label: 'groups' }]}
+    cast={cast}
+    block="#0d93a8"
+  >
+    What to remember, the mistakes to avoid and a piece of code, lesson by lesson. Pick a technology.
+  </PageHero>
+
+  <div class="panels sheets-list">
+    <div class="container-page pt-6 pb-12" id="list">
+      <CourseList bridge grouped count={false} layout="tiles" sheets />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* a shade more grey than elsewhere, so the tiles stand out on the white page (as on the home page) */
+  .sheets-list { --bg-elev: #f2f4f9; --bg-soft: #e8ecf7; }
+</style>

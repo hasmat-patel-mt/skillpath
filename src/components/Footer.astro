@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
+import mascot from '../assets/brand/logo.webp';
 import { getModules } from '../lib/lessons';
 import { SITE_NAME, SITE_TAGLINE } from '../data/site';
 import { TRACKS } from '../data/tracks';
@@ -10,7 +12,7 @@ const modules = await getModules();
 const featured = ['from-html', 'wordpress', 'react'].map((id) => TRACKS.find((t) => t.id === id)!);
 
 const columns = [
-  { title: 'Courses', links: [['All courses', '/courses/'], ['AI Courses', '/ai-courses/'], ...featured.map((t) => [t.title, `/courses/${t.id}/`]), ['English practice', '/english/']] },
+  { title: 'Courses', links: [['All courses', '/courses/'], ['AI Courses', '/ai-courses/'], ['Cheat sheets', '/cheatsheets/'], ...featured.map((t) => [t.title, `/courses/${t.id}/`]), ['English practice', '/english/']] },
   { title: 'Astro course', links: [['All lessons', '/lessons/'], ['Cheat sheet', '/cheatsheet/'], ['Questions & answers', '/qa/'], ...modules.filter((m) => m.lessons.length).map((m) => [m.title, `/lessons/${m.lessons[0].id}/`])] },
   { title: 'Documentation', links: [['Astro', 'https://docs.astro.build'], ['Sanity', 'https://www.sanity.io/docs'], ['Tailwind CSS', 'https://tailwindcss.com/docs']] },
 ];
@@ -19,7 +21,7 @@ const columns = [
 <footer class="site-footer">
   <div class="container-page footer__top">
     <div class="footer__intro">
-      <p class="footer__line">Learn it, build it, then explain it.</p>
+      <p class="footer__line">Learn it, build it, then <span class="footer__marked">explain it.<svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8.5C22 3.5 41 10 60 6.500s39-5 58 0" /></svg></span></p>
       <p class="footer__about">{SITE_TAGLINE}</p>
     </div>
     {columns.map((c) => (
@@ -37,14 +39,30 @@ const columns = [
         </ul>
       </nav>
     ))}
-    <div class="footer__clock" hidden>
-      <p>It's <time data-clock></time> where you are.</p>
-      <p>Time for one short lesson?</p>
-    </div>
   </div>
 
-  <!-- the site name, always exactly as wide as the page -->
-  <div class="container-page">
+  <div class="container-page footer__sign">
+    <!-- the mascot and a note from it, drawn like doodles -->
+    <div class="footer__friend">
+      <svg class="footer__trail" viewBox="0 0 400 90" aria-hidden="true">
+        <path class="dashed" d="M6 72C52 40 92 84 138 62s46-52 92-44 42 46 90 40 46-22 70-30" />
+        <path d="M22 66V30l24 8-24 9" />
+      </svg>
+      <div class="footer__bubble">
+        <p class="footer__clock" hidden>It's <time data-clock></time>.</p>
+        <p>Time for one short lesson?</p>
+        <a href="/courses/from-html/">Start one<Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
+      </div>
+      <svg class="footer__arrow" viewBox="0 0 80 50" aria-hidden="true"><path d="M4 12c20-10 38-6 40 6s-14 16-15 6 22-18 46 6" /><path d="M63 31l12 1-2-12" /></svg>
+      <div class="footer__mascot">
+        <Image src={mascot} alt="" width={384} height={384} />
+        <svg class="footer__spark footer__spark--a" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 6 3 9 10 10-7 1-9 4-10 10-1-6-3-9-10-10 7-1 9-4 10-10Z" /></svg>
+        <svg class="footer__spark footer__spark--b" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 6 3 9 10 10-7 1-9 4-10 10-1-6-3-9-10-10 7-1 9-4 10-10Z" /></svg>
+        <svg class="footer__spark footer__spark--c" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 9l-3-6M15 8V1M25 9l3-6" /></svg>
+      </div>
+    </div>
+
+    <!-- the site name, always exactly as wide as the page -->
     <svg class="footer__word" viewBox="0 0 1000 124" aria-hidden="true">
       <text x="0" y="121" textLength="1000" lengthAdjust="spacingAndGlyphs">{SITE_NAME}</text>
     </svg>
@@ -57,6 +75,7 @@ const columns = [
 </footer>
 
 <script>
+  // the visitor's own time, in the mascot's note
   const clock = document.querySelector<HTMLElement>('.footer__clock');
   if (clock) {
     const time = clock.querySelector<HTMLTimeElement>('[data-clock]')!;

@@ -26,9 +26,13 @@ interface Props {
   count?: boolean;
   /** Full cards, or compact tiles: the character as an icon, the name and one line about the course. */
   layout?: 'cards' | 'tiles';
+  /** List the courses' cheat sheets: the links lead there, and the search leaves lessons out. */
+  sheets?: boolean;
 }
-const { bridge = false, grouped = false, kind = 'all', tabs = false, count = true, layout = 'cards' } = Astro.props;
+const { bridge = false, grouped = false, kind = 'all', tabs = false, count = true, layout = 'cards', sheets = false } = Astro.props;
 const tiles = layout === 'tiles';
+const noun = sheets ? 'cheat sheet' : 'course';
+const find = sheets ? 'Find a cheat sheet' : 'Find a course or lesson';
 
 // Courses are named by the last part of their address.
 const GROUPS = [
@@ -45,37 +49,37 @@ const meta = (list: typeof lessons | Awaited<ReturnType<typeof getTracks>>[numbe
   `${list.length} lessons · about ${approxMinutes(list)} minutes`;
 
 const all = [
-  { title: 'Astro', summary: 'Build fast websites: components, routing, content collections, islands and deployment.', meta: meta(lessons), href: '/astro/', ids: lessons.map((l) => l.id) },
-  { title: 'English practice', summary: 'Daily practice in speaking, writing, listening, grammar, reading, words, interviews and IELTS.', meta: '13 practice sections · a 1-year plan', href: '/english/', ids: undefined },
-  ...tracks.map((t) => ({ title: t.title, summary: t.summary, meta: meta(t.lessons), href: `/courses/${t.id}/`, ids: t.lessons.map((l) => l.id) })),
+  { id: 'astro', title: 'Astro', summary: 'Build fast websites: components, routing, content collections, islands and deployment.', meta: meta(lessons), href: sheets ? '/cheatsheet/' : '/astro/', ids: lessons.map((l) => l.id) },
+  // English practice has no cheat sheet
+  ...(sheets ? [] : [{ id: 'english', title: 'English practice', summary: 'Daily practice in speaking, writing, listening, grammar, reading, words, interviews and IELTS.', meta: '13 practice sections · a 1-year plan', href: '/english/', ids: undefined }]),
+  ...tracks.map((t) => ({ id: t.id as string, title: t.title, summary: t.summary, meta: meta(t.lessons), href: sheets ? `/courses/${t.id}/cheatsheet/` : `/courses/${t.id}/`, ids: t.lessons.map((l) => l.id) })),
 ];
 type Course = (typeof all)[number];
 
-const slug = (href: string) => href.split('/').filter(Boolean).pop()!;
 const pick = (which: 'all' | 'ai' | 'other'): Course[] =>
-  which === 'ai' ? AI_COURSES.map((id) => all.find((c) => slug(c.href) === id)).filter((c) => c !== undefined)
-  : which === 'other' ? all.filter((c) => !AI_COURSES.includes(slug(c.href)))
+  which === 'ai' ? AI_COURSES.map((id) => all.find((c) => c.id === id)).filter((c) => c !== undefined)
+  : which === 'other' ? all.filter((c) => !AI_COURSES.includes(c.id))
   : all;
 
 const flat = (list: Course[]) => [{ id: 'all', chip: '', title: '', text: '', list }];
 const byGroup = (courses: Course[]) => {
-  const groups = GROUPS.map((g) => ({ ...g, list: g.courses.map((id) => courses.find((c) => slug(c.href) === id)).filter((c) => c !== undefined) })).filter((g) => g.list.length > 0);
+  const groups = GROUPS.map((g) => ({ ...g, list: g.courses.map((id) => courses.find((c) => c.id === id)).filter((c) => c !== undefined) })).filter((g) => g.list.length > 0);
   // A course added later and not yet put in a group still shows.
-  const rest = courses.filter((c) => !GROUPS.some((g) => g.courses.includes(slug(c.href))));
+  const rest = courses.filter((c) => !GROUPS.some((g) => g.courses.includes(c.id)));
   if (rest.length) groups.push({ id: 'more', chip: 'More', title: 'More courses', text: '', courses: [], list: rest });
   return groups;
 };
 
-const emptyHint = (other: string) => `No course matches. Try a shorter word, or look under ${other}.`;
+const emptyHint = (other: string) => `No ${noun} matches. Try a shorter word, or look under ${other}.`;
 const first = tabs ? pick('other') : pick(kind);
 const panels = [
-  { id: 'courses', label: 'Courses', empty: kind === 'all' && !tabs ? 'No course matches. Try a shorter word.' : emptyHint('AI Courses'), groups: grouped ? byGroup(first) : flat(first) },
+  { id: 'courses', label: 'Courses', empty: kind === 'all' && !tabs ? `No ${noun} matches. Try a shorter word.` : emptyHint('AI Courses'), groups: grouped ? byGroup(first) : flat(first) },
   ...(tabs ? [{ id: 'ai', label: 'AI Courses', empty: emptyHint('Courses'), groups: flat(pick('ai')) }] : []),
 ];
 const chips = grouped ? panels[0].groups : [];
 ---
 
-<div class:list={['browser', { 'browser--quiet': !count, 'browser--tiles': tiles }]} data-browser>
+<div class:list={['browser', { 'browser--quiet': !count, 'browser--tiles': tiles }]} data-browser data-noun={noun} data-lessons={sheets ? 'off' : undefined}>
   {grouped && (
     <div class:list={['browser__bar', { 'browser__bar--solo': !tabs }]}>
       {tabs && (
@@ -85,7 +89,7 @@ const chips = grouped ? panels[0].groups : [];
               <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? undefined : -1}>{p.label}</button>
             ))}
           </div>
-          <input type="search" class="browser__search" aria-label="Find a course or lesson" placeholder="Find a course or lesson" autocomplete="off" />
+          <input type="search" class="browser__search" aria-label={find} placeholder={find} autocomplete="off" />
         </div>
       )}
       <div class="browser__row browser__filters">
@@ -93,12 +97,12 @@ const chips = grouped ? panels[0].groups : [];
           <button type="button" data-group="all" aria-pressed="true">All</button>
           {chips.map((g) => <button type="button" data-group={g.id} aria-pressed="false">{g.chip}</button>)}
         </div>
-        {tabs && <p class="browser__count" aria-live="polite">{first.length} courses</p>}
+        {tabs && <p class="browser__count" aria-live="polite">{first.length} {noun}s</p>}
       </div>
       {!tabs && (
         <div class="browser__row browser__find">
-          <p class="browser__count" aria-live="polite">{first.length} courses</p>
-          <input type="search" class="browser__search" aria-label="Find a course or lesson" placeholder="Find a course or lesson" autocomplete="off" />
+          <p class="browser__count" aria-live="polite">{first.length} {noun}s</p>
+          <input type="search" class="browser__search" aria-label={find} placeholder={find} autocomplete="off" />
         </div>
       )}
     </div>
@@ -122,7 +126,7 @@ const chips = grouped ? panels[0].groups : [];
             )}
             <ul class="courses">
               {g.list.map((c) => {
-                const character = characterFor(slug(c.href));
+                const character = characterFor(c.id);
                 if (tiles) return (
                 <li class="courses__card tile">
                   <a href={c.href} class="tile__link">
@@ -148,11 +152,11 @@ const chips = grouped ? panels[0].groups : [];
                   <Title>{c.title}</Title>
                   <p>{c.summary}</p>
                   <p class="courses__meta">{c.meta}</p>
-                  {OUTLOOK[slug(c.href)] && (
+                  {OUTLOOK[c.id] && (
                     <div class="courses__outlook">
                       <span>Demand outlook</span>
-                      <Rating year={2027} score={OUTLOOK[slug(c.href)].y2027} />
-                      <Rating year={2028} score={OUTLOOK[slug(c.href)].y2028} />
+                      <Rating year={2027} score={OUTLOOK[c.id].y2027} />
+                      <Rating year={2028} score={OUTLOOK[c.id].y2028} />
                     </div>
                   )}
                   {c.ids && <ProgressBar total={c.ids.length} ids={c.ids} label="Your progress" unit=" complete" />}
@@ -228,6 +232,7 @@ const chips = grouped ? panels[0].groups : [];
 
     // A lesson matches when every word starts a word in its title, description or course name.
     const findLessons = async (courses: number) => {
+      if (root.dataset.lessons === 'off') return;
       const query = search.value.trim().toLowerCase();
       const rows = query.length < 2 ? [] : await load();
       if (search.value.trim().toLowerCase() !== query) return; // more was typed meanwhile
@@ -255,7 +260,7 @@ const chips = grouped ? panels[0].groups : [];
         count.textContent = tab ? `A course matches under ${tab.textContent}.` : 'No course matches. See the lessons below.';
       }
     };
-    search.addEventListener('focus', load, { once: true });
+    if (root.dataset.lessons !== 'off') search.addEventListener('focus', load, { once: true });
     jump.addEventListener('click', () => results.scrollIntoView());
     more.addEventListener('click', () => {
       const shown = limit;
@@ -283,7 +288,7 @@ const chips = grouped ? panels[0].groups : [];
       });
       chipBar.hidden = !filtering;
       count.toggleAttribute('data-none', found === 0);
-      count.textContent = found ? `${found} ${found === 1 ? 'course' : 'courses'}`
+      count.textContent = found ? `${found} ${root.dataset.noun}${found === 1 ? '' : 's'}`
         : filtering && group !== 'all' ? 'No match here. Try “All”.'
         : panel.dataset.empty!;
       void findLessons(found);

@@ -1,0 +1,163 @@
+---
+/**
+ * The "Cheat sheet" tab of a course: for each lesson, what to remember, the mistakes to avoid and a
+ * piece of code, all taken from the lesson itself.
+ */
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { byModule, notesFor } from '../../../lib/course-notes';
+import { getTracks } from '../../../lib/tracks';
+
+export async function getStaticPaths() {
+  return (await getTracks()).map((track) => ({ params: { track: track.id }, props: { track } }));
+}
+
+const { track } = Astro.props;
+const notes = new Map(await Promise.all(track.lessons.map(async (l) => [l.id, await notesFor(l)] as const)));
+const has = (id: string) => {
+  const n = notes.get(id)!;
+  return Boolean(n.remember || n.avoid || n.code);
+};
+const groups = byModule(track.lessons).map((g) => ({ ...g, lessons: g.lessons.filter((l) => has(l.id)) })).filter((g) => g.lessons.length);
+const count = groups.reduce((sum, g) => sum + g.lessons.length, 0);
+---
+
+<BaseLayout title={`${track.title} cheat sheet`} description={`A quick reference for the ${track.title} course: what to remember, mistakes to avoid and code, lesson by lesson.`}>
+  <div class="container-page tab-page">
+    <header class="tab-page__head">
+      <h1>{track.title} cheat sheet</h1>
+      <p>What to remember, the mistakes to avoid and a piece of code, lesson by lesson. Taken from the lessons themselves.</p>
+    </header>
+
+    <div class="sheet-bar">
+      <label class="sheet-search">
+        <Icon name="iconoir:search" aria-hidden="true" />
+        <span class="sr-only">Filter the cheat sheet</span>
+        <input type="search" id="sheet-filter" placeholder="Filter by word" autocomplete="off" />
+      </label>
+      <p id="sheet-count" aria-live="polite">{count} lessons</p>
+    </div>
+
+    {groups.length > 1 && groups[0].name && (
+      <nav aria-label="Modules" class="sheet-jump">
+        {groups.map((g) => <a href={`#${g.id}`}>{g.name}</a>)}
+      </nav>
+    )}
+
+    {groups.map((g) => (
+      <section class="sheet-group" aria-labelledby={g.name ? g.id : undefined}>
+        {g.name && <h2 id={g.id}>{g.name}</h2>}
+        {g.lessons.map((lesson) => {
+          const n = notes.get(lesson.id)!;
+          return (
+            <article class="sheet-card">
+              <header>
+                <span class="sheet-number">{track.lessons.indexOf(lesson) + 1}</span>
+                <h3><a href={`/courses/${lesson.id}/`}>{lesson.data.title}</a></h3>
+              </header>
+              {(n.remember || n.avoid) && (
+                <div class:list={['sheet-columns', { 'sheet-columns--one': !n.remember || !n.avoid }]}>
+                  {n.remember && (
+                    <div class="sheet-part">
+                      <p class="sheet-label"><Icon name="iconoir:check" aria-hidden="true" />Remember</p>
+                      <Fragment set:html={n.remember} />
+                    </div>
+                  )}
+                  {n.avoid && (
+                    <div class="sheet-part sheet-part--avoid">
+                      <p class="sheet-label"><Icon name="iconoir:warning-triangle" aria-hidden="true" />Avoid</p>
+                      <Fragment set:html={n.avoid} />
+                    </div>
+                  )}
+                </div>
+              )}
+              {n.code && (
+                <div class="sheet-code">
+                  <button type="button" class="sheet-copy" hidden><Icon name="iconoir:copy" aria-hidden="true" /><span>Copy</span></button>
+                  <Fragment set:html={n.code} />
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </section>
+    ))}
+
+    <p class="sheet-empty" id="sheet-empty" hidden>Nothing matches. Try a shorter word.</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('#sheet-filter')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('.sheet-card')];
+  const groups = [...document.querySelectorAll<HTMLElement>('.sheet-group')];
+  const count = document.querySelector<HTMLElement>('#sheet-count')!;
+  const empty = document.querySelector<HTMLElement>('#sheet-empty')!;
+
+  input.addEventListener('input', () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    cards.forEach((card) => {
+      const text = card.textContent!.toLowerCase();
+      card.hidden = !words.every((word) => text.includes(word));
+      if (!card.hidden) shown++;
+    });
+    groups.forEach((group) => (group.hidden = !group.querySelector('.sheet-card:not([hidden])')));
+    count.textContent = `${shown} ${shown === 1 ? 'lesson' : 'lessons'}`;
+    empty.hidden = shown > 0;
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.sheet-copy').forEach((button) => {
+    const label = button.querySelector('span')!;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.parentElement!.querySelector('pre')!.textContent ?? '');
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => (label.textContent = 'Copy'), 1800);
+    });
+  });
+</script>
+
+<style>
+  .sheet-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-bottom: 1.25rem; }
+  .sheet-search { position: relative; display: flex; flex: 1 1 16rem; max-width: 28rem; align-items: center; }
+  .sheet-search :global(svg) { position: absolute; left: 0.9rem; color: var(--ink-faint); pointer-events: none; }
+  .sheet-search input { width: 100%; min-height: 2.75rem; padding: 0.5rem 1rem 0.5rem 2.5rem; border: 1px solid var(--line-input); border-radius: var(--radius-full); background: var(--bg); color: var(--ink); }
+  #sheet-count { color: var(--ink-faint); font-size: 0.875rem; }
+  .sheet-jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .sheet-jump a { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0.3rem 0.85rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+  .sheet-jump a:hover { border-color: var(--brand); color: var(--ink); }
+  .sheet-group h2 { margin: 2rem 0 1rem; scroll-margin-top: 6rem; font-size: 1.35rem; }
+  .sheet-group[hidden], .sheet-card[hidden] { display: none; }
+  .sheet-card { margin-bottom: 1rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-elev); }
+  .sheet-card header { display: flex; align-items: center; gap: 0.75rem; }
+  .sheet-number { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius); background: var(--brand-soft); color: var(--brand-strong); font-weight: 700; }
+  .sheet-card h3 { margin: 0; font-size: 1.1rem; line-height: 1.35; }
+  .sheet-card h3 a { color: var(--ink); text-decoration: none; }
+  .sheet-card h3 a:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+  .sheet-columns { display: grid; gap: 1rem; margin-top: 1rem; }
+  @media (min-width: 900px) {
+    .sheet-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .sheet-columns--one { grid-template-columns: minmax(0, 1fr); }
+  }
+  .sheet-part { min-width: 0; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink-soft); font-size: 0.92rem; overflow-wrap: anywhere; }
+  .sheet-label { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; color: var(--good); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .sheet-part--avoid .sheet-label { color: var(--bad); }
+  .sheet-part :global(ul) { margin: 0; padding-left: 1.1rem; list-style: disc; }
+  .sheet-part :global(li + li) { margin-top: 0.35rem; }
+  .sheet-part :global(table) { width: 100%; border-collapse: collapse; }
+  .sheet-part :global(th), .sheet-part :global(td) { padding: 0.4rem 0.6rem 0.4rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .sheet-part :global(tr:last-child td) { border-bottom: 0; }
+  .sheet-part :global(th) { color: var(--ink); }
+  .sheet-part :global(code) { font-family: var(--font-mono); font-size: 0.86em; }
+  .sheet-code { position: relative; margin-top: 1rem; }
+  .sheet-code :global(pre) { max-height: 24rem; margin: 0; padding: 0.9rem 1.1rem; overflow: auto; border-radius: var(--radius); background: var(--code-bg) !important; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.65; }
+  .sheet-copy { position: absolute; top: 0.5rem; right: 0.6rem; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2rem; padding: 0.25rem 0.7rem; border: 1px solid #ffffff40; border-radius: var(--radius-sm); background: #011627e6; color: #d6deeb; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+  .sheet-copy[hidden] { display: none; }
+  .sheet-empty { padding: 3rem 1rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); color: var(--ink-soft); text-align: center; }
+  .sheet-empty[hidden] { display: none; }
+</style>

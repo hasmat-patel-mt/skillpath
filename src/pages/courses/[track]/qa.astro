@@ -1,0 +1,99 @@
+---
+/**
+ * The "Q&A" tab of a course: every quiz and self-check question with its answer, lesson by lesson.
+ * Built from the lessons.
+ */
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { byModule, notesFor } from '../../../lib/course-notes';
+import { getTracks } from '../../../lib/tracks';
+
+export async function getStaticPaths() {
+  return (await getTracks()).map((track) => ({ params: { track: track.id }, props: { track } }));
+}
+
+const { track } = Astro.props;
+// a quiz answer is plain text; a self-check answer is already HTML
+const questions = new Map(
+  await Promise.all(
+    track.lessons.map(async (lesson) => {
+      const quiz = lesson.data.quiz.map((q) => ({ question: q.question, answer: q.options[q.answer], explain: q.explain, html: false }));
+      const checks = (await notesFor(lesson)).checks.map((c) => ({ ...c, explain: undefined, html: true }));
+      return [lesson.id, [...quiz, ...checks]] as const;
+    }),
+  ),
+);
+const groups = byModule(track.lessons).map((g) => ({ ...g, lessons: g.lessons.filter((l) => questions.get(l.id)!.length) })).filter((g) => g.lessons.length);
+const total = [...questions.values()].reduce((sum, list) => sum + list.length, 0);
+---
+
+<BaseLayout title={`${track.title} questions and answers`} description={`${total} questions from the ${track.title} course, with their answers.`}>
+  <div class="container-page tab-page">
+    <header class="tab-page__head">
+      <h1>{track.title} questions and answers</h1>
+      <p>{total} {total === 1 ? 'question' : 'questions'} from the lessons. Try to answer each one before you open it.</p>
+      <button type="button" class="btn btn-ghost" data-qa-all aria-pressed="false" hidden>Show all answers</button>
+    </header>
+
+    {groups.length > 1 && groups[0].name && (
+      <nav aria-label="Modules" class="qa-jump">
+        {groups.map((g) => <a href={`#${g.id}`}>{g.name}</a>)}
+      </nav>
+    )}
+
+    {groups.map((g) => (
+      <section class="qa-group" aria-labelledby={g.name ? g.id : undefined}>
+        {g.name && <h2 id={g.id}>{g.name}</h2>}
+        {g.lessons.map((lesson) => (
+          <section class="qa-lesson">
+            <h3><a href={`/courses/${lesson.id}/`}>{track.lessons.indexOf(lesson) + 1}. {lesson.data.title}</a></h3>
+            {questions.get(lesson.id)!.map((q) => (
+              <details class="qa-item">
+                <summary>
+                  {q.html ? <span set:html={q.question} /> : <span>{q.question}</span>}
+                  <Icon name="iconoir:plus" aria-hidden="true" />
+                </summary>
+                {q.html ? <div class="qa-answer" set:html={q.answer} /> : <p class="qa-answer">{q.answer}</p>}
+                {q.explain && <p class="qa-explain">{q.explain}</p>}
+              </details>
+            ))}
+          </section>
+        ))}
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-qa-all]')!;
+  const items = document.querySelectorAll<HTMLDetailsElement>('.qa-item');
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-pressed') !== 'true';
+    items.forEach((d) => (d.open = open));
+    button.setAttribute('aria-pressed', String(open));
+    button.textContent = open ? 'Hide all answers' : 'Show all answers';
+  });
+</script>
+
+<style>
+  .qa-jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .qa-jump a { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0.3rem 0.85rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+  .qa-jump a:hover { border-color: var(--brand); color: var(--ink); }
+  .qa-group h2 { margin: 2rem 0 0.5rem; scroll-margin-top: 6rem; font-size: 1.35rem; }
+  .qa-lesson { margin-top: 1.5rem; }
+  .qa-lesson h3 { margin: 0 0 0.25rem; font-size: 1.05rem; }
+  .qa-lesson h3 a { color: var(--brand); text-decoration: none; }
+  .qa-lesson h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .qa-item { border-bottom: 1px solid var(--line); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 0.85rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary > span { min-width: 0; overflow-wrap: anywhere; }
+  summary :global(svg) { flex: none; color: var(--brand); transition: transform 0.2s; }
+  .qa-item[open] summary :global(svg) { transform: rotate(45deg); }
+  .qa-answer { margin: 0 0 0.6rem; padding: 0.7rem 1rem; border-radius: var(--radius-sm); background: var(--good-soft); font-weight: 600; overflow-wrap: anywhere; }
+  .qa-answer :global(pre) { overflow-x: auto; }
+  .qa-answer :global(code) { font-family: var(--font-mono); font-size: 0.88em; }
+  .qa-explain { margin: 0 0 0.9rem; color: var(--ink-soft); }
+  @media (prefers-reduced-motion: reduce) { summary :global(svg) { transition: none; } }
+</style>

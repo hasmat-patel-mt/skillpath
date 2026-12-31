@@ -31,7 +31,10 @@ const stageCount = 1 + PATHS.reduce((sum, path) => sum + path.stages.length, 0);
       <nav class="course-hero__crumbs" aria-label="Breadcrumb"><a href="/courses/">All courses</a></nav>
       <h1>From HTML developer to engineer</h1>
       <p class="course-hero__text">Learn to program first, then pick one role and grow from beginner to expert. For new and senior HTML developers alike.</p>
-      <a href="#start" class="course-hero__start"><span>Start step 1</span> <Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
+      <div class="course-hero__actions">
+        <a href="#start" class="course-hero__start"><span>Start step 1</span> <Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
+        <a href="/courses/" class="course-hero__more">See all courses</a>
+      </div>
       <dl class="course-hero__stats">
         <div><dt>roles to choose from</dt><dd>{PATHS.length}</dd></div>
         <div><dt>stages</dt><dd>{stageCount}</dd></div>

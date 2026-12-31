@@ -4,6 +4,7 @@ import logo from '../assets/brand/logo.webp';
 import { getSortedLessons } from '../lib/lessons';
 import { SITE_NAME } from '../data/site';
 import { AI_COURSES } from '../data/ai-courses';
+import { TRACKS } from '../data/tracks';
 
 const lessons = await getSortedLessons();
 const path = Astro.url.pathname;
@@ -11,12 +12,14 @@ const path = Astro.url.pathname;
 const [word, label] = SITE_NAME.split(' ');
 const [first, ...others] = word.split(/(?=[A-Z])/);
 
+// `short` is what a narrow phone shows, so the four still fit beside the logo
 const links = [
   { href: '/', label: 'Home' },
   { href: '/courses/', label: 'Courses' },
-  { href: '/ai-courses/', label: 'AI Courses' },
+  { href: '/ai-courses/', label: 'AI Courses', short: 'AI' },
+  { href: '/cheatsheets/', label: 'Cheat sheets', short: 'Sheets' },
 ];
-// The Astro course's own menu, shown under the header on its pages.
+// Each course has its own menu under the header, with the same four tabs. Astro's pages have their own addresses.
 const astroLinks = [
   { href: '/astro/', label: 'Overview' },
   { href: '/lessons/', label: 'Lessons' },
@@ -24,10 +27,26 @@ const astroLinks = [
   { href: '/qa/', label: 'Q&A' },
 ];
 const inAstro = astroLinks.some((l) => path.startsWith(l.href));
+const [, courseId, page] = path.match(/^\/courses\/([^/]+)\/(?:([^/]+)\/)?/) ?? [];
+const course = TRACKS.find((t) => t.id === courseId);
+const courseBase = `/courses/${courseId}/`;
+// a lesson page counts as part of "Lessons"
+const tabs = inAstro ? astroLinks.map((l) => ({ ...l, active: path.startsWith(l.href) }))
+  : course ? [
+    { href: courseBase, label: 'Overview', active: !page },
+    { href: `${courseBase}lessons/`, label: 'Lessons', active: Boolean(page) && page !== 'cheatsheet' && page !== 'qa' },
+    { href: `${courseBase}cheatsheet/`, label: 'Cheat sheet', active: page === 'cheatsheet' },
+    { href: `${courseBase}qa/`, label: 'Q&A', active: page === 'qa' },
+  ]
+  : [];
 // Astro and English are courses, so their pages count as part of Courses.
 const inAi = path.startsWith('/ai-courses/') || AI_COURSES.some((id) => path.startsWith(`/courses/${id}/`));
+// a cheat sheet, the list or any course's own, belongs to "Cheat sheets"
+const onSheet = /^\/(cheatsheets?|courses\/[^/]+\/cheatsheet)\//.test(path);
 const isActive = (href: string) =>
-  href === '/' ? path === '/'
+  href === '/cheatsheets/' ? onSheet
+  : onSheet ? false
+  : href === '/' ? path === '/'
   : href === '/ai-courses/' ? inAi
   : (path.startsWith(href) && !inAi) || inAstro || path.startsWith('/english/');
 ---
@@ -42,7 +61,7 @@ const isActive = (href: string) =>
       </span>
     </a>
 
-    <nav aria-label="Main" class="flex items-center max-sm:ml-auto sm:gap-1 md:absolute md:left-1/2 md:-translate-x-1/2">
+    <nav aria-label="Main" class="flex items-center max-sm:ml-auto sm:gap-1 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
       {
         links.map((l) => (
           <a
@@ -55,7 +74,7 @@ const isActive = (href: string) =>
               isActive(l.href) ? 'text-brand' : 'text-ink',
             ]}
           >
-            {l.label}
+            {l.short ? <Fragment><span class="sm:hidden">{l.short}</span><span class="max-sm:hidden">{l.label}</span></Fragment> : l.label}
           </a>
         ))
       }
@@ -66,7 +85,7 @@ const isActive = (href: string) =>
     )}
 
     {inAstro && (
-    <div class="ml-auto hidden items-center gap-3 sm:flex">
+    <div class="ml-auto hidden items-center gap-3 lg:flex">
       <a href="/lessons/" class="whitespace-nowrap rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink no-underline transition-colors hover:border-brand" title="Lessons completed">
         <span data-progress-count>0</span>/{lessons.length} done
       </a>
@@ -76,14 +95,14 @@ const isActive = (href: string) =>
   </div>
 </header>
 
-{inAstro && (
-  <nav aria-label="Astro course pages" class="border-b border-line bg-elev">
+{tabs.length > 0 && (
+  <nav aria-label={`${course?.title ?? 'Astro'} course pages`} class="course-tabs border-b border-line bg-elev">
     <div class="container-page flex gap-1 overflow-x-auto">
-      {astroLinks.map((l) => (
+      {tabs.map((l) => (
         <a
           href={l.href}
-          aria-current={path.startsWith(l.href) ? 'page' : undefined}
-          class:list={['whitespace-nowrap border-b-2 px-2.5 py-2 text-sm font-semibold no-underline hover:text-brand', path.startsWith(l.href) ? 'border-brand text-brand' : 'border-transparent text-ink-soft']}
+          aria-current={l.active ? 'page' : undefined}
+          class:list={['whitespace-nowrap border-b-2 px-2.5 py-2 text-sm font-semibold no-underline hover:text-brand', l.active ? 'border-brand text-brand' : 'border-transparent text-ink-soft']}
         >
           {l.label}
         </a>
@@ -95,7 +114,8 @@ const isActive = (href: string) =>
 <style>
   .header-cta { margin-left: auto; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.25rem; border-radius: var(--radius); background: var(--brand); color: #fff; font-size: 0.9rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
   .header-cta:hover { background: var(--brand-strong); }
-  @media (max-width: 640px) { .header-cta { display: none; } }
+  /* four menu items leave no room for the button on narrower screens; "Courses" goes to the same place */
+  @media (max-width: 1023px) { .header-cta { display: none; } }
   /* the graduate, drawn by tools/characters/render.mjs */
   .brand__mark { display: block; flex: none; width: 2.75rem; height: 2.75rem; transition: transform 0.2s ease; }
   .brand__mark :global(img) { width: 100%; height: 100%; object-fit: contain; }

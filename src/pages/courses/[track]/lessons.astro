@@ -1,0 +1,26 @@
+---
+/** The "Lessons" tab of a course: every lesson in order, with the reader's progress. */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProgressBar from '../../../components/ProgressBar.astro';
+import TrackList from '../../../components/TrackList.astro';
+import { approxMinutes } from '../../../lib/lessons';
+import { getTracks } from '../../../lib/tracks';
+
+export async function getStaticPaths() {
+  return (await getTracks()).map((track) => ({ params: { track: track.id }, props: { track } }));
+}
+
+const { track } = Astro.props;
+const ids = track.lessons.map((l) => l.id);
+---
+
+<BaseLayout title={`${track.title} lessons`} description={`All ${ids.length} lessons of the ${track.title} course, in order.`}>
+  <div class="container-page tab-page">
+    <header class="tab-page__head">
+      <h1>{track.title} lessons</h1>
+      <p>{ids.length} lessons · about {approxMinutes(track.lessons)} minutes of reading. Take them in order; your progress is saved in this browser.</p>
+    </header>
+    <div class="tab-page__progress"><ProgressBar total={ids.length} ids={ids} label="Your progress" unit=" complete" /></div>
+    <TrackList lessons={track.lessons} />
+  </div>
+</BaseLayout>
