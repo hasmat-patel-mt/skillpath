@@ -1,10 +1,13 @@
 ---
 /**
- * The "Cheat sheet" tab of a course: for each lesson, what to remember, the mistakes to avoid and a
- * piece of code, all taken from the lesson itself.
+ * The "Cheat sheet" tab of a course. A course with a file in src/data/sheets shows that hand-written,
+ * checked sheet. The others show, for each lesson, what to remember, the mistakes to avoid and a piece
+ * of code, all taken from the lesson itself.
  */
 import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SnippetSheet from '../../../components/SnippetSheet.astro';
+import type { Section } from '../../../data/cheatsheet';
 import { byModule, notesFor } from '../../../lib/course-notes';
 import { getTracks } from '../../../lib/tracks';
 
@@ -13,16 +16,28 @@ export async function getStaticPaths() {
 }
 
 const { track } = Astro.props;
-const notes = new Map(await Promise.all(track.lessons.map(async (l) => [l.id, await notesFor(l)] as const)));
+const written = import.meta.glob<{ sections: Section[]; intro: string; placeholder?: string }>('../../../data/sheets/*.ts', { eager: true });
+const sheet = written[`../../../data/sheets/${track.id}.ts`];
+const notes = new Map(sheet ? [] : await Promise.all(track.lessons.map(async (l) => [l.id, await notesFor(l)] as const)));
 const has = (id: string) => {
   const n = notes.get(id)!;
   return Boolean(n.remember || n.avoid || n.code);
 };
-const groups = byModule(track.lessons).map((g) => ({ ...g, lessons: g.lessons.filter((l) => has(l.id)) })).filter((g) => g.lessons.length);
+const groups = sheet ? [] : byModule(track.lessons).map((g) => ({ ...g, lessons: g.lessons.filter((l) => has(l.id)) })).filter((g) => g.lessons.length);
 const count = groups.reduce((sum, g) => sum + g.lessons.length, 0);
 ---
 
-<BaseLayout title={`${track.title} cheat sheet`} description={`A quick reference for the ${track.title} course: what to remember, mistakes to avoid and code, lesson by lesson.`}>
+<BaseLayout title={`${track.title} cheat sheet`} description={`A quick reference for the ${track.title} course: ${sheet ? 'checked snippets you can copy' : 'what to remember, mistakes to avoid and code, lesson by lesson'}.`}>
+  {sheet ? (
+    <SnippetSheet
+      title={`${track.title} cheat sheet`}
+      intro={sheet.intro}
+      sections={sheet.sections}
+      lessonBase={`/courses/${track.id}/`}
+      placeholder={sheet.placeholder}
+      inOrder
+    />
+  ) : (
   <div class="container-page tab-page">
     <header class="tab-page__head">
       <h1>{track.title} cheat sheet</h1>
@@ -85,16 +100,18 @@ const count = groups.reduce((sum, g) => sum + g.lessons.length, 0);
 
     <p class="sheet-empty" id="sheet-empty" hidden>Nothing matches. Try a shorter word.</p>
   </div>
+  )}
 </BaseLayout>
 
 <script>
-  const input = document.querySelector<HTMLInputElement>('#sheet-filter')!;
+  // a hand-written sheet brings its own script, and has no box of this name
+  const input = document.querySelector<HTMLInputElement>('#sheet-filter');
   const cards = [...document.querySelectorAll<HTMLElement>('.sheet-card')];
   const groups = [...document.querySelectorAll<HTMLElement>('.sheet-group')];
   const count = document.querySelector<HTMLElement>('#sheet-count')!;
   const empty = document.querySelector<HTMLElement>('#sheet-empty')!;
 
-  input.addEventListener('input', () => {
+  input?.addEventListener('input', () => {
     const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
     cards.forEach((card) => {

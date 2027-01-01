@@ -1,7 +1,21 @@
 // The snippets shown on /cheatsheet/.
 
 export type Item = { label: string; lang: string; code: string };
-export type Section = { id: string; title: string; lesson?: [string, string]; items: Item[] };
+export type Section = {
+  id: string;
+  title: string;
+  /** [address, title] of the lesson that teaches it. */
+  lesson?: [string, string];
+  /** [name, address] of the official page to read next. */
+  source?: [string, string];
+  /** An Iconoir name such as 'iconoir:cube'. */
+  icon?: string;
+  /** A sentence or two under the heading. Words between backticks show as code. */
+  note?: string;
+  /** A small comparison, for things that are easy to mix up. */
+  table?: { head: string[]; rows: string[][] };
+  items: Item[];
+};
 
 // Astro scans page source for the literal prerender export, so the snippets split it with '@@'.
 export const clean = (code: string) => code.replaceAll('@@', '');
