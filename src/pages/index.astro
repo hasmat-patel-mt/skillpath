@@ -1,9 +1,12 @@
 ---
 /** The site's front door: a heading beside a phone that changes as you scroll, then every course. */
 import { Icon } from 'astro-icon/components';
+import { renderBotijo } from 'botijo';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CourseList from '../components/CourseList.astro';
 import HeroArt from '../components/home/HeroArt.astro';
+import BotijoLanyardCta from '../components/home/BotijoLanyardCta.astro';
+import BotijoCrowd from '../components/home/BotijoCrowd.astro';
 import { getSortedLessons } from '../lib/lessons';
 import { getTracks } from '../lib/tracks';
 import '../styles/home.css';
@@ -12,6 +15,14 @@ import '../styles/home.css';
 const tracks = await getTracks();
 const courses = tracks.length + 2; // plus Astro and English practice, as in the course list
 const lessons = tracks.reduce((sum, t) => sum + t.lessons.length, 0) + (await getSortedLessons()).length;
+const botijoSpec = {
+  name: 'home-js',
+  shape: 'squircle' as const,
+  color: '#f59e0b',
+  eyes: 'block' as const,
+  state: 'idle' as const,
+};
+const startBotijo = renderBotijo({ ...botijoSpec, finish: 'fuzz', size: 28, animate: false });
 
 // the four steps of the scroll tour, in the same order as the phone's screens
 const steps = [
@@ -38,7 +49,7 @@ const steps = [
                 </h1>
                 <p class="v-hero__text v-line" style="--d:.35s">Short lessons with code you can copy and run, and quick quizzes to check yourself. Then practise speaking, writing and interview answers for real jobs.</p>
                 <div class="v-actions v-line" style="--d:.5s">
-                  <a href="/courses/from-html/" class="v-btn v-btn--white">Start with JavaScript<Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
+                  <a href="/courses/from-html/" class="v-btn v-btn--white"><span>Start with JavaScript</span><span class="v-btn__bot" aria-hidden="true" data-start-botijo data-botijo-name={botijoSpec.name} data-botijo-shape={botijoSpec.shape} data-botijo-color={botijoSpec.color} data-botijo-eyes={botijoSpec.eyes} data-botijo-state={botijoSpec.state} set:html={startBotijo} /><Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
                   <a href="#courses" class="v-btn">Browse all {courses} courses</a>
                 </div>
                 <p class="v-note v-line" style="--d:.6s">Free. No sign-up. Your progress is saved in this browser.</p>
@@ -74,6 +85,8 @@ const steps = [
       </div>
     </div>
   </div>
+  <BotijoLanyardCta />
+  <BotijoCrowd />
 </BaseLayout>
 
 <script>
@@ -198,4 +211,40 @@ const steps = [
     addEventListener('resize', fit);
     fit();
   }
+</script>
+
+<script>
+  import { mountBotijo, type BotijoOptions } from 'botijo';
+
+  document.querySelectorAll<HTMLAnchorElement>('.v-btn--white').forEach((button) => {
+    const slot = button.querySelector<HTMLElement>('[data-start-botijo]');
+    if (!slot) return;
+    const name = slot.dataset.botijoName?.trim() || 'home-js';
+    const shape = (slot.dataset.botijoShape as BotijoOptions['shape']) || 'squircle';
+    const color = slot.dataset.botijoColor || '#f59e0b';
+    const eyes = (slot.dataset.botijoEyes as BotijoOptions['eyes']) || 'block';
+    const baseState = (slot.dataset.botijoState as BotijoOptions['state']) || 'idle';
+    slot.replaceChildren();
+    const bot = mountBotijo(slot, {
+      name,
+      shape,
+      eyes,
+      state: baseState,
+      color,
+      finish: 'fuzz',
+      size: 28,
+      interactive: false,
+    });
+    const wake = () => {
+      bot.update({ state: 'happy' });
+      bot.play('hop');
+    };
+    const rest = () => {
+      bot.update({ state: baseState });
+    };
+    button.addEventListener('pointerenter', wake);
+    button.addEventListener('focus', wake);
+    button.addEventListener('pointerleave', rest);
+    button.addEventListener('blur', rest);
+  });
 </script>

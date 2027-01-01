@@ -5,6 +5,7 @@
  * The paragraph under the heading comes in as the slot.
  */
 import { Image } from 'astro:assets';
+import { renderBotijo } from 'botijo';
 import { characterFor } from '../data/characters';
 
 interface Props {
@@ -24,6 +25,13 @@ const members = cast.flatMap((member) => {
   const character = characterFor(member.id);
   return character ? [{ ...member, image: character.image }] : [];
 });
+const botijoSpec =
+  block.toLowerCase() === '#7457f0'
+    ? { name: 'hero-ai', shape: 'star' as const, color: '#7457f0', eyes: 'big' as const, state: 'thinking' as const }
+    : block.toLowerCase() === '#0d93a8'
+      ? { name: 'hero-sheets', shape: 'clover' as const, color: '#0d93a8', eyes: 'dot' as const, state: 'reading' as const }
+      : { name: 'hero-courses', shape: 'cloud' as const, color: block, eyes: 'oval' as const, state: 'searching' as const };
+const startBotijo = renderBotijo({ ...botijoSpec, finish: 'fuzz', size: 28, animate: false });
 ---
 
 <header class="lead-hero">
@@ -33,7 +41,26 @@ const members = cast.flatMap((member) => {
       <h1><span>{title[0]}</span> <span>{title[1]}</span></h1>
       <p class="lead-hero__text"><slot /></p>
       <div class="lead-hero__actions">
-        {actions.map((action, i) => <a href={action.href} class:list={['lead-hero__button', { 'lead-hero__button--main': i === 0 }]}>{action.label}</a>)}
+        {actions.map((action, i) => (
+          i === 0 ? (
+            <a href={action.href} class="lead-hero__button lead-hero__button--main">
+              <span>{action.label}</span>
+              <span
+                class="lead-hero__bot"
+                aria-hidden="true"
+                data-start-botijo
+                data-botijo-name={botijoSpec.name}
+                data-botijo-shape={botijoSpec.shape}
+                data-botijo-color={botijoSpec.color}
+                data-botijo-eyes={botijoSpec.eyes}
+                data-botijo-state={botijoSpec.state}
+                set:html={startBotijo}
+              />
+            </a>
+          ) : (
+            <a href={action.href} class="lead-hero__button">{action.label}</a>
+          )
+        ))}
       </div>
       {note && <p class="lead-hero__note">{note}</p>}
       <dl class="lead-hero__stats">
@@ -57,6 +84,42 @@ const members = cast.flatMap((member) => {
   </div>
 </header>
 
+<script>
+  import { mountBotijo, type BotijoOptions } from 'botijo';
+
+  document.querySelectorAll<HTMLAnchorElement>('.lead-hero__button--main').forEach((button) => {
+    const slot = button.querySelector<HTMLElement>('[data-start-botijo]');
+    if (!slot) return;
+    const name = slot.dataset.botijoName?.trim() || 'hero-courses';
+    const shape = slot.dataset.botijoShape as BotijoOptions['shape'];
+    const color = slot.dataset.botijoColor || '#2b5bff';
+    const eyes = slot.dataset.botijoEyes as BotijoOptions['eyes'];
+    const baseState = (slot.dataset.botijoState as BotijoOptions['state']) || 'searching';
+    slot.replaceChildren();
+    const bot = mountBotijo(slot, {
+      name,
+      shape,
+      eyes,
+      state: baseState,
+      color,
+      finish: 'fuzz',
+      size: 28,
+      interactive: false,
+    });
+    const wake = () => {
+      bot.update({ state: 'happy' });
+      bot.play('hop');
+    };
+    const rest = () => {
+      bot.update({ state: baseState });
+    };
+    button.addEventListener('pointerenter', wake);
+    button.addEventListener('focus', wake);
+    button.addEventListener('pointerleave', rest);
+    button.addEventListener('blur', rest);
+  });
+</script>
+
 <style>
   .lead-hero { padding-block: clamp(2.5rem, 5vw, 4.5rem); overflow: clip; background: linear-gradient(180deg, #0a0f2e, #0c1a63 65%, #132a90); color: #fff; }
   .lead-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 2.5rem 3rem; text-align: center; }
@@ -67,9 +130,15 @@ const members = cast.flatMap((member) => {
   .lead-hero__text { max-width: 34rem; margin: 1.25rem auto 0; color: #d5e0ff; font-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem); line-height: 1.5; }
   .lead-hero__text :global(a) { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
   .lead-hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.75rem; }
-  .lead-hero__button { display: inline-flex; align-items: center; min-height: 3rem; padding: 0.7rem 1.4rem; border: 1px solid #ffffff80; border-radius: 0.6rem; background: #0a0f2e99; color: #fff; font-weight: 600; text-decoration: none; }
-  .lead-hero__button--main { border-color: #fff; background: #fff; color: #0a0f2e; }
-  .lead-hero__button:hover { filter: brightness(0.92); }
+  .lead-hero__button { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0.75rem 1.4rem; border: 1px solid #ffffff4d; border-radius: var(--radius); background: #ffffff14; backdrop-filter: blur(6px); color: #fff; font-size: 0.95rem; font-weight: 700; line-height: 1; letter-spacing: -0.01em; text-decoration: none; cursor: pointer; transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+  .lead-hero__button:hover { background: #ffffff24; border-color: #ffffff99; color: #fff; transform: translateY(-1px); }
+  .lead-hero__button:active { transform: translateY(0); background: #ffffff2e; }
+  .lead-hero__button--main { border-color: #fff; background: #fff; backdrop-filter: none; color: #0a0f2e; box-shadow: 0 1px 2px #0004, 0 8px 24px -10px #0008; }
+  .lead-hero__button--main:has(.lead-hero__bot) { padding-block: 0.55rem; padding-left: 0.95rem; }
+  .lead-hero__button--main:hover { background: #eef2ff; border-color: #eef2ff; color: #0a0f2e; transform: translateY(-1px); box-shadow: 0 2px 6px #0004, 0 12px 28px -10px rgb(35 88 218 / 0.55); }
+  .lead-hero__button--main:active { transform: translateY(0); background: #dce4f7; border-color: #dce4f7; }
+  .lead-hero__bot { order: -1; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; line-height: 0; pointer-events: none; }
+  .lead-hero__bot :global(svg) { display: block; width: 1.75rem; height: 1.75rem; }
   .lead-hero a:focus-visible { outline: 3px solid #8fdcff; outline-offset: 3px; }
   .lead-hero__note { margin-top: 1rem; color: #b9c8f5; font-size: 0.9rem; }
   .lead-hero__stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 2.5rem; max-width: 34rem; margin: 1.5rem auto 0; padding-top: 1.25rem; border-top: 1px solid #ffffff21; }
@@ -108,6 +177,7 @@ const members = cast.flatMap((member) => {
   }
   @media (prefers-reduced-motion: reduce) {
     .lead-hero__cast li { animation: none; }
-    .lead-hero__cast a { transition: none; }
+    .lead-hero__cast a, .lead-hero__button { transition: none; }
+    .lead-hero__button:hover, .lead-hero__button:active, .lead-hero__button--main:hover, .lead-hero__button--main:active { transform: none; }
   }
 </style>

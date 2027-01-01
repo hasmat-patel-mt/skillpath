@@ -1,4 +1,5 @@
 /* English practice pages (/english/). Each page is a real route; this fills it in. */
+import { createMeter } from 'botijo/audio';
 import {
   START, SKILLS, DAILY, QUESTIONS, SPEAKING_PHRASES, WRITING_TOPICS, DICTATION,
   GRAMMAR, READING, WORDS, ROADMAP, LATER_PHASES, PROMPTS
@@ -278,8 +279,15 @@ pages.speaking = () => {
   /* recording stays in this browser tab; nothing is uploaded */
   const player = el('div');
   const note = el('p', { class: 'soft small', text: 'Your recording stays on this computer. It is deleted when you leave this page unless you save it.' });
-  let recorder = null, stream = null, clip = null;
-  const release = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+  let recorder = null, stream = null, clip = null, meter = null;
+  const setVoiceMeter = (state, level) =>
+    document.dispatchEvent(new CustomEvent('botijo:level', { detail: { state, level } }));
+  const release = () => {
+    if (meter) { meter.stop(); meter = null; }
+    setVoiceMeter('speaking', undefined);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  };
   onLeave(() => {
     if (recorder && recorder.state === 'recording') recorder.stop();
     release();
@@ -289,6 +297,12 @@ pages.speaking = () => {
     recordButton.disabled = true;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      try {
+        meter = createMeter(stream);
+        setVoiceMeter('listening', meter.level);
+      } catch {
+        // Keep recording working even if Web Audio metering is unavailable.
+      }
       const chunks = [];
       recorder = new MediaRecorder(stream);
       recorder.ondataavailable = e => chunks.push(e.data);

@@ -7,17 +7,20 @@ interface Props {
   lessons: TrackLesson[];
   currentId?: string;
   compact?: boolean;
+  /** Heading level for module titles (`role="heading" aria-level`). Defaults to 3 inside CourseLayout's h2. */
+  headingLevel?: 2 | 3;
 }
-const { lessons, currentId, compact = false } = Astro.props;
+const { lessons, currentId, compact = false, headingLevel = 3 } = Astro.props;
 
-// Long courses are shown module by module. The sidebar stays one list.
+// Group lessons by section when sections are defined.
 const groups: { name?: string; items: { l: TrackLesson; n: number }[] }[] = [];
 lessons.forEach((l, i) => {
-  const name = compact ? undefined : l.data.section;
+  const name = l.data.section;
   let group = groups.find((g) => g.name === name);
   if (!group) groups.push((group = { name, items: [] }));
   group.items.push({ l, n: i + 1 });
 });
+const hasSections = groups.some((g) => Boolean(g.name));
 
 // "Module 2: PHP and hooks" becomes a number badge and a title.
 const split = (name: string, i: number) => {
@@ -25,61 +28,379 @@ const split = (name: string, i: number) => {
   return { number: number ?? String(i + 1), title: title ?? name };
 };
 const minutes = (items: { l: TrackLesson }[]) => items.reduce((sum, { l }) => sum + l.data.minutes, 0);
+const showControls = !compact && hasSections && groups.length >= 2;
 ---
 
 {compact ? (
-  <ol class="space-y-0.5">
-    {lessons.map((l) => (
-      <li>
-        <a
-          href={`/courses/${l.id}/`}
-          aria-current={l.id === currentId ? 'page' : undefined}
-          class:list={[
-            'flex items-center gap-2.5 rounded-lg border-l-2 px-2.5 py-1.5 text-sm no-underline transition-colors',
-            l.id === currentId ? 'border-brand bg-brand-soft font-semibold text-ink' : 'border-transparent text-ink-soft hover:bg-soft hover:text-ink',
-          ]}
-        >
-          <span class="check" data-lesson-check={l.id} aria-hidden="true" />
-          <span>{l.data.title}</span>
-        </a>
-      </li>
-    ))}
-  </ol>
+  hasSections ? (
+    <div class="space-y-6">
+      {groups.map((g, gi) => {
+        const title = g.name ? split(g.name, gi).title : `Part ${gi + 1}`;
+        return (
+          <section data-module={`m${gi}`} aria-labelledby={`track-mod-${gi}`}>
+            <div class="mb-2 flex items-baseline justify-between gap-3">
+              <p id={`track-mod-${gi}`} class="text-xs font-semibold uppercase tracking-wider text-ink-faint">{title}</p>
+              <span class="tabular-nums text-xs font-semibold text-ink-faint" data-module-count={`m${gi}`} aria-label="Lessons completed in this module">0/{g.items.length}</span>
+            </div>
+            <ol class="space-y-0.5">
+              {g.items.map(({ l }) => (
+                <li>
+                  <a
+                    href={`/courses/${l.id}/`}
+                    aria-current={l.id === currentId ? 'page' : undefined}
+                    class:list={[
+                      'flex items-center gap-2.5 rounded-lg border-l-2 px-2.5 py-1.5 pointer-coarse:py-2.5 text-sm no-underline transition-colors',
+                      l.id === currentId ? 'border-brand bg-brand-soft font-semibold text-ink' : 'border-transparent text-ink-soft hover:bg-soft hover:text-ink',
+                    ]}
+                  >
+                    <span class="check" data-lesson-check={l.id} aria-hidden="true" />
+                    <span>{l.data.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
+    </div>
+  ) : (
+    <ol class="space-y-0.5">
+      {lessons.map((l) => (
+        <li>
+          <a
+            href={`/courses/${l.id}/`}
+            aria-current={l.id === currentId ? 'page' : undefined}
+            class:list={[
+              'flex items-center gap-2.5 rounded-lg border-l-2 px-2.5 py-1.5 pointer-coarse:py-2.5 text-sm no-underline transition-colors',
+              l.id === currentId ? 'border-brand bg-brand-soft font-semibold text-ink' : 'border-transparent text-ink-soft hover:bg-soft hover:text-ink',
+            ]}
+          >
+            <span class="check" data-lesson-check={l.id} aria-hidden="true" />
+            <span>{l.data.title}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  )
 ) : (
-  groups.map((g, gi) => {
-    const list = (
-      <ol class="lessons">
-        {g.items.map(({ l, n }) => (
-          <li>
-            <a href={`/courses/${l.id}/`} class="lesson">
-              <span class="check mt-1" data-lesson-check={l.id} aria-hidden="true" />
-              <span class="min-w-0 flex-1">
-                <span class="lesson__title">{n}. {l.data.title}</span>
-                <span class="mt-0.5 block text-sm text-ink-soft">{l.data.description}</span>
+  <div class="syllabus" data-track-syllabus>
+    {showControls && (
+      <div class="syllabus-bar" data-syllabus-controls hidden>
+        <p class="syllabus-bar__summary" data-syllabus-summary>{groups.length} modules</p>
+        <button type="button" class="syllabus-toggle" data-syllabus-toggle aria-pressed="false">
+          <Icon name="iconoir:expand" class="icon-expand" aria-hidden="true" />
+          <Icon name="iconoir:collapse" class="icon-collapse" aria-hidden="true" />
+          <span data-toggle-label>Expand all</span>
+        </button>
+      </div>
+    )}
+
+    {groups.map((g, gi) => {
+      const list = (
+        <ol class="lessons">
+          {g.items.map(({ l, n }) => (
+            <li>
+              <a href={`/courses/${l.id}/`} class="lesson" data-lesson-id={l.id}>
+                <span class="check mt-1" data-lesson-check={l.id} aria-hidden="true" />
+                <span class="lesson__body">
+                  <span class="lesson__head">
+                    <span class="lesson__title">{n}. {l.data.title}</span>
+                    <span class="lesson__next" data-next-badge hidden>Next up</span>
+                  </span>
+                  <span class="lesson__desc">{l.data.description}</span>
+                  <span class="lesson__meta lesson__meta--mobile">
+                    <span class="lesson__effort"><Icon name="iconoir:clock" aria-hidden="true" />{l.data.minutes} min read</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{l.data.level}</span>
+                  </span>
+                </span>
+                <span class="lesson__meta lesson__meta--desktop">
+                  <span class="lesson__effort"><Icon name="iconoir:clock" aria-hidden="true" />{l.data.minutes} min read</span>
+                  <span class="lesson__level">{l.data.level}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      );
+      if (!g.name) return <div class="module-card">{list}</div>;
+      const { number, title } = split(g.name, gi);
+      return (
+        <details class="module module-card" data-module={`m${gi}`} open={gi === 0}>
+          <summary>
+            <span class="module-card__number" aria-hidden="true">
+              <span class="module-card__num-text">{number}</span>
+              <Icon name="iconoir:check" class="module-card__num-check" aria-hidden="true" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="module-card__title" role="heading" aria-level={headingLevel}>
+                <span class="sr-only">Module {number}: </span>{title}
               </span>
-              <span class="shrink-0 pt-0.5 text-right text-xs text-ink-faint">
-                {l.data.minutes} min
-                <span class="hidden sm:block">{l.data.level}</span>
+              <span class="module-card__meta">
+                {g.items.length} {g.items.length === 1 ? 'lesson' : 'lessons'} · {minutes(g.items)} min · <span data-module-count={`m${gi}`}>0/{g.items.length}</span> done
               </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    );
-    if (!g.name) return <div class="module-card">{list}</div>;
-    const { number, title } = split(g.name, gi);
-    return (
-      <details class="module module-card" data-module={`m${gi}`} open={gi === 0}>
-        <summary>
-          <span class="module-card__number" aria-hidden="true">{number}</span>
-          <span class="min-w-0 flex-1">
-            <span class="module-card__title"><span class="sr-only">Module {number}: </span>{title}</span>
-            <span class="module-card__meta">{g.items.length} lessons · {minutes(g.items)} min · <span data-module-count={`m${gi}`}>0/{g.items.length}</span> done</span>
-          </span>
-          <Icon name="iconoir:nav-arrow-down" class="module-card__arrow" aria-hidden="true" />
-        </summary>
-        {list}
-      </details>
-    );
-  })
+              <span class="module-progress" aria-hidden="true">
+                <span class="module-progress__bar" data-module-bar={`m${gi}`}></span>
+              </span>
+            </span>
+            <Icon name="iconoir:nav-arrow-down" class="module-card__arrow" aria-hidden="true" />
+          </summary>
+          {list}
+        </details>
+      );
+    })}
+  </div>
 )}
+
+<script>
+  import { onProgress } from '../scripts/progress';
+
+  document.querySelectorAll<HTMLElement>('[data-track-syllabus]').forEach((root) => {
+    const controls = root.querySelector<HTMLElement>('[data-syllabus-controls]');
+    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-syllabus-toggle]');
+    const toggleLabel = root.querySelector<HTMLElement>('[data-toggle-label]');
+    const summaryEl = root.querySelector<HTMLElement>('[data-syllabus-summary]');
+    const modules = [...root.querySelectorAll<HTMLDetailsElement>('details.module')];
+    const lessonLinks = [...root.querySelectorAll<HTMLAnchorElement>('a.lesson[data-lesson-id]')];
+
+    const syncToggle = () => {
+      if (!toggleBtn || !toggleLabel || modules.length < 2) return;
+      const allOpen = modules.every((m) => m.open);
+      toggleBtn.setAttribute('aria-pressed', String(allOpen));
+      toggleLabel.textContent = allOpen ? 'Collapse all' : 'Expand all';
+    };
+
+    if (controls && toggleBtn && modules.length >= 2) {
+      controls.hidden = false;
+      syncToggle();
+      toggleBtn.addEventListener('click', () => {
+        const shouldOpen = toggleBtn.getAttribute('aria-pressed') !== 'true';
+        modules.forEach((m) => (m.open = shouldOpen));
+        syncToggle();
+      });
+      modules.forEach((m) => m.addEventListener('toggle', syncToggle));
+    }
+
+    let lastNextId: string | null | undefined;
+    onProgress((completed) => {
+      const done = new Set(completed);
+      const ids = lessonLinks.map((a) => a.dataset.lessonId!);
+      const started = ids.some((id) => done.has(id));
+      const nextId = started ? ids.find((id) => !done.has(id)) ?? null : null;
+
+      lessonLinks.forEach((link) => {
+        const isNext = nextId !== null && link.dataset.lessonId === nextId;
+        link.toggleAttribute('data-next', isNext);
+        const badge = link.querySelector<HTMLElement>('[data-next-badge]');
+        if (badge) badge.hidden = !isNext;
+      });
+
+      if (nextId && nextId !== lastNextId) {
+        const nextLink = lessonLinks.find((a) => a.dataset.lessonId === nextId);
+        const parentModule = nextLink?.closest<HTMLDetailsElement>('details.module');
+        if (parentModule) {
+          parentModule.open = true;
+          syncToggle();
+        }
+      }
+      lastNextId = nextId;
+
+      let doneModules = 0;
+      modules.forEach((mod) => {
+        const modId = mod.dataset.module;
+        const checks = [...mod.querySelectorAll<HTMLElement>('[data-lesson-check]')];
+        const modIds = [...new Set(checks.map((c) => c.dataset.lessonCheck!))];
+        const count = modIds.filter((id) => done.has(id)).length;
+        const pct = modIds.length ? Math.round((count / modIds.length) * 100) : 0;
+        const complete = modIds.length > 0 && count === modIds.length;
+        if (complete) doneModules++;
+        mod.toggleAttribute('data-complete', complete);
+        const bar = modId ? mod.querySelector<HTMLElement>(`[data-module-bar="${modId}"]`) : null;
+        if (bar) bar.style.width = `${pct}%`;
+      });
+
+      if (summaryEl && modules.length > 0) {
+        summaryEl.textContent =
+          doneModules > 0 ? `${doneModules}/${modules.length} modules done` : `${modules.length} modules`;
+      }
+    });
+  });
+</script>
+
+<style>
+  .syllabus-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.85rem;
+  }
+  .syllabus-bar[hidden] { display: none; }
+  .syllabus-bar__summary {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .syllabus-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+  .syllabus-toggle:hover {
+    border-color: var(--brand);
+    background: var(--bg-soft);
+    color: var(--brand);
+  }
+  .syllabus-toggle:active { transform: translateY(1px); }
+  .syllabus-toggle:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .syllabus-toggle :global(svg) {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+  .syllabus-toggle :global(.icon-collapse) { display: none; }
+  .syllabus-toggle[aria-pressed='true'] :global(.icon-expand) { display: none; }
+  .syllabus-toggle[aria-pressed='true'] :global(.icon-collapse) { display: inline-block; }
+
+  .module-card__meta {
+    font-variant-numeric: tabular-nums;
+  }
+  .module-card__number :global(.module-card__num-check) {
+    display: none;
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  .module-card[data-complete] .module-card__number {
+    background: var(--good-soft);
+    color: var(--good);
+  }
+  .module-card[data-complete] .module-card__num-text { display: none; }
+  .module-card[data-complete] :global(.module-card__num-check) { display: inline-block; }
+
+  .module-progress {
+    display: block;
+    width: 100%;
+    height: 0.25rem;
+    margin-top: 0.45rem;
+    border-radius: var(--radius-full);
+    background: var(--line);
+    overflow: hidden;
+  }
+  .module-progress__bar {
+    display: block;
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--brand);
+    transition: width 0.25s ease, background-color 0.2s ease;
+  }
+  .module-card[data-complete] .module-progress__bar {
+    background: var(--good);
+  }
+
+  .lessons .lesson {
+    transition: background-color 0.15s ease;
+  }
+  .lessons .lesson[data-next] {
+    background: var(--brand-soft);
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+  .lessons .lesson[data-next]:hover {
+    background: color-mix(in srgb, var(--brand-soft) 80%, var(--line));
+  }
+  .lesson__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    flex: 1;
+  }
+  .lesson__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+  }
+  .lesson__next {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--brand);
+    border-radius: var(--radius-full);
+    background: var(--bg);
+    color: var(--brand-strong, #1b47b4);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .lesson__next[hidden] { display: none; }
+  .lesson__desc {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  .lesson__meta {
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .lesson__effort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+  }
+  .lesson__effort :global(svg) {
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+  .lesson__meta--mobile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.45rem;
+    margin-top: 0.35rem;
+  }
+  .lesson__meta--desktop {
+    display: none;
+    flex-shrink: 0;
+    padding-top: 0.125rem;
+    text-align: right;
+  }
+  .lesson__level {
+    display: block;
+    margin-top: 0.15rem;
+  }
+
+  @media (min-width: 640px) {
+    .lesson__meta--mobile { display: none; }
+    .lesson__meta--desktop { display: block; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .syllabus-toggle,
+    .module-progress__bar,
+    .lessons .lesson {
+      transition: none;
+    }
+    .syllabus-toggle:active { transform: none; }
+  }
+</style>

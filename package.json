@@ -18,6 +18,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
     "astro-icon": "^1.2.0",
+    "botijo": "^0.4.0",
     "jquery": "^4.1.0",
     "lottie-web": "^5.13.0",
     "select2": "^4.2.0",

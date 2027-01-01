@@ -1,10 +1,21 @@
 ---
+import { renderBotijo } from 'botijo';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_NAME } from '../data/site';
+
+const botijoName = SITE_NAME.trim() || 'ada';
+const staticAvatar = renderBotijo({ name: botijoName, state: 'confused', color: '#2358da', finish: 'fuzz', size: 88, animate: false });
 ---
 
 <BaseLayout title="Page not found" description="There is no page at this address." noindex>
   <section class="container-page grid min-h-[60vh] place-items-center py-20 text-center">
     <div>
+      <div
+        class="mx-auto mb-3 inline-flex h-[88px] w-[88px] items-center justify-center"
+        data-botijo-404
+        data-botijo-name={botijoName}
+        set:html={staticAvatar}
+      />
       <p class="font-heading text-7xl font-bold text-brand">404</p>
       <h1 class="mt-4 text-2xl font-bold text-ink">Page not found</h1>
       <p class="mx-auto mt-2 max-w-md text-ink-soft">There is no page at this address. Try the home page or the course list.</p>
@@ -15,3 +26,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  import { mountBotijo } from 'botijo';
+
+  const slot = document.querySelector<HTMLElement>('[data-botijo-404]');
+  if (slot) {
+    const name = slot.dataset.botijoName?.trim() || 'ada';
+    slot.replaceChildren();
+    mountBotijo(slot, { name, state: 'confused', color: '#2358da', finish: 'fuzz', size: 88, interactive: true, follow: true });
+  }
+</script>

@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CourseLayout from '../../../components/CourseLayout.astro';
 import TrackList from '../../../components/TrackList.astro';
@@ -35,5 +36,134 @@ const modules = new Set(track.lessons.map((l) => l.data.section).filter(Boolean)
     meta={`${track.lessons.length} lessons · about ${approxMinutes(track.lessons)} minutes of reading. Times are estimates.`}
   >
     <TrackList lessons={track.lessons} />
+
+    <div class="revision-grid" aria-label="Revision tools">
+      <section class="revision-card" aria-labelledby="track-cheatsheet">
+        <div class="revision-card__head">
+          <span class="revision-card__icon" aria-hidden="true">
+            <Icon name="iconoir:page" />
+          </span>
+          <h3 id="track-cheatsheet" class="revision-card__title">Cheat sheet</h3>
+        </div>
+        <p class="revision-card__text">Quick reference snippets and key reminders from the lessons.</p>
+        <a href={`/courses/${track.id}/cheatsheet/`} class="revision-card__link">
+          <span>Open cheat sheet</span>
+          <Icon name="iconoir:arrow-right" aria-hidden="true" />
+        </a>
+      </section>
+
+      <section class="revision-card" aria-labelledby="track-qa">
+        <div class="revision-card__head">
+          <span class="revision-card__icon" aria-hidden="true">
+            <Icon name="iconoir:chat-bubble-question" />
+          </span>
+          <h3 id="track-qa" class="revision-card__title">Questions &amp; answers</h3>
+        </div>
+        <p class="revision-card__text">Every quiz and self-check question in one place, for revision.</p>
+        <a href={`/courses/${track.id}/qa/`} class="revision-card__link">
+          <span>Read all Q&amp;A</span>
+          <Icon name="iconoir:arrow-right" aria-hidden="true" />
+        </a>
+      </section>
+    </div>
   </CourseLayout>
 </BaseLayout>
+
+<style>
+  .revision-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .revision-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.15rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elev);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .revision-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  .revision-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .revision-card__icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius);
+    background: var(--brand-soft);
+    color: var(--brand-strong, #1b47b4);
+  }
+  .revision-card__icon :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  .revision-card__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .revision-card__text {
+    margin: 0.55rem 0 0.9rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .revision-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    align-self: flex-start;
+    margin-top: auto;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--brand);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+  .revision-card__link:hover {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand-strong, #1b47b4);
+  }
+  .revision-card__link:active { transform: translateY(1px); }
+  .revision-card__link :global(svg) {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.15s ease;
+  }
+  .revision-card__link:hover :global(svg) { transform: translateX(2px); }
+
+  @media (min-width: 640px) {
+    .revision-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .revision-card,
+    .revision-card__link,
+    .revision-card__link :global(svg) {
+      transition: none;
+    }
+    .revision-card__link:active,
+    .revision-card__link:hover :global(svg) {
+      transform: none;
+    }
+  }
+</style>

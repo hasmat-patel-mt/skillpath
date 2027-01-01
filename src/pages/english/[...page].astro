@@ -5,7 +5,25 @@
  * is kept in the visitor's own browser. Content lives in src/scripts/english/data.js.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { renderBotijo, type State } from 'botijo';
+import { SITE_NAME } from '../../data/site';
 import '../../styles/english.css';
+
+const BOTIJO_STATES: Record<string, State> = {
+  today: 'idle',
+  speaking: 'speaking',
+  writing: 'writing',
+  listening: 'listening',
+  grammar: 'thinking',
+  reading: 'reading',
+  words: 'thinking',
+  questions: 'searching',
+  ielts: 'working',
+  interview: 'listening',
+  communication: 'speaking',
+  mistakes: 'warning',
+  progress: 'happy',
+};
 
 const sections = [
   { id: 'today', label: 'Today' },
@@ -40,6 +58,9 @@ const groups = [
 const { id } = Astro.props;
 const label = sections.find((s) => s.id === id)!.label;
 const href = (s: string) => (s === 'today' ? '/english/' : `/english/${s}/`);
+const botijoName = SITE_NAME.trim() || 'ada';
+const botijoState: State = BOTIJO_STATES[id] ?? 'idle';
+const staticAvatar = renderBotijo({ name: botijoName, state: botijoState, color: '#2358da', finish: 'fuzz', size: 44, animate: false });
 ---
 
 <BaseLayout title={id === 'today' ? 'English practice' : `${label} · English practice`} description="Daily English practice: speaking, writing, listening, grammar, reading and words." noindex>
@@ -52,11 +73,51 @@ const href = (s: string) => (s === 'today' ? '/english/' : `/english/${s}/`);
         </div>
       ))}
     </nav>
-    <div id="english-app" data-page={id}></div>
+    <div class="english__main">
+      <span
+        class="english__avatar"
+        data-botijo-avatar
+        data-botijo-name={botijoName}
+        data-botijo-state={botijoState}
+        set:html={staticAvatar}
+      />
+      <div id="english-app" data-page={id}></div>
+    </div>
     <noscript><p>These practice pages need JavaScript.</p></noscript>
   </div>
 </BaseLayout>
 
 <script>
+  import { mountBotijo, type State } from 'botijo';
   import '../../scripts/english/app.js';
+
+  const slot = document.querySelector<HTMLElement>('[data-botijo-avatar]');
+  const app = document.getElementById('english-app');
+  if (slot) {
+    const name = slot.dataset.botijoName?.trim() || 'ada';
+    const defaultState = (slot.dataset.botijoState as State) || 'idle';
+    slot.replaceChildren();
+    const avatar = mountBotijo(slot, { name, state: defaultState, color: '#2358da', finish: 'fuzz', size: 44, interactive: true });
+
+    // Let interactive practice pages (e.g. Speaking mic meter) drive state and audio level.
+    document.addEventListener('botijo:level', (event) => {
+      const { state = defaultState, level } = (event as CustomEvent<{ state?: State; level?: () => number }>).detail ?? {};
+      slot.dataset.botijoState = state;
+      avatar.update({ state, level });
+    });
+
+    // On writing and mistakes pages, watch the field the learner is typing in.
+    const page = app?.dataset.page;
+    if (app && (page === 'writing' || page === 'mistakes')) {
+      const isField = (target: EventTarget | null): target is HTMLElement =>
+        target instanceof HTMLTextAreaElement ||
+        (target instanceof HTMLInputElement && !['checkbox', 'radio', 'file', 'number'].includes(target.type));
+      app.addEventListener('focusin', (event) => {
+        if (isField(event.target)) avatar.lookAt(event.target);
+      });
+      app.addEventListener('focusout', (event) => {
+        if (isField(event.target)) avatar.lookAt(null);
+      });
+    }
+  }
 </script>

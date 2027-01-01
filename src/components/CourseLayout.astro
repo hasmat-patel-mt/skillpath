@@ -1,6 +1,8 @@
 ---
 /** The course page: dark heading band, side panel, then the lessons in the slot. */
 import { Icon } from 'astro-icon/components';
+import { renderBotijo } from 'botijo';
+import { characterFor } from '../data/characters';
 import HeroStage from './HeroStage.astro';
 import ProgressBar from './ProgressBar.astro';
 import Rating from './Rating.astro';
@@ -34,6 +36,9 @@ const groups = [
 ];
 // the course's own character, with a few of its main tools round it
 const courseId = Astro.url.pathname.split('/').filter(Boolean).pop()!;
+const botijoName = courseId || 'ada';
+const botijoColor = characterFor(courseId)?.tint ?? '#2358da';
+const startBotijo = renderBotijo({ name: botijoName, state: 'idle', color: botijoColor, finish: 'fuzz', size: 28, animate: false });
 const chips = tools.filter((t) => t.core && t.name.length <= 20 && t.name !== title).map((t) => t.name);
 const stats = [
   { value: ids.length, label: 'lessons' },
@@ -52,9 +57,9 @@ const stats = [
     <h1>{title}</h1>
     <p class="course-hero__text">{summary}</p>
     <div class="course-hero__actions">
-    <a href={`${base}${ids[0]}/`} class="course-hero__start" data-continue data-base={base} data-ids={ids.join(',')}><span>Start lesson 1</span> <Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
-    {tools.length > 0 && <a href="#tools" class="course-hero__more">Tools and libraries</a>}
-    {roles.length > 0 && <a href="#roles" class="course-hero__more">Job roles</a>}
+      <a href={`${base}${ids[0]}/`} class="course-hero__start" data-continue data-base={base} data-ids={ids.join(',')}><span>Start lesson 1</span> <span class="course-hero__bot" aria-hidden="true" data-start-botijo data-botijo-name={botijoName} data-botijo-color={botijoColor} set:html={startBotijo} /> <Icon name="iconoir:arrow-right" aria-hidden="true" /></a>
+      {tools.length > 0 && <a href="#tools" class="course-hero__more"><span>Tools and libraries</span> <Icon name="iconoir:nav-arrow-down" aria-hidden="true" /></a>}
+      {roles.length > 0 && <a href="#roles" class="course-hero__more"><span>Job roles</span> <Icon name="iconoir:nav-arrow-down" aria-hidden="true" /></a>}
     </div>
     <dl class="course-hero__stats">
       {stats.map((s) => (
@@ -67,30 +72,6 @@ const stats = [
 </header>
 
 <div class="container-page course-body">
-  <aside class="course-side" aria-label="About this course">
-    <div class="course-box">
-      <ProgressBar total={ids.length} ids={ids} label="Your progress" unit=" complete" />
-    </div>
-    {outlook && (
-      <div class="course-box">
-        <h2>Demand outlook</h2>
-        <p class="course-ratings"><Rating year={2027} score={outlook.y2027} /><Rating year={2028} score={outlook.y2028} /></p>
-        <p>{outlook.why}</p>
-        <p class="course-note">Our estimate, December 2026. Not a promise of jobs.{outlook.source && <> Evidence: <a href={outlook.source.url} target="_blank" rel="noopener">{outlook.source.label}<span class="sr-only"> (opens in a new tab)</span></a>.</>}</p>
-      </div>
-    )}
-    <div class="course-box">
-      <h2>By the end you can</h2>
-      <ul class="course-outcomes">
-        {outcomes.map((o) => <li><Icon name="iconoir:check" aria-hidden="true" /><span>{o}</span></li>)}
-      </ul>
-    </div>
-    <div class="course-box">
-      <h2>Before you start</h2>
-      <p>{before}</p>
-    </div>
-  </aside>
-
   <section class="course-lessons" aria-labelledby="lessons">
     <h2 id="lessons">Course content</h2>
     <p class="course-lessons__meta">{meta}</p>
@@ -122,7 +103,7 @@ const stats = [
             <h3>{g.title}</h3>
             <ul>
               {g.list.map((t) => (
-                <li><a href={t.url} target="_blank" rel="noopener">{t.name}<span class="sr-only"> (opens in a new tab)</span></a><p>{t.use}</p></li>
+                <li><a href={t.url} target="_blank" rel="noopener noreferrer">{t.name}<Icon name="iconoir:open-new-window" aria-hidden="true" /><span class="sr-only"> (opens in a new tab)</span></a><p>{t.use}</p></li>
               ))}
             </ul>
           </Fragment>
@@ -130,16 +111,70 @@ const stats = [
       </section>
     )}
   </section>
+
+  <aside class="course-side" aria-label="About this course">
+    <div class="course-box">
+      <ProgressBar total={ids.length} ids={ids} label="Your progress" unit=" complete" />
+    </div>
+    {outlook && (
+      <div class="course-box">
+        <h2>Demand outlook</h2>
+        <p class="course-ratings"><Rating year={2027} score={outlook.y2027} /><Rating year={2028} score={outlook.y2028} /></p>
+        <p>{outlook.why}</p>
+        <p class="course-note">Our estimate, December 2026. Not a promise of jobs.{outlook.source && <> Evidence: <a href={outlook.source.url} target="_blank" rel="noopener noreferrer">{outlook.source.label}<span class="sr-only"> (opens in a new tab)</span></a>.</>}</p>
+      </div>
+    )}
+    <div class="course-box">
+      <h2>By the end you can</h2>
+      <ul class="course-outcomes">
+        {outcomes.map((o) => <li><Icon name="iconoir:check" aria-hidden="true" /><span>{o}</span></li>)}
+      </ul>
+    </div>
+    <div class="course-box">
+      <h2>Before you start</h2>
+      <p>{before}</p>
+    </div>
+  </aside>
 </div>
 
 <script>
+  import { mountBotijo } from 'botijo';
   import '../scripts/continue';
+
+  document.querySelectorAll<HTMLAnchorElement>('.course-hero__start').forEach((button) => {
+    const slot = button.querySelector<HTMLElement>('[data-start-botijo]');
+    if (!slot) return;
+    const name = slot.dataset.botijoName?.trim() || 'ada';
+    const color = slot.dataset.botijoColor || '#2358da';
+    slot.replaceChildren();
+    const bot = mountBotijo(slot, {
+      name,
+      state: 'idle',
+      color,
+      finish: 'fuzz',
+      size: 28,
+      interactive: false,
+    });
+    const wake = () => {
+      bot.update({ state: 'happy' });
+      bot.play('hop');
+    };
+    const rest = () => {
+      bot.update({ state: 'idle' });
+    };
+    button.addEventListener('pointerenter', wake);
+    button.addEventListener('focus', wake);
+    button.addEventListener('pointerleave', rest);
+    button.addEventListener('blur', rest);
+  });
 </script>
 
 <style>
+  .course-hero__bot { order: -1; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; line-height: 0; pointer-events: none; }
+  .course-hero__bot :global(svg) { display: block; width: 1.75rem; height: 1.75rem; }
   .course-body { display: grid; gap: 2rem; padding-block: 2.5rem 4rem; }
-  .course-side { display: flex; flex-direction: column; gap: 1rem; }
-  .course-box { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-elev); color: var(--ink-soft); font-size: 0.95rem; }
+  .course-side { display: flex; flex-direction: column; gap: 0.85rem; }
+  .course-box { padding: 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-elev); color: var(--ink-soft); font-size: 0.95rem; }
   .course-box h2 { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 700; color: var(--ink); }
   .course-outcomes { display: flex; flex-direction: column; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
   .course-outcomes li { display: flex; gap: 0.6rem; }
@@ -150,19 +185,25 @@ const stats = [
   @media (min-width: 960px) {
     .course-body { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; }
     .course-lessons { grid-area: 1 / 1; }
-    .course-side { grid-area: 1 / 2; position: sticky; top: 5rem; max-height: calc(100vh - 6rem); overflow-y: auto; }
+    .course-side { grid-area: 1 / 2; position: sticky; top: 5rem; max-height: calc(100vh - 6rem); overflow-y: auto; overscroll-behavior: contain; }
   }
   .course-tools { margin-top: 3rem; scroll-margin-top: 5rem; }
   .course-tools h2 { scroll-margin-top: 5rem; }
   .course-tools h3 { margin: 1.25rem 0 0.75rem; font-size: 1rem; font-weight: 700; color: var(--ink); }
   .course-tools ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
-  .course-tools li { padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+  .course-tools li { padding: 0.95rem 1.05rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-elev); transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  .course-tools li:has(a):hover { border-color: var(--brand); box-shadow: var(--shadow-sm); }
   .course-tools strong { color: var(--ink); }
-  .course-tools a { font-weight: 700; color: var(--brand); text-underline-offset: 3px; }
-  .course-tools li p { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--ink-soft); }
-  .course-ratings { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0 0 0.6rem; }
+  .course-tools a { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; color: var(--brand); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color 0.15s ease; }
+  .course-tools a:hover { text-decoration-color: currentColor; }
+  .course-tools a svg { flex: none; width: 0.9rem; height: 0.9rem; opacity: 0.8; }
+  .course-tools li p { margin: 0.3rem 0 0; font-size: 0.875rem; color: var(--ink-soft); }
+  .course-ratings { display: flex; flex-wrap: wrap; gap: 0.45rem 0.55rem; margin: 0 0 0.65rem; }
   .course-note { margin: 0.6rem 0 0; font-size: 0.8rem; color: var(--ink-faint); }
   .course-note a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
   .course-tools ul.course-keywords { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .course-tools ul.course-keywords li { padding: 0.35rem 0.85rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+  .course-tools ul.course-keywords li { padding: 0.35rem 0.85rem; border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: var(--bg-soft); font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) {
+    .course-tools li, .course-tools a { transition: none; }
+  }
 </style>

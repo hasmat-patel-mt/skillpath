@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { renderBotijo } from 'botijo';
 import logo from '../assets/brand/logo.webp';
 import { getSortedLessons } from '../lib/lessons';
 import { SITE_NAME } from '../data/site';
@@ -49,6 +50,33 @@ const isActive = (href: string) =>
   : href === '/' ? path === '/'
   : href === '/ai-courses/' ? inAi
   : (path.startsWith(href) && !inAi) || inAstro || path.startsWith('/english/');
+const normPath = path.endsWith('/') ? path : `${path}/`;
+const isDark =
+  normPath === '/' ||
+  normPath === '/courses/' ||
+  normPath === '/ai-courses/' ||
+  normPath === '/cheatsheets/' ||
+  normPath === '/astro/' ||
+  normPath === '/courses/switching-from-html/' ||
+  (Boolean(course) && !page);
+const navBotijos: Record<string, { name: string; shape: 'pebble' | 'hexagon' | 'star' | 'squircle'; color: string; eyes: 'pill' | 'oval' | 'dot' | 'block'; state: 'idle' | 'reading' | 'thinking' | 'searching' }> = {
+  '/': { name: 'nav-home', shape: 'pebble', color: '#2358da', eyes: 'pill', state: 'idle' },
+  '/courses/': { name: 'nav-courses', shape: 'hexagon', color: '#0d93a8', eyes: 'oval', state: 'reading' },
+  '/ai-courses/': { name: 'nav-ai', shape: 'star', color: '#7457f0', eyes: 'dot', state: 'thinking' },
+  '/cheatsheets/': { name: 'nav-sheets', shape: 'squircle', color: '#157a47', eyes: 'block', state: 'searching' },
+};
+const ctaBotijoSpec = {
+  name: 'header-start',
+  shape: 'drop' as const,
+  color: isDark ? '#ff7d22' : 'milk',
+  eyes: 'big' as const,
+  state: 'excited' as const,
+};
+const ctaBotijo = renderBotijo({ ...ctaBotijoSpec, finish: 'fuzz', size: 24, animate: false });
+const renderNavBotijo = (href: string) => {
+  const spec = navBotijos[href] ?? navBotijos['/'];
+  return { spec, svg: renderBotijo({ ...spec, finish: 'fuzz', size: 18, animate: false }) };
+};
 ---
 
 <header class="sticky top-0 z-50 border-b border-line bg-bg" data-lesson-ids={lessons.map((l) => l.id).join(',')}>
@@ -68,12 +96,28 @@ const isActive = (href: string) =>
             href={l.href}
             aria-current={isActive(l.href) ? 'page' : undefined}
             class:list={[
-              'whitespace-nowrap rounded-md px-1.5 py-1.5 text-[0.8125rem] font-semibold no-underline transition-colors hover:text-brand pointer-coarse:py-3 sm:px-2.5 sm:text-[0.9rem]',
+              'items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1.5 text-[0.8125rem] font-semibold no-underline transition-colors hover:text-brand pointer-coarse:py-3 sm:px-2.5 sm:text-[0.9rem]',
               // The logo already links home, so drop this on phones to keep the bar from overflowing.
-              l.href === '/' && 'hidden sm:block',
+              l.href === '/' ? 'hidden sm:inline-flex' : 'inline-flex',
               isActive(l.href) ? 'text-brand' : 'text-ink',
             ]}
           >
+            {isActive(l.href) && (() => {
+              const { spec, svg } = renderNavBotijo(l.href);
+              return (
+                <span
+                  class="header-bot header-bot--nav hidden lg:inline-flex"
+                  aria-hidden="true"
+                  data-header-botijo="nav"
+                  data-botijo-name={spec.name}
+                  data-botijo-shape={spec.shape}
+                  data-botijo-color={spec.color}
+                  data-botijo-eyes={spec.eyes}
+                  data-botijo-state={spec.state}
+                  set:html={svg}
+                />
+              );
+            })()}
             {l.short ? <Fragment><span class="sm:hidden">{l.short}</span><span class="max-sm:hidden">{l.label}</span></Fragment> : l.label}
           </a>
         ))
@@ -81,7 +125,20 @@ const isActive = (href: string) =>
     </nav>
 
     {!inAstro && (
-      <a href="/courses/" class="header-cta">Get started</a>
+      <a href="/courses/" class="header-cta">
+        <span
+          class="header-bot header-bot--cta"
+          aria-hidden="true"
+          data-header-botijo="cta"
+          data-botijo-name={ctaBotijoSpec.name}
+          data-botijo-shape={ctaBotijoSpec.shape}
+          data-botijo-color={ctaBotijoSpec.color}
+          data-botijo-eyes={ctaBotijoSpec.eyes}
+          data-botijo-state={ctaBotijoSpec.state}
+          set:html={ctaBotijo}
+        />
+        <span>Get started</span>
+      </a>
     )}
 
     {inAstro && (
@@ -111,14 +168,65 @@ const isActive = (href: string) =>
   </nav>
 )}
 
+<script>
+  import { mountBotijo, type BotijoOptions } from 'botijo';
+
+  const isDarkPage = Boolean(document.querySelector('.v, .lead-hero, .course-hero'));
+  document.querySelectorAll<HTMLElement>('[data-header-botijo]').forEach((slot) => {
+    const kind = slot.dataset.headerBotijo;
+    const trigger = slot.closest('a');
+    if (!trigger) return;
+    const name = slot.dataset.botijoName?.trim() || 'ada';
+    const shape = slot.dataset.botijoShape as BotijoOptions['shape'];
+    const eyes = slot.dataset.botijoEyes as BotijoOptions['eyes'];
+    const baseState = (slot.dataset.botijoState as BotijoOptions['state']) || 'idle';
+    const size = kind === 'nav' ? 18 : 24;
+    const color = kind === 'nav'
+      ? (slot.dataset.botijoColor || '#2358da')
+      : isDarkPage ? '#ff7d22' : 'milk';
+    slot.replaceChildren();
+    const bot = mountBotijo(slot, {
+      name,
+      shape,
+      eyes,
+      state: baseState,
+      color,
+      finish: 'fuzz',
+      size,
+      interactive: false,
+    });
+    const wake = () => {
+      bot.update({ state: 'happy' });
+      bot.play('hop');
+    };
+    const rest = () => {
+      bot.update({ state: baseState });
+    };
+    trigger.addEventListener('pointerenter', wake);
+    trigger.addEventListener('focus', wake);
+    trigger.addEventListener('pointerleave', rest);
+    trigger.addEventListener('blur', rest);
+  });
+</script>
+
 <style>
-  .header-cta { margin-left: auto; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.25rem; border-radius: var(--radius); background: var(--brand); color: #fff; font-size: 0.9rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
-  .header-cta:hover { background: var(--brand-strong); }
+  .header-cta { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0.45rem 1rem 0.45rem 0.65rem; border: 1px solid var(--brand); border-radius: var(--radius); background: var(--brand); color: #fff; font-size: 0.9rem; font-weight: 700; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; text-decoration: none; box-shadow: 0 1px 2px rgb(16 23 51 / 0.14), 0 6px 16px -8px rgb(35 88 218 / 0.5); transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+  .header-cta:hover { background: var(--brand-strong); border-color: var(--brand-strong); transform: translateY(-1px); box-shadow: 0 2px 6px rgb(16 23 51 / 0.18), 0 10px 22px -8px rgb(35 88 218 / 0.6); }
+  .header-cta:active { transform: translateY(0); }
+  .header-cta:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+  .header-bot { flex: none; align-items: center; justify-content: center; line-height: 0; pointer-events: none; }
+  .header-bot--cta { display: inline-flex; width: 1.5rem; height: 1.5rem; }
+  .header-bot--cta :global(svg) { display: block; width: 1.5rem; height: 1.5rem; }
+  .header-bot--nav { width: 1.125rem; height: 1.125rem; }
+  .header-bot--nav :global(svg) { display: block; width: 1.125rem; height: 1.125rem; }
   /* four menu items leave no room for the button on narrower screens; "Courses" goes to the same place */
   @media (max-width: 1023px) { .header-cta { display: none; } }
   /* the graduate, drawn by tools/characters/render.mjs */
   .brand__mark { display: block; flex: none; width: 2.75rem; height: 2.75rem; transition: transform 0.2s ease; }
   .brand__mark :global(img) { width: 100%; height: 100%; object-fit: contain; }
   .brand:hover .brand__mark { transform: translateY(-1px) rotate(-6deg); }
-  @media (prefers-reduced-motion: reduce) { .brand__mark { transition: none; } .brand:hover .brand__mark { transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .brand__mark, .header-cta { transition: none; }
+    .brand:hover .brand__mark, .header-cta:hover, .header-cta:active { transform: none; }
+  }
 </style>

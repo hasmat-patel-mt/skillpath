@@ -1,0 +1,503 @@
+---
+/** Interactive edge-to-edge crowd of glossy botijo characters watching a draggable tennis ball. */
+import { renderBotijo, type Color, type Shape, type State } from 'botijo';
+
+interface CrowdBot {
+  name: string;
+  shape: Shape;
+  color: Color;
+  state?: State;
+  /** Offset along the centered stage (-2 to 102, in percent). */
+  x: number;
+  /** Subtle organic vertical jitter in rem so silhouettes vary naturally. */
+  rise?: number;
+  /** Subtle size multiplier. */
+  scale?: number;
+  /** Small resting tilt in degrees. */
+  tilt?: number;
+}
+
+const backRow: CrowdBot[] = [
+  { name: 'crowd-b0-triangle', shape: 'triangle', color: 'grape', x: -1, rise: 0.4, scale: 1.02, tilt: -4 },
+  { name: 'crowd-b1-circle', shape: 'circle', color: 'honey', x: 9.2, rise: -0.2, scale: 0.98, tilt: 2 },
+  { name: 'crowd-b2-clover', shape: 'clover', color: 'leaf', x: 19.4, rise: 0.55, scale: 1.04, tilt: -3 },
+  { name: 'crowd-b3-bunny', shape: 'bunny', color: 'milk', x: 29.6, rise: 0.25, scale: 1.06, tilt: 3 },
+  { name: 'crowd-b4-drop', shape: 'drop', color: 'sky', x: 39.8, rise: 0.45, scale: 1.0, tilt: -2 },
+  { name: 'crowd-b5-star', shape: 'star', color: 'tangerine', x: 50, rise: 0.6, scale: 1.05, tilt: 4 },
+  { name: 'crowd-b6-ghost', shape: 'ghost', color: 'mint', x: 60.2, rise: 0.15, scale: 1.02, tilt: -2 },
+  { name: 'crowd-b7-cat', shape: 'cat', color: 'bubblegum', x: 70.4, rise: 0.4, scale: 1.02, tilt: 3 },
+  { name: 'crowd-b8-hexagon', shape: 'hexagon', color: 'honey', x: 80.6, rise: 0.05, scale: 0.98, tilt: -3 },
+  { name: 'crowd-b9-egg', shape: 'egg', color: 'lilac', x: 90.8, rise: 0.5, scale: 1.0, tilt: 4 },
+  { name: 'crowd-b10-drop-r', shape: 'drop', color: 'sky', x: 101, rise: 0.2, scale: 1.02, tilt: -4 },
+];
+
+const frontRow: CrowdBot[] = [
+  { name: 'crowd-f0-clover', shape: 'clover', color: 'teal', x: -1.5, rise: 0.35, scale: 1.06, tilt: 4 },
+  { name: 'crowd-f1-pebble', shape: 'pebble', color: 'tangerine', x: 11.4, rise: -0.1, scale: 1.04, tilt: -3 },
+  { name: 'crowd-f2-squircle', shape: 'squircle', color: 'cobalt', x: 24.3, rise: 0.25, scale: 1.05, tilt: 2 },
+  { name: 'crowd-f3-bear', shape: 'bear', color: 'peach', x: 37.1, rise: 0.15, scale: 1.08, tilt: -2 },
+  { name: 'crowd-f4-pebble-sleep', shape: 'pebble', color: 'lime', state: 'sleeping', x: 50, rise: -0.2, scale: 1.08, tilt: 0 },
+  { name: 'crowd-f5-cat-ink', shape: 'cat', color: 'ink', x: 62.9, rise: 0.2, scale: 1.06, tilt: 3 },
+  { name: 'crowd-f6-heart', shape: 'heart', color: 'rose', x: 75.7, rise: 0.3, scale: 1.06, tilt: -3 },
+  { name: 'crowd-f7-cloud', shape: 'cloud', color: 'bubblegum', x: 88.6, rise: 0.05, scale: 1.08, tilt: 2 },
+  { name: 'crowd-f8-triangle', shape: 'triangle', color: 'sky', x: 101.5, rise: 0.25, scale: 1.06, tilt: -4 },
+];
+
+const draw = (bot: CrowdBot) =>
+  renderBotijo({
+    name: bot.name,
+    shape: bot.shape,
+    color: bot.color,
+    state: bot.state ?? 'idle',
+    finish: 'gloss',
+    size: '100%',
+    animate: false,
+    shadow: false,
+  });
+
+const botStyle = (bot: CrowdBot) =>
+  `--x:${bot.x}%;--rise:${bot.rise ?? 0}rem;--s:${bot.scale ?? 1};--t:${bot.tilt ?? 0}deg`;
+---
+
+<section class="final crowd" aria-hidden="true" data-botijo-crowd>
+  <div class="crowd__stage">
+    <div class="crowd__row crowd__row--back">
+      {backRow.map((bot) => (
+        <span
+          class="crowd__bot"
+          style={botStyle(bot)}
+          data-crowd-bot
+          data-botijo-name={bot.name}
+          data-botijo-shape={bot.shape}
+          data-botijo-color={bot.color}
+          data-botijo-state={bot.state ?? 'idle'}
+          set:html={draw(bot)}
+        />
+      ))}
+    </div>
+
+    <div class="crowd__row crowd__row--front">
+      {frontRow.map((bot) => (
+        <span
+          class="crowd__bot"
+          style={botStyle(bot)}
+          data-crowd-bot
+          data-botijo-name={bot.name}
+          data-botijo-shape={bot.shape}
+          data-botijo-color={bot.color}
+          data-botijo-state={bot.state ?? 'idle'}
+          set:html={draw(bot)}
+        />
+      ))}
+    </div>
+  </div>
+
+  <svg class="crowd__hill" viewBox="0 0 1440 120" preserveAspectRatio="none">
+    <path
+      fill="#0a0f2e"
+      d="M0,48 C110,16 220,74 356,42 C488,12 608,68 744,38 C880,8 1002,64 1146,34 C1262,10 1356,48 1440,36 L1440,120 L0,120 Z"
+    />
+  </svg>
+
+  <div class="crowd__ball" data-crowd-ball>
+    <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none">
+      <defs>
+        <radialGradient id="crowd-tennis-grad" cx="34%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#d7f242" />
+          <stop offset="48%" stop-color="#b4dc18" />
+          <stop offset="100%" stop-color="#96bc0b" />
+        </radialGradient>
+        <clipPath id="crowd-tennis-clip">
+          <circle cx="32" cy="32" r="29" />
+        </clipPath>
+      </defs>
+      <circle cx="32" cy="32" r="29" fill="url(#crowd-tennis-grad)" />
+      <g clip-path="url(#crowd-tennis-clip)" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round">
+        <path d="M12 -4 C24 14 24 50 12 68" />
+        <path d="M52 -4 C40 14 40 50 52 68" />
+      </g>
+      <ellipse cx="22" cy="18" rx="9" ry="5" transform="rotate(-28 22 18)" fill="#ffffff" fill-opacity="0.28" />
+      <circle cx="32" cy="32" r="29" stroke="#85a807" stroke-opacity="0.35" stroke-width="1" />
+    </svg>
+  </div>
+</section>
+
+<style>
+  .crowd {
+    position: relative;
+    width: 100%;
+    height: clamp(23rem, 34vw, 31rem);
+    overflow: clip;
+    background: #fdfcf7;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .crowd__stage {
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: max(100%, 48rem);
+    height: 100%;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .crowd__row {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .crowd__row--back {
+    --bot: clamp(6.6rem, 11.4vw, 11.2rem);
+    --base: clamp(4.6rem, 7.6vw, 7.4rem);
+    z-index: 2;
+  }
+
+  .crowd__row--front {
+    --bot: clamp(7rem, 12vw, 11.8rem);
+    --base: clamp(0.15rem, 0.7vw, 0.65rem);
+    z-index: 3;
+  }
+
+  .crowd__bot {
+    position: absolute;
+    left: var(--x);
+    bottom: calc(var(--base) + var(--rise));
+    width: var(--bot);
+    height: var(--bot);
+    transform: translateX(-50%) scale(var(--s)) rotate(var(--t));
+    transform-origin: 50% 82%;
+    display: block;
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .crowd__bot :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .crowd__hill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    width: 100%;
+    height: clamp(2.4rem, 3.8vw, 3.5rem);
+    display: block;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  :global(main:has(> .crowd) + .site-footer) {
+    border-top-color: transparent;
+  }
+
+  .crowd__ball {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: clamp(46px, 4.2vw, 60px);
+    height: clamp(46px, 4.2vw, 60px);
+    transform: translate3d(50vw, 2rem, 0);
+    z-index: 6;
+    cursor: grab;
+    touch-action: none;
+    pointer-events: auto;
+    filter: drop-shadow(0 8px 14px rgba(10, 15, 46, 0.16));
+    will-change: transform;
+  }
+
+  .crowd__ball.is-dragging {
+    cursor: grabbing;
+    filter: drop-shadow(0 12px 18px rgba(10, 15, 46, 0.24));
+  }
+
+  .crowd__ball svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transition: scale 0.12s ease;
+  }
+
+  .crowd__ball.is-dragging svg {
+    scale: 1.08;
+  }
+
+  @media (max-width: 640px) {
+    .crowd {
+      height: 22rem;
+    }
+
+    .crowd__stage {
+      width: 45rem;
+    }
+
+    .crowd__row--back {
+      --bot: 6.2rem;
+      --base: 4.5rem;
+    }
+
+    .crowd__row--front {
+      --bot: 6.7rem;
+      --base: 0.2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crowd__ball svg {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { mountBotijo, type BotijoOptions } from 'botijo';
+
+  document.querySelectorAll<HTMLElement>('[data-botijo-crowd]').forEach((section) => {
+    const ball = section.querySelector<HTMLElement>('[data-crowd-ball]');
+    const slots = [...section.querySelectorAll<HTMLElement>('[data-crowd-bot]')];
+    if (!ball || !slots.length) return;
+
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let hydrated = false;
+    let inView = false;
+
+    // 2D bouncing & draggable tennis ball keeping clear open sky above the crowd
+    const getBounds = () => {
+      const sw = section.clientWidth || 800;
+      const sh = section.clientHeight || 400;
+      const bw = ball.offsetWidth || 54;
+      const bh = ball.offsetHeight || 54;
+      const pad = 16;
+      // Keep the bouncing floor cleanly above the tallest back-row bots (star)
+      const backRow = section.querySelector<HTMLElement>('.crowd__row--back');
+      const star = section.querySelector<HTMLElement>('[data-botijo-shape="star"]');
+      let skyFloor = sh * 0.42;
+      if (star) {
+        const sr = section.getBoundingClientRect();
+        const st = star.getBoundingClientRect();
+        skyFloor = Math.max(bh + 24, st.top - sr.top - bh - 12);
+      } else if (backRow) {
+        skyFloor = Math.max(bh + 24, sh * 0.36);
+      }
+      return {
+        minX: pad,
+        maxX: Math.max(pad, sw - bw - pad),
+        minY: 16,
+        maxY: Math.max(16, sh - bh - 12),
+        skyFloor: Math.max(40, Math.min(skyFloor, sh - bh - 18)),
+        sw,
+        bw,
+        bh,
+      };
+    };
+
+    const bots: Array<ReturnType<typeof mountBotijo>> = [];
+    let x = 0;
+    let y = 0;
+    let vx = 185;
+    let vy = -120;
+    let angle = 0;
+    let spin = 1.6;
+    let dragging = false;
+    let pointerId: number | null = null;
+    let grabX = 0;
+    let grabY = 0;
+    let dragDist = 0;
+    let lastDragX = 0;
+    let lastDragY = 0;
+    let lastDragT = 0;
+    let raf = 0;
+    let lastFrame = performance.now();
+
+    const paint = () => {
+      ball.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${angle.toFixed(3)}rad)`;
+    };
+
+    const initBall = () => {
+      const b = getBounds();
+      x = Math.min(Math.max(b.sw * 0.5 - b.bw * 0.5, b.minX), b.maxX);
+      y = Math.max(b.minY + 12, b.skyFloor * 0.42);
+      paint();
+    };
+
+    const stepPhysics = (now: number) => {
+      const dt = Math.min(0.032, Math.max(0.001, (now - lastFrame) / 1000));
+      lastFrame = now;
+
+      if (!dragging && !calm.matches && inView) {
+        const b = getBounds();
+        vy += 520 * dt;
+        x += vx * dt;
+        y += vy * dt;
+        angle += spin * dt;
+
+        // Bounce cleanly off left/right walls
+        if (x <= b.minX) {
+          x = b.minX;
+          vx = Math.abs(vx);
+          spin = vx * 0.012;
+        } else if (x >= b.maxX) {
+          x = b.maxX;
+          vx = -Math.abs(vx);
+          spin = vx * 0.012;
+        }
+
+        // Bounce gently off ceiling
+        if (y <= b.minY) {
+          y = b.minY;
+          vy = Math.abs(vy) * 0.85;
+        }
+
+        // Keep an energetic continuous bounce across the sky above the crowd
+        if (y >= b.skyFloor) {
+          y = b.skyFloor;
+          vy = -Math.max(250, Math.min(410, Math.abs(vy) * 0.92));
+          if (Math.abs(vx) < 110) {
+            vx = (vx >= 0 ? 1 : -1) * 165;
+          }
+          spin = vx * 0.012;
+        }
+
+        paint();
+      }
+
+      raf = inView && !calm.matches ? requestAnimationFrame(stepPhysics) : 0;
+    };
+
+    const ensureLoop = () => {
+      if (!raf && inView && !calm.matches) {
+        lastFrame = performance.now();
+        raf = requestAnimationFrame(stepPhysics);
+      }
+    };
+
+    const hydrate = () => {
+      if (hydrated) return;
+      hydrated = true;
+
+      for (const slot of slots) {
+        const name = slot.dataset.botijoName?.trim() || 'crowd-bot';
+        const shape = slot.dataset.botijoShape as BotijoOptions['shape'];
+        const color = slot.dataset.botijoColor as BotijoOptions['color'];
+        const state = (slot.dataset.botijoState as BotijoOptions['state']) || 'idle';
+
+        slot.replaceChildren();
+        const bot = mountBotijo(slot, {
+          name,
+          shape,
+          color,
+          state,
+          finish: 'gloss',
+          size: '100%',
+          animate: true,
+          interactive: false,
+          shadow: false,
+        });
+        bot.lookAt(ball);
+        bots.push(bot);
+
+        slot.addEventListener('click', () => {
+          bot.play('hop');
+        });
+      }
+    };
+
+    initBall();
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.some((e) => e.isIntersecting);
+          inView = visible;
+          if (visible) {
+            hydrate();
+            ensureLoop();
+          } else if (raf) {
+            cancelAnimationFrame(raf);
+            raf = 0;
+          }
+        },
+        { rootMargin: '140px 0px' },
+      );
+      io.observe(section);
+    } else {
+      inView = true;
+      hydrate();
+      ensureLoop();
+    }
+
+    ball.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragging = true;
+      dragDist = 0;
+      const sr = section.getBoundingClientRect();
+      pointerId = e.pointerId;
+      grabX = e.clientX - sr.left - x;
+      grabY = e.clientY - sr.top - y;
+      lastDragX = x;
+      lastDragY = y;
+      lastDragT = performance.now();
+      vx = 0;
+      vy = 0;
+      ball.setPointerCapture(pointerId);
+      ball.classList.add('is-dragging');
+      e.preventDefault();
+    });
+
+    ball.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pointerId) return;
+      const b = getBounds();
+      const sr = section.getBoundingClientRect();
+      const nextX = Math.min(Math.max(e.clientX - sr.left - grabX, b.minX), b.maxX);
+      const nextY = Math.min(Math.max(e.clientY - sr.top - grabY, b.minY), b.maxY);
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - lastDragT) / 1000);
+      dragDist += Math.hypot(nextX - lastDragX, nextY - lastDragY);
+      vx = Math.max(-620, Math.min(620, (nextX - lastDragX) / dt));
+      vy = Math.max(-540, Math.min(540, (nextY - lastDragY) / dt));
+      spin = vx * 0.012;
+      x = nextX;
+      y = nextY;
+      lastDragX = nextX;
+      lastDragY = nextY;
+      lastDragT = now;
+      paint();
+      for (const bot of bots) bot.lookAt(ball);
+    });
+
+    const release = (e: PointerEvent) => {
+      if (e.pointerId !== pointerId) return;
+      if (ball.hasPointerCapture(pointerId)) ball.releasePointerCapture(pointerId);
+      pointerId = null;
+      dragging = false;
+      ball.classList.remove('is-dragging');
+      // Simple click tosses the ball energetically across the court
+      if (dragDist < 8) {
+        vx = (Math.random() > 0.5 ? 1 : -1) * (190 + Math.random() * 110);
+        vy = -340;
+        spin = vx * 0.012;
+      } else if (Math.abs(vx) < 90 && !calm.matches) {
+        vx = (vx >= 0 ? 1 : -1) * 165;
+      }
+      ensureLoop();
+    };
+
+    ball.addEventListener('pointerup', release);
+    ball.addEventListener('pointercancel', release);
+
+    addEventListener('resize', () => {
+      const b = getBounds();
+      x = Math.min(Math.max(x, b.minX), b.maxX);
+      y = Math.min(Math.max(y, b.minY), b.skyFloor);
+      paint();
+    });
+  });
+</script>

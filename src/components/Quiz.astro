@@ -1,5 +1,7 @@
 ---
+import { renderBotijo } from 'botijo';
 import Lottie from './Lottie.astro';
+import { SITE_NAME } from '../data/site';
 
 interface Props {
   lessonId: string;
@@ -7,6 +9,8 @@ interface Props {
 }
 
 const { lessonId, quiz } = Astro.props;
+const botijoName = SITE_NAME.trim() || 'ada';
+const staticAvatar = renderBotijo({ name: botijoName, state: 'idle', color: '#2358da', finish: 'fuzz', size: 40, animate: false });
 ---
 
 {
@@ -16,7 +20,15 @@ const { lessonId, quiz } = Astro.props;
         <h2 id="quiz-title" class="text-xl font-bold tracking-tight text-ink">
           Check your understanding
         </h2>
-        <span class="chip">{quiz.length} questions</span>
+        <div class="flex items-center gap-3">
+          <span class="chip">{quiz.length} questions</span>
+          <span
+            class="inline-flex size-10 shrink-0 items-center justify-center"
+            data-quiz-botijo
+            data-botijo-name={botijoName}
+            set:html={staticAvatar}
+          />
+        </div>
       </div>
 
       <form class="mt-6 space-y-7" novalidate>
@@ -85,6 +97,7 @@ const { lessonId, quiz } = Astro.props;
 </style>
 
 <script>
+  import { mountBotijo } from 'botijo';
   import { setCompleted } from '../scripts/progress';
   import { playLottie } from '../scripts/lottie';
 
@@ -94,17 +107,30 @@ const { lessonId, quiz } = Astro.props;
     const lessonId = root.dataset.lesson!;
     const tick = root.querySelector<HTMLElement>('[data-lottie]')!;
     const questions = [...root.querySelectorAll<HTMLElement>('[data-question]')];
+    const slot = root.querySelector<HTMLElement>('[data-quiz-botijo]');
+    const avatar = slot
+      ? (() => {
+          const name = slot.dataset.botijoName?.trim() || 'ada';
+          slot.replaceChildren();
+          return mountBotijo(slot, { name, state: 'idle', color: '#2358da', finish: 'fuzz', size: 40, interactive: true });
+        })()
+      : null;
 
     const clear = () => {
       tick.hidden = true;
       root.removeAttribute('data-checked');
       result.textContent = '';
       result.style.color = '';
+      avatar?.update({ state: 'idle', badge: 'none' });
       questions.forEach((q) => {
         q.querySelectorAll<HTMLElement>('.quiz-option').forEach((o) => o.removeAttribute('data-state'));
         q.querySelector('[data-explain]')?.classList.add('hidden');
       });
     };
+
+    form.addEventListener('change', () => {
+      if (!root.hasAttribute('data-checked')) avatar?.update({ state: 'thinking', badge: 'none' });
+    });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -138,15 +164,21 @@ const { lessonId, quiz } = Astro.props;
       if (unanswered) {
         result.textContent = `${correct}/${questions.length} correct. ${unanswered} unanswered.`;
         result.style.color = 'var(--ink-soft)';
+        avatar?.update({ state: 'thinking', badge: 'none' });
+        avatar?.play('nod');
       } else if (correct === questions.length) {
         result.textContent = 'All correct. Lesson marked complete.';
         result.style.color = 'var(--good)';
         setCompleted(lessonId, true);
         tick.hidden = false;
         playLottie(tick);
+        avatar?.update({ state: 'success', badge: 'success' });
+        avatar?.play('flip');
       } else {
         result.textContent = `${correct}/${questions.length} correct. Review the answers above and try again.`;
         result.style.color = 'var(--bad)';
+        avatar?.update({ state: 'confused', badge: 'none' });
+        avatar?.play('shake');
       }
     });
 
